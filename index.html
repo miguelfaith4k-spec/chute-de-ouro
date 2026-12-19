@@ -5809,6 +5809,44 @@ Actions.ctOk = async (el) => { needDir(); const c = Store.get("contributions", e
   await Store.save("treasury", { id: "contrib_" + c.id, type: "entrada", desc: "Contribuição de apoiador (site)", amount: Number(c.amount), date: todayISO(), category: "Contribuições", public: true, ref: c.id }, { silent: true }); toast("Confirmada e lançada no caixa.", "ok"); };
 Actions.ctUndo = async (el) => { needDir(); const c = Store.get("contributions", el.dataset.id); await Store.save("contributions", Object.assign({}, c, { status: "aguardando", confirmedAt: "" }), { silent: true }); if (Store.get("treasury", "contrib_" + c.id)) await Store.remove("treasury", "contrib_" + c.id); toast("Voltou para aguardando.", "ok"); };
 Actions.ctDel = async (el) => { needDir(); if (!(await confirmDialog("Descartar esta contribuição (ninguém pagou)?"))) return; await Store.remove("contributions", el.dataset.id); };
+/* =====================================================================
+   ETAPA 10 — Estoque: camisas por cor/tamanho (desconta dos pedidos) + bolas e materiais
+   Guardado em settings.stock = { uni: { "branco|M": 10 }, items: [{ id, name, qty, min }] }
+   ===================================================================== */
+const stockCfg = () => { const s = S().stock || {}; return { uni: s.uni || {}, items: s.items || [] }; };
+const stockSave = (st) => Store.save("settings", { stock: st });
+const stockUsed = () => { const u = {}; uniActive().forEach((o) => { const k = `${o.color}|${o.size}`; u[k] = (u[k] || 0) + Number(o.qty || 1); }); return u; };
+const STK_LOW = 2;
+VIEWS.stock = {
+  render() {
+    needDir(); const st = stockCfg(), used = stockUsed(); const colors = [["branco", "Branco (titular)"], ["preto", "Preto (reserva)"]];
+    let falta = 0, baixo = 0;
+    const rows = SIZES.map((sz) => `<tr><td style="padding:6px 8px">${esc(sz)}</td>${colors.map(([c]) => { const k = `${c}|${sz}`, got = Number(st.uni[k]) || 0, u = used[k] || 0, left = got - u; if (u || got) { if (left < 0) falta += -left; else if (left <= STK_LOW) baixo++; }
+      return `<td style="text-align:center;padding:6px 8px">${got || u ? `<b style="color:${left < 0 ? "#f87171" : left <= STK_LOW ? "#fbbf24" : "#4ade80"}">${left}</b><div class="small muted">${got} receb. · ${u} pedidos</div>` : '<span class="muted">—</span>'}</td>`; }).join("")}</tr>`).join("");
+    const items = st.items.map((i) => `<div class="item"><div style="flex:1;min-width:150px"><b>${esc(i.name)}</b>${Number(i.qty) <= Number(i.min || 0) ? ' <span class="tag bad">acabando</span>' : ""}<div class="small muted">avisar com ${Number(i.min) || 0} ou menos</div></div>
+      <div class="row-actions"><button class="btn btn-xs" data-action="stkAdj" data-id="${i.id}" data-d="-1">−</button><b style="min-width:34px;text-align:center">${Number(i.qty) || 0}</b><button class="btn btn-xs btn-gold" data-action="stkAdj" data-id="${i.id}" data-d="1">+</button><button class="btn btn-xs btn-danger" data-action="stkItemDel" data-id="${i.id}">✕</button></div></div>`).join("");
+    return `<div class="alert info small" style="margin-bottom:14px">📦 Cadastre quantas camisas <b>chegaram</b> de cada tamanho e cor. Cada pedido de uniforme (que não foi cancelado) já é descontado sozinho. Número negativo = quanto falta encomendar.</div>
+    <div class="card" style="margin-bottom:16px"><div class="toolbar"><h3 class="grow">👕 Uniformes</h3><button class="btn btn-gold btn-sm" data-action="stkSet">✏️ Informar quantidades recebidas</button></div>
+      ${falta ? `<div class="alert warn small" style="margin:8px 0">Faltam <b>${falta}</b> camisa(s) para cobrir os pedidos. Veja os números em vermelho.</div>` : ""}${baixo ? `<p class="small" style="margin:8px 0;color:#fbbf24">${baixo} tamanho(s) com estoque baixo (${STK_LOW} ou menos).</p>` : ""}
+      <div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse"><tr class="small muted"><th style="text-align:left;padding:6px 8px">Tamanho</th>${colors.map(([, l]) => `<th style="padding:6px 8px">${l}</th>`).join("")}</tr>${rows}</table></div></div>
+    <div class="card"><div class="toolbar"><h3 class="grow">⚽ Bolas e materiais</h3><button class="btn btn-gold btn-sm" data-action="stkItemAdd">+ Novo item</button></div><div class="list" style="margin-top:10px">${items || '<div class="empty">Nenhum item. Ex.: Bola nº 4, Coletes, Cones.</div>'}</div></div>`;
+  },
+};
+Actions.stkSet = () => {
+  needDir(); const st = stockCfg(); const fields = [];
+  [["branco", "Branco"], ["preto", "Preto"]].forEach(([c, l]) => SIZES.forEach((sz, i) => fields.push({ name: `${c}_${i}`, label: `${l} · ${sz}`, value: String(Number(st.uni[`${c}|${sz}`]) || 0) })));
+  openForm({ title: "Camisas recebidas (total que chegou)", size: "wide", intro: '<p class="small muted" style="margin-bottom:8px">Informe o <b>total recebido</b> de cada tamanho. Deixe 0 se não chegou nenhuma.</p>', fields,
+    async onSubmit(v) { const uni = {}; for (const c of ["branco", "preto"]) SIZES.forEach((sz, i) => { const n = parseInt(v[`${c}_${i}`], 10); if (v[`${c}_${i}`] !== "" && !(n >= 0 && n <= 9999)) throw new Error(`Quantidade inválida em ${c} ${sz}.`); if (n > 0) uni[`${c}|${sz}`] = n; });
+      await stockSave(Object.assign({}, st, { uni })); closeModal(); toast("Estoque atualizado.", "ok"); renderView(); } });
+};
+Actions.stkItemAdd = () => { needDir(); openForm({ title: "Novo item de estoque", fields: [{ name: "name", label: "Nome", required: true, full: true, placeholder: "Bola nº 4" }, { name: "qty", label: "Quantidade", required: true, value: "1" }, { name: "min", label: "Avisar quando chegar a", value: "1" }],
+  async onSubmit(v) { const qty = parseInt(v.qty, 10), min = parseInt(v.min || "0", 10); if (!(qty >= 0) || !(min >= 0)) throw new Error("Use números a partir de 0."); const st = stockCfg(); await stockSave(Object.assign({}, st, { items: [...st.items, { id: uid(), name: v.name.trim(), qty, min }] })); closeModal(); renderView(); } }); };
+Actions.stkAdj = async (el) => { needDir(); const st = stockCfg(); await stockSave(Object.assign({}, st, { items: st.items.map((i) => (i.id === el.dataset.id ? Object.assign({}, i, { qty: Math.max(0, Number(i.qty) + Number(el.dataset.d)) }) : i)) })); renderView(); };
+Actions.stkItemDel = async (el) => { needDir(); if (!(await confirmDialog("Remover este item do estoque?"))) return; const st = stockCfg(); await stockSave(Object.assign({}, st, { items: st.items.filter((i) => i.id !== el.dataset.id) })); renderView(); };
+/* aviso no painel da loja quando faltar camisa */
+const _shopRender = VIEWS.shop.render.bind(VIEWS.shop);
+VIEWS.shop.render = () => { const h = _shopRender(); const st = stockCfg(), used = stockUsed(); if (!Object.keys(st.uni).length) return h; const falta = Object.keys(used).reduce((s, k) => s + Math.max(0, used[k] - (Number(st.uni[k]) || 0)), 0); return falta ? `<div class="alert warn small" style="margin-bottom:12px">📦 Faltam ${falta} camisa(s) no estoque para cobrir os pedidos. Veja o menu Estoque.</div>` + h : h; };
+{ const m = MENUS.diretoria, i = m.findIndex((x) => x[0] === "shop"); if (!m.some((x) => x[0] === "stock")) m.splice(i + 1, 0, ["stock", "📦", "Estoque"]); }
 
 /* =====================================================================
    EVENTOS GLOBAIS E BOOT
