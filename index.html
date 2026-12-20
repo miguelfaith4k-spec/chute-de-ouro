@@ -3745,9 +3745,9 @@ function renderHeader() {
 const AUTH_TITLES = { login: "Entrar", signup: "Criar conta", admin: "Acesso Diretoria", verify: "Verificar e-mail", recover: "Recuperar senha", changepw: "Nova senha" };
 /** Botão único "Entrar": o visitante escolhe o perfil (Atleta, Responsável ou Diretoria). */
 Actions.loginChoose = () => openModal(`<div class="modal-head"><div><h3>Entrar</h3><small class="muted">Escolha o seu perfil</small></div></div>
-  <div style="display:grid;gap:10px;margin-top:14px"><button class="btn btn-gold" data-action="loginAs" data-role="atleta">⚽ Atleta</button><button class="btn" data-action="loginAs" data-role="responsavel">👨‍👩‍👧 Responsável</button><button class="btn btn-ghost" data-action="loginAs" data-role="diretoria">🏆 Diretoria</button></div>
+  <div style="display:grid;gap:10px;margin-top:14px"><button class="btn btn-gold" data-action="loginAs" data-role="atleta">⚽ Atleta</button><button class="btn" data-action="loginAs" data-role="responsavel">👨‍👩‍👧 Responsável</button><button class="btn" data-action="loginAs" data-role="comissao">📋 Comissão Técnica</button><button class="btn btn-ghost" data-action="loginAs" data-role="diretoria">🏆 Diretoria</button></div>
   <div class="form-actions" style="margin-top:14px"><button class="btn btn-ghost" data-action="closeModal">Cancelar</button></div>`, "");
-Actions.loginAs = (el) => { closeModal(); const r = el.dataset.role; if (r === "diretoria") return openAuth("admin"); openAuth("login"); $("#authTitle").textContent = "Entrar — " + (r === "atleta" ? "Atleta" : "Responsável"); $("#authTabs").hidden = true; };
+Actions.loginAs = (el) => { closeModal(); const r = el.dataset.role; if (r === "diretoria") return openAuth("admin"); openAuth("login"); $("#authTitle").textContent = "Entrar — " + (r === "atleta" ? "Atleta" : r === "comissao" ? "Comissão Técnica" : "Responsável"); $("#authTabs").hidden = true; };
 function openAuth(mode = "login", msg) {
   if (mode === "signup" || mode === "verify") mode = "login"; // cadastro público desativado: contas são criadas pela diretoria
   ui.authMode = mode;
@@ -3755,6 +3755,7 @@ function openAuth(mode = "login", msg) {
   $("#authTitle").textContent = AUTH_TITLES[mode] || "Entrar";
   $$("#authTabs button").forEach((b) => b.classList.toggle("active", b.dataset.authMode === mode));
   $("#authTabs").hidden = ["verify", "recover", "changepw"].includes(mode);
+  { const lb = $('#authTabs button[data-auth-mode="login"]'); if (lb) lb.hidden = mode === "admin"; }
   $$("#authModal form[data-panel]").forEach((f) => {
     const show = f.dataset.panel === mode; f.hidden = !show;
     if (!show) { f.reset(); } // limpa campos ao alternar abas
