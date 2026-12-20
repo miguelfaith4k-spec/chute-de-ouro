@@ -6044,7 +6044,7 @@ Actions.uniDel = async (el) => { needDir(); const list = uniCatalog(); const u =
 
 /* ---------------- "Escolha sua camisa": personalização, carrinho e compra por Pix (painel) ---------------- */
 Object.assign(COLOR_LABEL, { amarelo: "Amarelo (apoiador / torcida)", goleiro: "Goleiro" });
-const UNI_WA_DEFAULT = "558596820890";
+const UNI_WA_DEFAULT = "5585996820890";
 const UC_SIZES = ["P", "M", "G", "GG"];
 const uniPrice = (u) => (Number(u.price) > 0 ? Number(u.price) : itemPrice("completo"));
 const uniTaken = () => [...new Set([...(ui.shop.taken || []), ...((shopCfg().blocked || []).map(Number))])];
@@ -6102,7 +6102,7 @@ function ucPixModal(o, k) {
     <textarea readonly rows="4" style="width:100%;margin-top:6px;font-size:11px" onclick="this.select()">${esc(pay)}</textarea>
     <div class="pill-row" style="justify-content:center;margin-top:10px"><button class="btn btn-gold" data-action="rfCopy" data-v="${esc(pay)}">📋 Copiar Pix copia e cola</button></div></div>
     <div class="alert info small" style="margin-top:14px">📌 Não se esqueça de salvar seu comprovante para provar sua compra!</div>
-    <div class="card" style="margin-top:12px;text-align:center"><b>Depois de pagar:</b><p class="small" style="margin:6px 0 10px">Mandar comprovante ao Diretor do time: <b>${esc(shown)}</b></p><a class="btn btn-gold" target="_blank" rel="noopener" href="https://wa.me/${wa}?text=${encodeURIComponent(txt)}">💬 Enviar ao WhatsApp</a><p class="small muted" style="margin-top:8px">A mensagem já vai pronta. Anexe a foto ou o PDF do comprovante antes de enviar.</p></div>
+    <div class="card" style="margin-top:12px;text-align:center"><b>Depois de pagar:</b><p class="small" style="margin:6px 0 10px">Mandar comprovante ao Diretor do time: <b>${esc(shown)}</b></p><a class="btn btn-gold" target="_blank" rel="noopener" href="https://wa.me/${wa}?text=${encodeURIComponent(txt)}">💬 Envie no WhatsApp</a><p class="small muted" style="margin-top:8px">A mensagem já vai pronta. Anexe a foto ou o PDF do comprovante antes de enviar.</p></div>
     <div class="form-actions"><button class="btn" data-action="closeModal">Fechar</button></div>`, "");
 }
 Actions.uniBlocked = () => {
