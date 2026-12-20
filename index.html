@@ -807,7 +807,6 @@ html.xmas .xorn{display:block;position:absolute;top:0;width:2px;z-index:1;pointe
 .uni-av summary::after{content:"+";color:var(--gold);font-size:20px;font-weight:400}
       <a href="#participar">Participe</a>
       <a href="#torneios" id="navTn" hidden>Torneios</a>
-      <a href="#estudos">Estudos</a>
 .uni-av summary span{font-weight:400;font-size:12.5px;color:var(--muted);margin-left:auto}
 .uni-av[open]{padding-bottom:14px}
 /* caixa: números em branco, rótulos em dourado */
@@ -970,14 +969,6 @@ if(c.state==="running")start();else if(c.resume){c.resume().then(start).catch(fu
     <div class="container">
       <div class="sec-head"><span class="eyebrow">Competição</span><h2>Torneios internos</h2><p>Tabela, classificação e chaves atualizadas pela diretoria.</p></div>
       <div id="pubTn"></div>
-    </div>
-  </section>
-
-  <!-- ESTUDOS -->
-  <section class="block alt" id="estudos">
-    <div class="container">
-      <div class="sec-head"><span class="eyebrow">Aprenda jogando</span><h2>Estudos: posições e regras</h2><p>Material feito pelo Chute de Ouro para entender o que cada posição faz e como o jogo funciona, no campo e na quadra. Interativo e com PDFs para baixar.</p></div>
-      <div id="pubStudy"></div>
     </div>
   </section>
 
@@ -7345,8 +7336,7 @@ Actions.studyAns = (el) => { const u = stU(), m = u.mode; if (u.qa[m] !== null) 
 Actions.studyNext = () => { const u = stU(), m = u.mode; u.qi[m]++; u.qa[m] = null; studyRedraw(); };
 Actions.studyQuizReset = () => { const u = stU(), m = u.mode; u.qi[m] = 0; u.qs[m] = 0; u.qa[m] = null; studyRedraw(); };
 { const _rp4 = renderPublic; renderPublic = function () { _rp4(); renderPubStudy(); }; }
-for (const r of ["diretoria", "comissao", "atleta", "responsavel"]) { const mn = MENUS[r]; if (mn && !mn.some((x) => x[0] === "study")) { const i = mn.findIndex((x) => x[0] === "profile"); mn.splice(i >= 0 ? i : mn.length, 0, ["study", "📚", "Estudos"]); } }
-for (const r of ["diretoria", "comissao", "responsavel"]) { const g = (MENU_GROUPS[r] || []).find((x) => x[0] === "treinos"); if (g && !g[2].includes("study")) g[2].push("study"); }
+for (const r of ["atleta"]) { const mn = MENUS[r]; if (mn && !mn.some((x) => x[0] === "study")) { const i = mn.findIndex((x) => x[0] === "profile"); mn.splice(i >= 0 ? i : mn.length, 0, ["study", "📚", "Estudos"]); } }
 
 /** Documento HTML completo (A4) para gerar os PDFs de estudo. kind: pos | reg */
 function studyDoc(mode, kind) {
