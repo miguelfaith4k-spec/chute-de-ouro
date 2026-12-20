@@ -493,6 +493,8 @@ button.bd-row{cursor:pointer}
 .sk::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(212,175,55,.14),transparent);transform:translateX(-100%);animation:cdoSk 1.3s infinite}
 @keyframes cdoSk{to{transform:translateX(100%)}}
 .sk-wrap{display:grid;gap:12px}.sk-h{height:44px}.sk-l{height:64px}.sk-c{height:150px}
+.btn.is-busy{pointer-events:none;opacity:.85;position:relative}.btn.is-busy::before{content:"";width:13px;height:13px;border-radius:50%;border:2px solid currentColor;border-right-color:transparent;display:inline-block;margin-right:8px;vertical-align:-2px;animation:cdoSpin .7s linear infinite}
+@keyframes cdoSpin{to{transform:rotate(360deg)}}
 .sk-g{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
 </style>
 <style>img[src$="logo-dark.png"],img[src$="logo-light.png"],img[data-logo]{border-radius:0!important;object-fit:contain!important;border:0!important;box-shadow:none!important}</style>
@@ -3619,10 +3621,10 @@ function formValues(form) {
 Forms.generic = async (form) => {
   const missing = Array.from(form.querySelectorAll("[required]")).find((el) => !el.value);
   if (missing) { missing.focus(); toast("Preencha os campos obrigatórios.", "err"); return; }
-  const btn = form.querySelector("[type=submit]"); btn.disabled = true;
+  const btn = form.querySelector("[type=submit]"); btn.disabled = true; btn.classList.add("is-busy");
   try { const h = formHandler; const r = await h(formValues(form), form); if (r !== false) { formHandler = null; closeModal(); } }
   catch (e) { console.error(e); toast(e.message || String(e), "err"); }
-  finally { btn.disabled = false; }
+  finally { btn.disabled = false; btn.classList.remove("is-busy"); }
 };
 Changes.imgFile = async (input) => {
   const name = input.dataset.imgFor, form = input.closest("form") || document;
@@ -6340,7 +6342,8 @@ function bindGlobal() {
     const el = e.target.closest("[data-action]");
     if (el && Actions[el.dataset.action]) {
       if (el.tagName === "A" && !el.getAttribute("href")) e.preventDefault();
-      Promise.resolve().then(() => Actions[el.dataset.action](el, e)).catch((err) => { console.error(err); toast(err.message || String(err), "err"); });
+      const tm = setTimeout(() => { if (el.classList.contains("btn")) el.classList.add("is-busy"); }, 150);
+      Promise.resolve().then(() => Actions[el.dataset.action](el, e)).catch((err) => { console.error(err); toast(err.message || String(err), "err"); }).finally(() => { clearTimeout(tm); el.classList.remove("is-busy"); });
       return;
     }
     if (e.target.closest("#nav a")) $("#nav").classList.remove("open");
