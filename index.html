@@ -628,6 +628,14 @@ html.xmas .hero-logo{animation:xSway 5s ease-in-out infinite;transform-origin:50
 body:has(#app:not([hidden])) .snow,body:has(#app:not([hidden])) #xmasLights{display:none!important}
 @media (prefers-reduced-motion:reduce){.snow,#xmasLights{display:none!important}}
 
+
+/* nossos números */
+.num-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+@media (min-width:800px){.num-grid{grid-template-columns:repeat(4,1fr)}}
+.num-card{text-align:center;padding:26px 12px 20px;border:1px solid var(--line);border-radius:16px;background:linear-gradient(180deg,rgba(246,215,122,.07),rgba(255,255,255,.02));position:relative;overflow:hidden}
+.num-card::before{content:"";position:absolute;left:30%;right:30%;top:0;height:2px;background:var(--gold)}
+.num-card b{display:block;font-size:clamp(2rem,8vw,2.8rem);line-height:1;color:var(--gold);font-variant-numeric:tabular-nums;font-weight:800}
+.num-card span{display:block;margin-top:8px;font-size:.78rem;letter-spacing:.08em;text-transform:uppercase;color:rgba(255,255,255,.75)}
 /* aniversariantes */
 .bd-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px}
 .bd-card{position:relative;text-align:center;padding:18px 12px 14px;border:1px solid var(--line);border-radius:16px;background:rgba(255,255,255,.03);overflow:hidden}
@@ -866,6 +874,14 @@ if(c.state==="running")start();else if(c.resume){c.resume().then(start).catch(fu
       <div class="sec-head"><span class="eyebrow">Os craques</span><h2>Nosso elenco</h2><p>Escolha a base para ver os atletas, em ordem alfabética.</p></div>
       <div class="toolbar" style="justify-content:center;margin-bottom:18px"><label for="rosterBase" class="muted small">Escolha a base</label><select id="rosterBase" data-change="rosterBase" aria-label="Escolha a base"></select></div>
       <div id="pubRoster"></div>
+    </div>
+  </section>
+
+  <!-- NOSSOS NÚMEROS -->
+  <section class="block" id="numeros" hidden>
+    <div class="container">
+      <div class="sec-head"><span class="eyebrow">Nossa história em números</span><h2>Resultado de quem acredita</h2><p>Cada número é uma criança em campo, aprendendo e crescendo com o Chute de Ouro.</p></div>
+      <div class="num-grid" id="pubNum"></div>
     </div>
   </section>
 
@@ -7033,11 +7049,15 @@ function renderPubPlan() {
 function bdaySnapshot() {
   return state.athletes.filter((a) => a.birth && a.name && /^(sim|autoriz)/i.test(String(a.imageConsent || ""))).map((a) => ({ n: a.name, p: a.photo && !/^data:/.test(a.photo) ? a.photo : "", d: String(a.birth).slice(5, 10), y: Number(String(a.birth).slice(0, 4)) || 0 })).filter((x) => /^\d\d-\d\d$/.test(x.d) && x.y).sort((a, b) => a.d.localeCompare(b.d) || a.n.localeCompare(b.n, "pt-BR"));
 }
+function numbersSnapshot() {
+  const today = todayISO(); return { atl: state.athletes.length, trn: state.trainings.filter((t) => t.date && t.date <= today).length, pres: state.attendance.filter((r) => r.status === "presente").length };
+}
 async function bdaySync(force) {
   try {
     if (!Auth.isDir() || !state.athletes.length) return;
-    const list = bdaySnapshot(); if (!force && JSON.stringify(list) === JSON.stringify(S().birthdays || [])) return;
-    await Store.save("settings", { birthdays: list }); if (force) toast("Aniversariantes atualizados no site.", "ok");
+    const list = bdaySnapshot(), nums = numbersSnapshot();
+    if (!force && JSON.stringify(list) === JSON.stringify(S().birthdays || []) && JSON.stringify(nums) === JSON.stringify(S().numbers || {})) return;
+    await Store.save("settings", { birthdays: list, numbers: nums }); if (force) toast("Site atualizado (aniversariantes e números).", "ok");
   } catch (e) { console.warn("Sync de aniversariantes falhou", e); if (force) toast("Não foi possível atualizar.", "err"); }
 }
 Actions.bdaySync = () => { needDir(); bdaySync(true); };
@@ -7052,6 +7072,18 @@ function renderPubBday() {
   box.innerHTML = out.length ? `<div class="bd-grid">${out.map(({ i, b }) => `<article class="bd-card ${b.days === 0 ? "hoje" : ""}"><div class="bd-ph">${i.photo ? `<img src="${esc(i.photo)}" alt="${esc(i.name)}" loading="lazy" data-fallback="hide">` : esc(initials(i.name))}</div><b>${esc(i.name)}</b><span class="bd-age">${b.days === 0 ? "Faz" : "Fará"} ${b.turns} anos</span><small>${esc(i.tag)}</small><small>${b.days === 0 ? "É hoje!" : b.days === 1 ? "Amanhã" : "Dia " + i.date.slice(8, 10) + "/" + i.date.slice(5, 7)}</small></article>`).join("")}</div>` : "";
 }
 { const _rp2 = renderPublic; renderPublic = function () { _rp2(); renderPubBday(); }; }
+
+/* ---------- nossos números (público) ---------- */
+function renderPubNum() {
+  const box = $("#pubNum"), sec = $("#numeros"); if (!box || !sec) return; const n = S().numbers || {};
+  const cards = [[n.atl, "Atletas atendidos"], [n.trn, "Treinos realizados"], [n.pres, "Presenças registradas"], [state.matches.length, "Jogos disputados"], [state.bases.length, "Bases de treino"]].filter(([v]) => Number(v) > 0).slice(0, 4);
+  sec.hidden = !(Number(n.atl) > 0); if (sec.hidden) return;
+  box.innerHTML = cards.map(([v, l]) => `<div class="num-card"><b data-to="${Number(v)}">${Number(v)}</b><span>${l}</span></div>`).join("");
+  if (!("IntersectionObserver" in window) || matchMedia("(prefers-reduced-motion:reduce)").matches) return;
+  const io = new IntersectionObserver((es) => es.forEach((e) => { if (!e.isIntersecting) return; io.unobserve(e.target); const el = e.target, to = Number(el.dataset.to), t0 = performance.now(); (function f(t) { const k = Math.min(1, (t - t0) / 1400); el.textContent = Math.round(to * (1 - Math.pow(1 - k, 3))).toLocaleString("pt-BR"); if (k < 1) requestAnimationFrame(f); })(t0); }), { threshold: 0.4 });
+  box.querySelectorAll("b").forEach((b) => { b.textContent = "0"; io.observe(b); });
+}
+{ const _rp3 = renderPublic; renderPublic = function () { _rp3(); renderPubNum(); }; }
 { const _oa2 = openApp; openApp = function (v) { _oa2(v); setTimeout(bdaySync, 5000); }; }
 
 
