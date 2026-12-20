@@ -575,7 +575,7 @@ button.bd-row{cursor:pointer}
   <!-- LOJA -->
   <section class="block" id="loja">
     <div class="container">
-      <div class="sec-head"><span class="eyebrow">Vista a camisa</span><h2>Uniforme oficial</h2><p>Atletas, apoiadores e torcedores: encomende o uniforme do Chute de Ouro FC e ajude o projeto. Branco é o titular, preto é o reserva.</p></div>
+      <div class="sec-head"><span class="eyebrow">Vista a camisa</span><h2>Uniforme oficial</h2><p>Atletas, apoiadores e torcedores: escolha a camisa do Chute de Ouro FC, personalize com nome, número e tamanho, e ajude o projeto.</p></div>
       <div id="pubShop"></div>
     </div>
   </section>
@@ -6058,16 +6058,14 @@ const cartNums = () => ui.cart.filter((k) => k.number !== "").map((k) => Number(
 const cartTotal = () => ui.cart.reduce((s, k) => s + Number(k.price), 0);
 
 /** Texto do WhatsApp. 1 camisa: formato simples. 2 ou mais: lista por camisa, como no carrinho. */
-function ucMsg(items, bought, seqs) {
-  const line = (k) => `Nome: ${k.printName || "—"}\nNúmero: ${k.number === "" ? "sem número" : k.number}\nTamanho: ${k.size}`;
-  const head = `Olá, ${bought ? "acabei de comprar" : "quero pedir"} (${items.map((k) => k.label).join("), (")}) com as seguintes escolhas:`;
-  const body = items.length === 1 ? line(items[0]) : items.map((k) => `${k.label}:\n${line(k)}`).join("\n\n");
-  const ped = bought && seqs && seqs.length ? `\n\n${seqs.length > 1 ? "Pedidos" : "Pedido"} ${seqs.map((n) => "#" + n).join(", ")}.` : "";
-  return `${head}\n${items.length === 1 ? "" : "\n"}${body}${ped}\n\nSegue o comprovante do Pix${items.length === 1 ? "." : "!!"}`;
+function ucMsg(items) {
+  const line = (k) => `${k.label}:\nNome: ${k.printName || "—"}\nNúmero: ${k.number === "" ? "sem número" : k.number}\nTamanho: ${k.size}`;
+  return `Olá, quero pedir (${items.map((k) => k.label).join("), (")}) com as seguintes escolhas:\n\n${items.map(line).join("\n\n")}\n\nSegue o comprovante do Pix!!`;
 }
 
 Actions.ucChoose = async (el) => {
   const u = uniCatalog().find((x) => x.id === el.dataset.id); if (!u) return;
+  if (shopCfg().open === false) return toast("As encomendas estão fechadas no momento.", "err");
   const me = Auth.me() || {}; const a = visibleAthletes()[0] || {};
   ui.uc = { id: u.id, printName: "", number: "", size: "", name: ui.uc.name || me.name || "", phone: a.guardianPhone || "", paying: false };
   await shopLoadTaken(); ucForm();
@@ -6081,8 +6079,7 @@ function ucForm() {
     <div class="field"><label>Tamanho</label><select data-change="ucSel" data-k="size"><option value="">Selecione</option>${UC_SIZES.map((s) => `<option ${c.size === s ? "selected" : ""}>${s}</option>`).join("")}</select></div>
     <div class="field full"><label>Seu nome completo (comprador)</label><input type="text" autocomplete="name" value="${esc(c.name)}" data-input="ucField" data-k="name"></div></div>
     <div class="alert info small" style="margin-top:12px">📌 Não se esqueça de salvar seu comprovante para provar sua compra!</div>
-    <div class="form-actions"><button class="btn" data-action="closeModal">Cancelar</button><button class="btn btn-gold" data-action="ucCart">🛒 Adicionar ao carrinho</button></div>
-    <button class="btn" style="width:100%;margin-top:10px" data-action="ucWa">💬 Peça já pelo WhatsApp</button>`, "");
+    <div class="form-actions"><button class="btn" data-action="closeModal">Cancelar</button><button class="btn btn-gold" data-action="ucCart">🛒 Adicionar ao carrinho</button></div>`, "");
 }
 Inputs.ucField = (el) => { ui.uc[el.dataset.k] = el.value; };
 Changes.ucSel = (el) => { ui.uc[el.dataset.k] = el.value; };
@@ -6097,9 +6094,8 @@ Actions.ucCart = () => {
   if (ui.uc.name.trim().length < 3) return toast("Informe o nome completo do comprador.", "err");
   const k = ucCheck(); if (!k) return; ui.cart.push(k); cartSave(); ucCartOpen();
 };
-Actions.ucWa = () => { const k = ucCheck(); if (!k) return; ucOpenWa([k], false, []); };
-function ucOpenWa(items, bought, seqs) {
-  const href = `https://wa.me/${ucWaNumber()}?text=${encodeURIComponent(ucMsg(items, bought, seqs))}`; const w = window.open(href, "_blank"); if (!w) location.href = href;
+function ucOpenWa(items) {
+  const href = `https://wa.me/${ucWaNumber()}?text=${encodeURIComponent(ucMsg(items))}`; const w = window.open(href, "_blank"); if (!w) location.href = href;
 }
 /** Carrinho no estilo de loja: itens, preço, apagar, adicionar mais, total e pagamento por Pix. */
 function ucCartOpen() {
@@ -6111,19 +6107,17 @@ function ucCartOpen() {
     <div style="display:flex;justify-content:space-between;align-items:center;margin:16px 0 6px;font-size:20px"><span>Total (${n} ${n > 1 ? "itens" : "item"})</span><b style="color:var(--gold);font-size:26px">${brl(cartTotal())}</b></div>
     <div class="card" style="padding:12px;margin-bottom:10px"><small class="muted">Opção de pagamento</small><div><b>💠 Pix</b> — QR Code e copia e cola</div></div>
     <div class="alert info small">📌 Não se esqueça de salvar seu comprovante para provar sua compra!</div>
-    <div class="form-actions"><button class="btn btn-gold" data-action="ucPay">FAZER PEDIDO</button></div>
-    <button class="btn" style="width:100%;margin-top:10px" data-action="ucWaCart">💬 Peça já pelo WhatsApp</button>`, "");
+    <div class="form-actions"><button class="btn btn-gold" data-action="ucPay">FAZER PEDIDO</button></div>`, "");
 }
 Actions.ucCartShow = () => ucCartOpen();
 Actions.ucRemove = (el) => { ui.cart = ui.cart.filter((k) => k.cid !== el.dataset.id); cartSave(); ucCartOpen(); scheduleRender(); };
 Actions.ucMore = () => { closeModal(); toast("Escolha a próxima camisa.", "ok"); scheduleRender(); };
-Actions.ucWaCart = () => { if (ui.cart.length) ucOpenWa(ui.cart, false, []); };
 Actions.ucPay = async () => {
   if (!ui.cart.length || ui.uc.paying) return; ui.uc.paying = true;
   try {
     for (const k of ui.cart) {
       if (k.seq) continue;
-      const p = { buyerType: "atleta", name: k.name, phone: k.phone, item: "completo", color: k.color, size: k.size, number: k.number === "" ? "" : String(Number(k.number)), printName: k.printName, price: k.price, note: "Painel · " + k.uniName + (ui.cart.length > 1 ? " · carrinho com " + ui.cart.length + " camisas" : "") };
+      const p = { buyerType: Auth.me() ? "atleta" : "apoiador", name: k.name, phone: k.phone, item: "completo", color: k.color, size: k.size, number: k.number === "" ? "" : String(Number(k.number)), printName: k.printName, price: k.price, note: "Painel · " + k.uniName + (ui.cart.length > 1 ? " · carrinho com " + ui.cart.length + " camisas" : "") };
       const r = await createUniformOrder(p); k.seq = r.seq; cartSave();
     }
     const items = ui.cart.slice(); const seqs = items.map((k) => k.seq); const total = cartTotal();
@@ -6142,12 +6136,22 @@ function ucPixModal(items, seqs, total) {
     <div class="form-actions"><button class="btn" data-action="closeModal">Fechar</button></div>`, "");
   ui.cartDone = { items, seqs };
 }
-Actions.ucWaDone = () => { const d = ui.cartDone; if (d) ucOpenWa(d.items, true, d.seqs); };
+Actions.ucWaDone = () => { const d = ui.cartDone; if (d) ucOpenWa(d.items); };
 Actions.uniBlocked = () => {
   needDir(); const cur = (shopCfg().blocked || []).join(", ");
   openForm({ title: "Números ocupados (reservados pela diretoria)", intro: '<p class="small muted" style="margin-bottom:10px">Números que ninguém poderá escolher, além dos já comprados. Separe por vírgula. Ex.: 1, 7, 10</p>', fields: [{ name: "nums", label: "Números reservados", value: cur, full: true }],
     async onSubmit(v) { const list = [...new Set(String(v.nums || "").split(/[^0-9]+/).filter(Boolean).map(Number).filter((n) => n >= 0 && n <= 99))].sort((a, b) => a - b); await Store.save("settings", { shop: Object.assign({}, S().shop || {}, { blocked: list }) }); closeModal(); toast("Números atualizados.", "ok"); scheduleRender(); } });
 };
+
+/** Loja no site público: o visitante escolhe a camisa, personaliza e paga por Pix, sem precisar de login. */
+function renderPublicShop() {
+  const box = $("#pubShop"); if (!box) return; const list = uniCatalog(); const open = shopCfg().open !== false;
+  box.innerHTML = `${open ? "" : '<div class="alert info small" style="margin-bottom:14px">As encomendas estão temporariamente fechadas.</div>'}
+    <div style="display:flex;justify-content:flex-end;margin-bottom:12px"><button class="btn" data-action="ucCartShow">🛒 Carrinho (${(ui.cart || []).length})</button></div>
+    <div class="grid g2">${list.map((u) => `<div class="card" style="padding:0;overflow:hidden"><img src="${esc(u.photo)}" alt="${esc(u.name)}" loading="lazy" style="width:100%;display:block;background:#111"><div style="padding:14px"><h3 style="margin:0 0 4px">${esc(u.name)}</h3><p class="small muted" style="margin:0">${esc(u.desc)}</p><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:10px"><b style="color:var(--gold)">${brl(uniPrice(u))}</b><button class="btn btn-sm btn-gold" data-action="ucChoose" data-id="${esc(u.id)}">🛒 Escolher esta camisa</button></div></div></div>`).join("")}</div>
+    <p class="small muted" style="margin-top:12px">Escolha a camisa, coloque nome, número e tamanho, e pague por Pix. Depois é só enviar o comprovante ao diretor do time pelo WhatsApp.</p>`;
+  if (!ui.pubTakenLoaded) { ui.pubTakenLoaded = true; shopLoadTaken(); }
+}
 
 /* =====================================================================
    EVENTOS GLOBAIS E BOOT
