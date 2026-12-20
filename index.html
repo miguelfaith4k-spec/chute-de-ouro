@@ -4177,7 +4177,7 @@ function renderHeader() {
   const me = Auth.me(); const ta = $("#topActions");
   if (me) {
     const ath = me.role === "atleta" ? state.athletes.find((a) => a.userId === me.id) : null;
-    ta.innerHTML = `<button class="user-chip" data-action="openApp" aria-label="Abrir meu painel">${avatar(me.name, ath && ath.photo, 32)}<div><small>${esc(ROLE_LABEL[me.role])}</small><span>${esc(me.name.split(" ")[0])}</span></div></button>
+    ta.innerHTML = `<button class="user-chip" data-action="openApp" aria-label="Abrir meu painel">${avatar(me.name, (ath && ath.photo) || (me.data || {}).photo, 32)}<div><small>${esc(ROLE_LABEL[me.role])}</small><span>${esc(me.name.split(" ")[0])}</span></div></button>
       <button class="btn btn-gold btn-sm hide-m" data-action="openApp">Meu Painel</button><button class="btn btn-sm btn-ghost hide-m" data-action="logout">Sair</button>`;
   } else {
     ta.innerHTML = `<button class="btn btn-sm btn-gold" data-action="loginChoose">Entrar</button>`;
@@ -4372,7 +4372,7 @@ function renderApp() {
   pill.textContent = mode === "cloud" ? "● Sincronizado (Supabase)" : mode === "cloud-offline" ? "● Offline — cache local" : "● Modo local (este dispositivo)";
   pill.classList.toggle("on", mode === "cloud");
   const ath = me.role === "atleta" ? state.athletes.find((a) => a.userId === me.id) : null;
-  $("#topUser").innerHTML = `<div class="person">${avatar(me.name, ath && ath.photo, 34)}<div class="hide-m"><b>${esc(me.name)}</b><small>${esc(ROLE_LABEL[me.role])}</small></div></div>`;
+  $("#topUser").innerHTML = `<div class="person">${avatar(me.name, (ath && ath.photo) || (me.data || {}).photo, 34)}<div class="hide-m"><b>${esc(me.name)}</b><small>${esc(ROLE_LABEL[me.role])}</small></div></div>`;
   renderView();
 }
 function renderView() {
@@ -4645,7 +4645,7 @@ Actions.athView = (el) => {
   const row = (l, v) => v ? `<div class="box" style="padding:10px;border:1px solid var(--line);border-radius:10px"><small class="muted">${l}</small><div>${esc(v)}</div></div>` : "";
   openModal(`<div class="modal-head">${avatar(a.name, a.photo, 64)}<div><h3>${esc(a.name)}</h3><small class="muted">${categoryOf(a.birth)} · ${esc(baseName(a.base))}</small></div></div>
     <div class="kpis"><div class="kpi"><small>Frequência</small><b>${f.pct === null ? "—" : f.pct + "%"}</b><span>${f.p} presenças · ${f.f} faltas · ${f.j} justificadas</span></div><div class="kpi"><small>Idade</small><b>${ageOf(a.birth) ?? "—"}</b><span>${fmtDate(a.birth)}</span></div></div>
-    <div class="grid g3">${row("CPF", maskCPF(a.cpf))}${row("RG", maskRG(a.rg))}${row("Escola", a.school)}${row("Série", a.grade)}${row("Responsável", a.guardianName)}${row("Telefone", wa.ok ? fmtPhone(a.guardianPhone) : (a.guardianPhone || "") + " ⚠️ " + wa.reason)}${row("Tel. secundário", a.guardianPhone2)}${row("E-mail do responsável", a.guardianEmail)}${row("Mãe", a.motherName)}${row("Pai", a.fatherName)}${row("Endereço", [a.address, a.district, a.city, a.cep].filter(Boolean).join(" · "))}${row("Saúde", a.health)}${row("Obs. de saúde", a.healthNotes)}${row("Plano de saúde", a.healthPlan)}${row("Observações", a.notes)}${row("Login do atleta", a.username)}</div>
+    <div class="grid g3">${row("CPF", maskCPF(a.cpf))}${row("RG", maskRG(a.rg))}${row("Escola", a.school)}${row("Série", a.grade)}${row("Instagram", a.instagram ? "@" + a.instagram : "")}${row("Altura", a.height ? a.height + " cm" : "")}${row("Peso", a.weight ? a.weight + " kg" : "")}${row("Posição no campo", posLabel(POS_CAMPO, a.posField))}${row("Posição na quadra", posLabel(POS_QUADRA, a.posCourt))}${row("Frase", a.bio)}${row("Responsável", a.guardianName)}${row("Telefone", wa.ok ? fmtPhone(a.guardianPhone) : (a.guardianPhone || "") + " ⚠️ " + wa.reason)}${row("Tel. secundário", a.guardianPhone2)}${row("E-mail do responsável", a.guardianEmail)}${row("Mãe", a.motherName)}${row("Pai", a.fatherName)}${row("Endereço", [a.address, a.district, a.city, a.cep].filter(Boolean).join(" · "))}${row("Saúde", a.health)}${row("Obs. de saúde", a.healthNotes)}${row("Plano de saúde", a.healthPlan)}${row("Observações", a.notes)}${row("Login do atleta", a.username)}</div>
     <div class="form-actions"><button class="btn" data-action="closeModal">Fechar</button>${Auth.isStaff() ? `<button class="btn btn-gold" data-action="athEdit" data-id="${a.id}">Editar</button>` : ""}</div>`, "wide");
 };
 Actions.athDelete = async (el) => {
@@ -5001,7 +5001,7 @@ VIEWS.profile = {
   render() {
     const me = Auth.me(); const ath = me.role === "atleta" ? state.athletes.find((a) => a.userId === me.id) : null;
     const f = ath ? freq(ath.id) : null;
-    return `<div class="two"><div class="card"><div class="person" style="margin-bottom:16px">${avatar(me.name, ath && ath.photo, 84)}<div><b style="font-size:19px">${esc(me.name)}</b><small>${esc(ROLE_LABEL[me.role])} · ${esc(isSynthetic(me.email) ? "usuário: " + me.email.split("@")[0] : me.email || "")}</small></div></div>
+    return `<div class="two"><div class="card"><div class="person" style="margin-bottom:16px">${avatar(me.name, (ath && ath.photo) || (me.data || {}).photo, 84)}<div><b style="font-size:19px">${esc(me.name)}</b><small>${esc(ROLE_LABEL[me.role])} · ${esc(isSynthetic(me.email) ? "usuário: " + me.email.split("@")[0] : me.email || "")}</small></div></div>
       ${ath ? `<label class="btn btn-gold" style="cursor:pointer;margin-bottom:16px">📷 Alterar minha foto<input type="file" accept="image/*" data-change="myPhoto" hidden></label>${ath.photo ? ` <button class="btn btn-sm btn-ghost" data-action="myPhotoRemove">Remover foto</button>` : ""}` : ""}
       <form class="form" data-form="profile"><div class="field full"><label>Nome</label><input type="text" name="name" value="${esc(me.name)}" required></div>
         <div class="field full"><label>Telefone/WhatsApp</label><input type="tel" name="phone" value="${esc((me.data || {}).phone || "")}"></div>
@@ -7805,6 +7805,50 @@ VIEWS.theme = {
 };
 Changes.themeSet = async (el) => { needDir(); await Store.save("settings", { theme: el.value }); applyTheme(); toast("Tema atualizado.", "ok"); renderView(); };
 { const mn = MENUS.diretoria; if (mn && !mn.some((x) => x[0] === "theme")) mn.push(["theme", "🎨", "Tema do site"]); const g = MENU_GROUPS.diretoria.find((x) => x[0] === "site"); if (g && !g[2].includes("theme")) g[2].push("theme"); }
+
+
+/* ===================== PERFIL EDITÁVEL: atleta e responsável ===================== */
+const POS_CAMPO = [["", "— não informar —"], ["GOL", "Goleiro"], ["ZAG", "Zagueiro"], ["LAT", "Lateral"], ["VOL", "Volante"], ["MEI", "Meia"], ["ALA", "Ala"], ["PON", "Ponta"], ["ATA", "Atacante / Centroavante"]];
+const POS_QUADRA = [["", "— não informar —"], ["GOL", "Goleiro"], ["FIX", "Fixo"], ["ALA", "Ala"], ["PIV", "Pivô"]];
+const igClean = (s) => String(s || "").trim().replace(/^(https?:\/\/)?(www\.)?instagram\.com\//i, "").replace(/^@/, "").replace(/[/?].*$/, "").toLowerCase();
+const igLink = (u) => u ? `<a href="https://instagram.com/${esc(u)}" target="_blank" rel="noopener">@${esc(u)}</a>` : "";
+const posLabel = (list, k) => (list.find((x) => x[0] === k) || [])[1] || "";
+const myAthlete = () => { const me = Auth.me(); return me && me.role === "atleta" ? state.athletes.find((a) => a.userId === me.id) : null; };
+{ const _pr4 = VIEWS.profile.render; VIEWS.profile.render = function () {
+  const h = _pr4.apply(this, arguments), me = Auth.me(), a = myAthlete();
+  if (a) return h + `<div class="card" style="margin-top:16px"><h3>Meu perfil de atleta</h3><p class="muted small" style="margin:6px 0 14px">Conte quem você é em campo. O que você escrever aparece para a comissão e a diretoria.</p>
+    <form class="form" data-form="athProfile"><div class="field full"><label>Minha frase (até 140 letras)</label><textarea name="bio" maxlength="140" rows="2" placeholder="Ex.: Quem corre atrás, chega lá!">${esc(a.bio || "")}</textarea></div>
+    <div class="field"><label>Instagram</label><input type="text" name="instagram" maxlength="60" placeholder="@seuusuario" value="${esc(a.instagram ? "@" + a.instagram : "")}"></div>
+    <div class="field"><label>Data de nascimento</label><input type="date" name="birth" value="${esc(a.birth || "")}"></div>
+    <div class="field"><label>Altura (cm)</label><input type="number" name="height" min="80" max="230" inputmode="numeric" value="${esc(a.height || "")}" placeholder="Ex.: 152"></div>
+    <div class="field"><label>Peso (kg)</label><input type="number" name="weight" min="15" max="200" step="0.1" inputmode="decimal" value="${esc(a.weight || "")}" placeholder="Ex.: 44.5"></div>
+    <div class="field"><label>Posição no campo</label><select name="posField">${POS_CAMPO.map(([k, l]) => `<option value="${k}" ${k === (a.posField || "") ? "selected" : ""}>${l}</option>`).join("")}</select></div>
+    <div class="field"><label>Posição na quadra</label><select name="posCourt">${POS_QUADRA.map(([k, l]) => `<option value="${k}" ${k === (a.posCourt || "") ? "selected" : ""}>${l}</option>`).join("")}</select></div>
+    <div class="form-actions"><button class="btn btn-gold" type="submit">Salvar meu perfil</button></div></form></div>`;
+  if (me && me.role === "responsavel") { const d = me.data || {}; return h + `<div class="card" style="margin-top:16px"><h3>Minha foto e Instagram</h3>
+    <div class="person" style="margin:12px 0">${avatar(me.name, d.photo, 84)}<div><label class="btn btn-gold" style="cursor:pointer">📷 ${d.photo ? "Trocar foto" : "Colocar foto"}<input type="file" accept="image/*" data-change="myUserPhoto" hidden></label>${d.photo ? ' <button class="btn btn-sm btn-ghost" data-action="myUserPhotoRemove">Remover</button>' : ""}</div></div>
+    <form class="form" data-form="respProfile"><div class="field full"><label>Instagram</label><input type="text" name="instagram" maxlength="60" placeholder="@seuusuario" value="${esc(d.instagram ? "@" + d.instagram : "")}"></div><div class="form-actions"><button class="btn btn-gold" type="submit">Salvar</button></div></form></div>`; }
+  return h;
+}; }
+async function saveMyUserData(patch) {
+  const me = Auth.me(), base = state.users.find((u) => u.id === me.id) || me, rec = Object.assign({}, base, { data: Object.assign({}, base.data, patch) });
+  await Store.save("users", rec); state.me = Object.assign({}, me, { data: rec.data }); persist(); renderAll();
+}
+Forms.respProfile = async (form) => { const v = formValues(form), ig = igClean(v.instagram); if (ig && !/^[a-z0-9._]{1,30}$/.test(ig)) return toast("Instagram inválido. Use só letras, números, ponto e _.", "err"); await saveMyUserData({ instagram: ig }); toast("Perfil atualizado.", "ok"); };
+Changes.myUserPhoto = async (el) => { try { const d = await compressImage(el.files[0], 360, 0.8); await saveMyUserData({ photo: d }); toast("Foto atualizada!", "ok"); } catch (e) { toast(e.message, "err"); } };
+Actions.myUserPhotoRemove = async () => { await saveMyUserData({ photo: "" }); toast("Foto removida.", "ok"); };
+Forms.athProfile = async (form) => {
+  const a = myAthlete(); if (!a) return; const v = formValues(form), ig = igClean(v.instagram);
+  if (ig && !/^[a-z0-9._]{1,30}$/.test(ig)) return toast("Instagram inválido. Use só letras, números, ponto e _.", "err");
+  const h = String(v.height || "").trim(), w = String(v.weight || "").trim().replace(",", ".");
+  if (h && (!/^\d{2,3}$/.test(h) || Number(h) < 80 || Number(h) > 230)) return toast("Altura inválida. Informe em centímetros (80 a 230).", "err");
+  if (w && (!/^\d{2,3}(\.\d)?$/.test(w) || Number(w) < 15 || Number(w) > 200)) return toast("Peso inválido. Informe em quilos (15 a 200).", "err");
+  if (v.birth && (v.birth > todayISO() || v.birth < "1990-01-01")) return toast("Data de nascimento inválida.", "err");
+  const patch = { bio: String(v.bio || "").trim().slice(0, 140), instagram: ig, height: h, weight: w, posField: v.posField || "", posCourt: v.posCourt || "" }; if (v.birth) patch.birth = v.birth;
+  if (Auth.mode() === "cloud") { const { error } = await Cloud.sb.rpc("update_my_athlete_profile", { p: Object.assign({ birth: "" }, patch) }); if (error) return toast("Não foi possível salvar: " + error.message, "err"); }
+  else if (Auth.mode() === "cloud-offline") return toast("Sem conexão: tente novamente online.", "err");
+  Object.assign(a, patch); persist(); ui.roster = null; renderAll(); toast("Perfil atualizado!", "ok");
+};
 
 /* ---------- nossos números (público) ---------- */
 async function loadNums() {
