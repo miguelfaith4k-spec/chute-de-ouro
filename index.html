@@ -5965,7 +5965,7 @@ VIEWS.signups = {
     <div class="list">${list.map((x) => { const k = sgKnown(x); return `<div class="item" style="align-items:flex-start"><div style="flex:1;min-width:230px"><b>${esc(x.name)}</b> <span class="tag ${x.status === "aprovado" ? "ok" : x.status === "descartado" ? "" : "warn"}">${x.status === "pendente" ? "Pendente" : x.status === "aprovado" ? "Aprovada" : "Descartada"}</span>${k ? ' <span class="tag bad">Já está no elenco</span>' : ""}
       <div class="small muted">${x.birth ? fmtDate(x.birth) + " · " + esc(categoryOf(x.birth)) : "sem nascimento"} · ${esc(x.guardianName || x.motherName || x.fatherName || "sem responsável")}${x.guardianPhone ? " · " + esc(x.guardianPhone) : ""}</div>
       ${x.health || x.healthNotes ? `<div class="small" style="color:#fbbf24">⚕️ ${esc([x.health, x.healthNotes].filter(Boolean).join(" — "))}</div>` : ""}<div class="small muted">Formulário de ${esc(x.ts || "")}${x.trainingPlace ? " · local: " + esc(x.trainingPlace) : ""}</div></div>
-      <div class="row-actions">${x.status === "pendente" ? `${k ? "" : `<button class="btn btn-xs btn-gold" data-action="sgOk" data-id="${x.id}">✅ Aprovar</button>`}<button class="btn btn-xs btn-danger" data-action="sgNo" data-id="${x.id}">${k ? "Descartar (duplicado)" : "Descartar"}</button>` : `${x.status === "aprovado" && x.athleteId ? `<button class="btn btn-xs btn-gold" data-action="sgCard" data-id="${x.id}">🪪 Carteirinha</button>` : ""}<button class="btn btn-xs" data-action="sgBack" data-id="${x.id}">Voltar a pendente</button>`}</div></div>`; }).join("") || '<div class="empty">Nenhuma inscrição aqui.</div>'}</div>`;
+      <div class="row-actions">${x.status === "pendente" ? `${k ? "" : `<button class="btn btn-xs btn-gold" data-action="sgOk" data-id="${x.id}">✅ Aprovar</button>`}<button class="btn btn-xs btn-danger" data-action="sgNo" data-id="${x.id}">${k ? "Descartar (duplicado)" : "Descartar"}</button>` : `${x.status === "aprovado" && x.athleteId ? `<button class="btn btn-xs btn-gold" data-action="sgCard" data-id="${x.id}">🪪 Carteirinha</button><button class="btn btn-xs" data-action="sgWa" data-id="${x.id}">📲 Enviar acesso</button>` : ""}<button class="btn btn-xs" data-action="sgBack" data-id="${x.id}">Voltar a pendente</button>`}</div></div>`; }).join("") || '<div class="empty">Nenhuma inscrição aqui.</div>'}</div>`;
   },
 };
 Actions.sgOk = (el) => {
@@ -5998,6 +5998,9 @@ async function sgAuto() {
 Actions.sgAll = () => { needStaff(); sgAuto(); };
 { const r0 = VIEWS.signups.render; VIEWS.signups.render = function () { setTimeout(sgAuto, 50); return r0.apply(this, arguments); }; }
 setInterval(() => { try { sgAuto(); } catch (e) {} }, 30000);
+Actions.sgWa = (el) => { needDir(); const s = Store.get("signups", el.dataset.id); const a = s && Store.get("athletes", s.athleteId); if (!a) return toast("Atleta não encontrado.", "err");
+  const c = state.credentials.find((x) => x.role === "responsavel" && (x.athleteIds || []).includes(a.id)) || state.credentials.find((x) => x.role === "atleta" && (x.athleteIds || []).includes(a.id));
+  if (!c) return toast("Acesso não encontrado em Credenciais & Acessos.", "err"); Actions.credWa({ dataset: { id: c.id } }); };
 Actions.sgCard = (el) => { const s = Store.get("signups", el.dataset.id); const a = s && Store.get("athletes", s.athleteId); if (a) Actions.idCard({ dataset: { id: a.id } }); else toast("Atleta não encontrado.", "err"); };
 
 /* =====================================================================
