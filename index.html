@@ -5782,12 +5782,39 @@ function printReport(title, subtitle, head, rows, opts = {}) {
     <script>addEventListener("load",()=>setTimeout(()=>print(),600))<\/script></body></html>`);
   w.document.close();
 }
+const loadScript = (src) => new Promise((ok, fail) => { if ([...document.scripts].some((x) => x.src.endsWith(src))) return ok(); const t = document.createElement("script"); t.src = src; t.onload = ok; t.onerror = () => fail(new Error("Falha ao carregar " + src)); document.head.appendChild(t); });
+const imgDataURL = (src) => new Promise((ok) => { const im = new Image(); im.onload = () => { try { const c = document.createElement("canvas"); c.width = im.naturalWidth; c.height = im.naturalHeight; c.getContext("2d").drawImage(im, 0, 0); ok({ url: c.toDataURL("image/png"), w: im.naturalWidth, h: im.naturalHeight }); } catch (e) { ok(null); } }; im.onerror = () => ok(null); im.src = src; });
+/** Gera e BAIXA um arquivo PDF de verdade (funciona no celular e no PC). Se a biblioteca falhar, abre a versão para imprimir. */
+async function downloadPdfReport(filename, title, subtitle, head, rows, opts = {}) {
+  try {
+    toast("Gerando PDF…", "ok");
+    await loadScript("jspdf.umd.min.js"); await loadScript("jspdf.plugin.autotable.min.js");
+    const { jsPDF } = window.jspdf; const doc = new jsPDF({ orientation: "landscape", unit: "pt", format: "a4" });
+    const W = doc.internal.pageSize.getWidth(), H = doc.internal.pageSize.getHeight();
+    const logo = await imgDataURL(logoLight());
+    let x = 30; if (logo) { const h = 42, w = (logo.w / logo.h) * h; doc.addImage(logo.url, "PNG", 30, 20, w, h); x = 30 + w + 12; }
+    doc.setFont("helvetica", "bold"); doc.setFontSize(16); doc.setTextColor(17); doc.text(title, x, 38);
+    doc.setFont("helvetica", "normal"); doc.setFontSize(9); doc.setTextColor(90); doc.text(`${subtitle} · Gerado em ${fmtDate(todayISO())} · ${rows.length} registro(s)`, x, 54);
+    doc.setDrawColor(212, 175, 55); doc.setLineWidth(2); doc.line(30, 68, W - 30, 68);
+    const none = /^(n[ãa]o( possui)?\.?|nada|nenhum[a]?|—|-|)$/i;
+    doc.autoTable({ startY: 78, margin: { left: 30, right: 30, bottom: 44 }, head: [["#", ...head]], body: rows.map((r, i) => [i + 1, ...r.map((c) => (String(c ?? "").trim() || "—"))]),
+      styles: { font: "helvetica", fontSize: 8, cellPadding: 4, overflow: "linebreak", valign: "top" }, headStyles: { fillColor: [28, 28, 34], textColor: [245, 211, 107], fontSize: 8 },
+      alternateRowStyles: { fillColor: [246, 246, 248] }, columnStyles: { 0: { cellWidth: 22, textColor: [136, 136, 136] } },
+      didParseCell: (d) => { if (opts.highlight != null && d.section === "body" && d.column.index === opts.highlight + 1) { const v = String(d.cell.raw ?? "").trim(); if (v && v !== "—" && !none.test(v)) { d.cell.styles.fillColor = [255, 243, 205]; d.cell.styles.fontStyle = "bold"; } } } });
+    const n = doc.getNumberOfPages();
+    for (let i = 1; i <= n; i++) { doc.setPage(i); doc.setFontSize(7); doc.setTextColor(120); doc.text(doc.splitTextToSize(opts.footer || "Documento confidencial — contém dados pessoais de crianças e responsáveis (LGPD, Lei nº 13.709/2018). Uso exclusivo da diretoria. Não compartilhar em grupos.", W - 150), 30, H - 26); doc.text(`Página ${i} de ${n}`, W - 30, H - 18, { align: "right" }); }
+    doc.save(filename); toast("PDF baixado.", "ok");
+  } catch (e) { console.error(e); toast("Não foi possível gerar o arquivo; abrindo versão para imprimir.", "err"); printReport(title, subtitle, head, rows, opts); }
+}
+const credFor = (a, role) => (state.credentials || []).find((c) => c.role === role && (c.athleteIds || []).includes(a.id));
+const sortedAthletes = () => [...state.athletes].sort((a, b) => String(a.name).localeCompare(String(b.name), "pt-BR"));
+const PWD_FOOT = "DOCUMENTO CONFIDENCIAL — contém SENHAS e dados pessoais de crianças e responsáveis (LGPD). Uso exclusivo da diretoria. Não envie por grupos nem guarde em local público. Se alguém trocou a senha, o valor aqui pode estar desatualizado.";
 Actions.bkAthletesPdf = () => { needDir();
-  const rows = [...state.athletes].sort((a, b) => String(a.name).localeCompare(String(b.name), "pt-BR")).map((a) => [a.name, fmtDate(a.birth), categoryOf(a.birth), baseShort(a.base), a.cpf, a.school ? a.school + (a.grade ? " — " + a.grade : "") : "", a.health ? a.health + (a.healthNotes ? " (" + a.healthNotes + ")" : "") : "", a.username]);
-  printReport("Dados dos atletas", "Chute de Ouro FC", ["Atleta", "Nascimento", "Categoria", "Base", "CPF", "Escola / série", "Saúde / deficiência", "Usuário de acesso"], rows, { highlight: 6 }); };
+  const rows = sortedAthletes().map((a) => { const c = credFor(a, "atleta"); return [a.name, fmtDate(a.birth), categoryOf(a.birth), baseShort(a.base), a.cpf, a.school ? a.school + (a.grade ? " — " + a.grade : "") : "", a.health ? a.health + (a.healthNotes ? " (" + a.healthNotes + ")" : "") : "", c ? c.login : a.username, c ? c.password : ""]; });
+  downloadPdfReport(`dados-atletas-${todayISO()}.pdf`, "Dados dos atletas", "Chute de Ouro FC", ["Atleta", "Nascimento", "Categoria", "Base", "CPF", "Escola / série", "Saúde / deficiência", "Acesso", "Senha"], rows, { highlight: 6, footer: PWD_FOOT }); };
 Actions.bkGuardiansPdf = () => { needDir();
-  const rows = [...state.athletes].sort((a, b) => String(a.name).localeCompare(String(b.name), "pt-BR")).map((a) => [a.name, a.guardianName, a.motherName, a.fatherName, [a.guardianPhone, a.guardianPhone2].filter(Boolean).map(fmtPhone).join(" / "), a.guardianEmail]);
-  printReport("Dados dos responsáveis", "Chute de Ouro FC", ["Atleta", "Responsável", "Mãe", "Pai", "Telefone(s)", "E-mail do responsável"], rows); };
+  const rows = sortedAthletes().map((a) => { const c = credFor(a, "responsavel"); return [a.name, a.guardianName, a.motherName, a.fatherName, [a.guardianPhone, a.guardianPhone2].filter(Boolean).map(fmtPhone).join(" / "), a.guardianEmail, c ? c.login : "", c ? c.password : ""]; });
+  downloadPdfReport(`dados-responsaveis-${todayISO()}.pdf`, "Dados dos responsáveis", "Chute de Ouro FC", ["Atleta", "Responsável", "Mãe", "Pai", "Telefone(s)", "E-mail do responsável", "Acesso", "Senha"], rows, { footer: PWD_FOOT }); };
 Actions.bkCsv = () => { needDir(); const q = (s) => `"${String(s ?? "").replace(/"/g, '""')}"`; const head = ["Nome", "Nascimento", "Categoria", "Base", "Responsável", "Telefone do responsável", "Pontos", "Atestado até"];
   const rows = state.athletes.map((a) => [a.name, a.birth, categoryOf(a.birth), baseShort(a.base), a.guardianName || "", a.guardianPhone || "", ptsOf(a), a.medicalCertUntil || ""]);
   download(`atletas-${todayISO()}.csv`, "\ufeff" + [head, ...rows].map((r) => r.map(q).join(";")).join("\r\n"), "text/csv;charset=utf-8"); toast("Lista baixada.", "ok"); };
