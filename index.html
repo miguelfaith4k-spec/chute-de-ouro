@@ -3041,7 +3041,7 @@ const SUPABASE_CDN = "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm"
 const ROLE_LABEL = { diretoria: "Diretoria", comissao: "Comissão Técnica", responsavel: "Responsável", atleta: "Atleta" };
 const STATUS_LABEL = { ativo: "Ativo", pendente: "Pendente", bloqueado: "Bloqueado" };
 const PUBLIC_COLS = ["bases", "announcements", "gallery", "sponsors", "events", "matches", "treasury", "team"];
-const PRIVATE_COLS = ["athletes", "trainings", "attendance", "evaluations", "lineups", "reports", "contacts", "punishments", "rsvps", "credentials", "notices", "consents", "raffles", "achievements", "uniforms", "bulletins", "breads", "contributions", "users"];
+const PRIVATE_COLS = ["athletes", "trainings", "attendance", "evaluations", "lineups", "reports", "contacts", "punishments", "rsvps", "credentials", "notices", "consents", "raffles", "achievements", "uniforms", "bulletins", "breads", "contributions", "signups", "users"];
 const ALL_COLS = [...PUBLIC_COLS, ...PRIVATE_COLS];
 const FALLBACK_LOGO = "logo-dark.png";
 
@@ -3167,7 +3167,7 @@ function defaultState() {
     v: 1, settings: clone(DEFAULT_SETTINGS), bases: clone(DEFAULT_BASES),
     announcements: [{ id: "boas-vindas", title: "Inscrições recebidas!", body: "Obrigado às famílias que inscreveram seus atletas. Em breve divulgaremos o cronograma de treinos de cada base.", date: todayISO(), pinned: true }],
     gallery: [], sponsors: [], events: [], athletes: [], trainings: [], attendance: [], evaluations: [],
-    lineups: [], reports: [], contacts: [], punishments: [], rsvps: [], credentials: [], notices: [], consents: [], raffles: [], achievements: [], uniforms: [], treasury: [], team: [], bulletins: [], breads: [], contributions: [], matches: [], users: [],
+    lineups: [], reports: [], contacts: [], punishments: [], rsvps: [], credentials: [], notices: [], consents: [], raffles: [], achievements: [], uniforms: [], treasury: [], team: [], bulletins: [], breads: [], contributions: [], signups: [], matches: [], users: [],
     pendingVerifications: {}, outbox: [], session: null, me: null,
   };
 }
@@ -5946,6 +5946,36 @@ Actions.stkItemDel = async (el) => { needDir(); if (!(await confirmDialog("Remov
 const _shopRender = VIEWS.shop.render.bind(VIEWS.shop);
 VIEWS.shop.render = () => { const h = _shopRender(); const st = stockCfg(), used = stockUsed(); if (!Object.keys(st.uni).length) return h; const falta = Object.keys(used).reduce((s, k) => s + Math.max(0, used[k] - (Number(st.uni[k]) || 0)), 0); return falta ? `<div class="alert warn small" style="margin-bottom:12px">📦 Faltam ${falta} camisa(s) no estoque para cobrir os pedidos. Veja o menu Estoque.</div>` + h : h; };
 { const m = MENUS.diretoria, i = m.findIndex((x) => x[0] === "shop"); if (!m.some((x) => x[0] === "stock")) m.splice(i + 1, 0, ["stock", "📦", "Estoque"]); }
+
+/* =====================================================================
+   ETAPA 11 — Novas inscrições: fila de aprovação (alimentada pela rotina que lê o formulário)
+   Tabela signups: registros { status: pendente|aprovado|descartado, name, birth, ... }; o registro "_marker" é só controle da rotina.
+   ===================================================================== */
+const sgList = () => state.signups.filter((x) => x.id !== "_marker" && !x.marker);
+const sgKey = (name, birth) => `${norm(name)}|${birth || ""}`;
+const sgKnown = (s) => state.athletes.find((a) => sgKey(a.name, a.birth) === sgKey(s.name, s.birth));
+const sgPending = () => sgList().filter((x) => x.status === "pendente");
+VIEWS.signups = {
+  render() {
+    needStaff(); const tab = ui.sub.signups || "pendente"; const all = sgList().sort((a, b) => String(b.createdAt || "").localeCompare(String(a.createdAt || "")));
+    const list = all.filter((x) => (tab === "todos" ? true : x.status === tab));
+    const tabs = [["pendente", "Pendentes"], ["aprovado", "Aprovadas"], ["descartado", "Descartadas"], ["todos", "Todas"]];
+    return `<div class="alert info small" style="margin-bottom:14px">📝 As inscrições do formulário chegam aqui como <b>pendentes</b>. Confira os dados e clique em <b>Aprovar</b> para criar o atleta, ou em <b>Descartar</b>. Nada entra no elenco sem a diretoria aprovar. CPF e RG ficam só na planilha.</div>
+    <div class="toolbar"><div class="subtabs" style="margin:0">${tabs.map(([s, l]) => `<button class="tab ${tab === s ? "active" : ""}" data-action="subtab" data-v="signups" data-s="${s}">${l}${s === "pendente" ? ` (${sgPending().length})` : ""}</button>`).join("")}</div></div>
+    <div class="list">${list.map((x) => { const k = sgKnown(x); return `<div class="item" style="align-items:flex-start"><div style="flex:1;min-width:230px"><b>${esc(x.name)}</b> <span class="tag ${x.status === "aprovado" ? "ok" : x.status === "descartado" ? "" : "warn"}">${x.status === "pendente" ? "Pendente" : x.status === "aprovado" ? "Aprovada" : "Descartada"}</span>${k ? ' <span class="tag bad">Já está no elenco</span>' : ""}
+      <div class="small muted">${x.birth ? fmtDate(x.birth) + " · " + esc(categoryOf(x.birth)) : "sem nascimento"} · ${esc(x.guardianName || x.motherName || x.fatherName || "sem responsável")}${x.guardianPhone ? " · " + esc(x.guardianPhone) : ""}</div>
+      ${x.health || x.healthNotes ? `<div class="small" style="color:#fbbf24">⚕️ ${esc([x.health, x.healthNotes].filter(Boolean).join(" — "))}</div>` : ""}<div class="small muted">Formulário de ${esc(x.ts || "")}${x.trainingPlace ? " · local: " + esc(x.trainingPlace) : ""}</div></div>
+      <div class="row-actions">${x.status === "pendente" ? `${k ? "" : `<button class="btn btn-xs btn-gold" data-action="sgOk" data-id="${x.id}">✅ Aprovar</button>`}<button class="btn btn-xs btn-danger" data-action="sgNo" data-id="${x.id}">${k ? "Descartar (duplicado)" : "Descartar"}</button>` : `<button class="btn btn-xs" data-action="sgBack" data-id="${x.id}">Voltar a pendente</button>`}</div></div>`; }).join("") || '<div class="empty">Nenhuma inscrição aqui.</div>'}</div>`;
+  },
+};
+Actions.sgOk = (el) => {
+  needStaff(); const s = Store.get("signups", el.dataset.id); if (!s) return; const pre = { name: s.name, birth: s.birth, base: "", gender: s.gender || "", school: s.school, grade: s.grade, guardianName: s.guardianName || s.motherName || s.fatherName || "", motherName: s.motherName, fatherName: s.fatherName, guardianPhone: s.guardianPhone, guardianPhone2: s.guardianPhone2, guardianEmail: s.guardianEmail, address: s.address, district: s.district, city: s.city, cep: s.cep, health: s.health, healthNotes: s.healthNotes, healthPlan: s.healthPlan };
+  openForm({ title: "Aprovar inscrição — escolha a base", intro: '<p class="small muted" style="margin-bottom:8px">Confira os dados, escolha a <b>base</b> e salve. A diretoria também cria os acessos do atleta e do responsável nesta etapa.</p>', fields: athleteFields(pre), size: "wide",
+    async onSubmit(v) { if (sgKnown({ name: v.name, birth: v.birth })) throw new Error("Já existe um atleta com este nome e nascimento."); await saveAthleteForm(v, null); await Store.save("signups", Object.assign({}, s, { status: "aprovado", decidedAt: nowISO() }), { silent: true }); closeModal(); scheduleRender(); } });
+};
+Actions.sgNo = async (el) => { needStaff(); const s = Store.get("signups", el.dataset.id); if (!(await confirmDialog(`Descartar a inscrição de <b>${esc(s.name)}</b>?`, { ok: "Descartar" }))) return; await Store.save("signups", Object.assign({}, s, { status: "descartado", decidedAt: nowISO() }), { silent: true }); };
+Actions.sgBack = async (el) => { needStaff(); const s = Store.get("signups", el.dataset.id); await Store.save("signups", Object.assign({}, s, { status: "pendente", decidedAt: "" }), { silent: true }); };
+{ for (const r of ["diretoria", "comissao"]) { const m = MENUS[r], i = m.findIndex((x) => x[0] === "athletes"); if (!m.some((x) => x[0] === "signups")) m.splice(i >= 0 ? i + 1 : 1, 0, ["signups", "📝", "Novas inscrições"]); } }
 
 /* =====================================================================
    EVENTOS GLOBAIS E BOOT
