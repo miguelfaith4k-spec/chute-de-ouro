@@ -560,7 +560,7 @@ section.block.alt{background:var(--bg2)}
 .modal-box{border-radius:14px;border-color:var(--line)}
 section.block .icon-badge{display:none}
 .group-photo{margin:0 0 22px;border-radius:10px;overflow:hidden;border:1px solid var(--line);background:#111}
-.group-photo img{width:100%;height:auto;max-height:520px;object-fit:cover;object-position:center 60%;display:block}
+.group-photo img{width:100%;height:auto;max-height:680px;object-fit:cover;object-position:center 75%;display:block}
 /* como participar */
 .steps{list-style:none;display:grid;gap:12px;grid-template-columns:1fr;margin-bottom:14px}
 @media (min-width:800px){.steps{grid-template-columns:repeat(3,1fr)}}
@@ -570,7 +570,8 @@ section.block .icon-badge{display:none}
 .steps p{color:var(--muted);font-size:14px}
 .take ul{list-style:none;display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
 .take li{padding:7px 14px;border:1px solid var(--line);border-radius:6px;color:var(--muted);font-size:14px}
-.faq{margin-top:30px;display:grid;gap:8px;max-width:760px}
+.faq{margin-top:30px;display:grid;gap:8px;align-items:start}
+@media (min-width:800px){.faq{grid-template-columns:1fr 1fr;gap:10px 16px}}
 .faq details{border:1px solid var(--line);border-radius:10px;padding:0 16px;background:var(--card)}
 .faq summary{cursor:pointer;list-style:none;padding:14px 0;font-weight:600;display:flex;justify-content:space-between;gap:10px}
 .faq summary::-webkit-details-marker{display:none}
