@@ -4215,8 +4215,8 @@ VIEWS.schedule = {
     return `<div class="toolbar"><div class="subtabs" style="margin:0"><button class="tab ${tab === "next" ? "active" : ""}" data-action="subtab" data-v="schedule" data-s="next">Próximos (${next.length})</button><button class="tab ${tab === "past" ? "active" : ""}" data-action="subtab" data-v="schedule" data-s="past">Realizados (${past.length})</button></div>
       <span class="grow"></span>${staff ? selectBox("tBase", baseOptions(true), "Base") + `<button class="btn btn-gold" data-action="trNew">+ Novo treino</button>` : ""}</div>
       <div class="list">${show.map((t) => { const f = state.attendance.filter((a) => a.trainingId === t.id); return `<div class="item"><div class="event" style="border:0;padding:0;margin:0;background:none;flex:1;min-width:240px"><div class="day"><b>${t.date.slice(8, 10)}</b><small>${MONTHS[Number(t.date.slice(5, 7)) - 1]}</small></div>
-        <div><h4>${esc(t.title || "Treino")}${t.kind === "Jogo" ? ` <span class="tag info">Jogo</span>` : ""}${t.category ? ` <span class="tag">${esc(t.category)}</span>` : ""}</h4><p class="small muted">🕒 ${esc(t.time || "—")} · 📍 ${esc(baseShort(t.base))}${t.coach ? " · 👟 " + esc(t.coach) : ""}</p>${t.notes ? `<p class="small">${esc(t.notes)}</p>` : ""}</div></div>
-        ${staff ? `<div class="row-actions"><span class="small muted">${f.length ? f.filter((x) => x.status === "presente").length + "/" + f.length + " presentes" : ""}</span><button class="btn btn-xs btn-gold" data-action="trAttend" data-id="${t.id}">Frequência</button><button class="btn btn-xs" data-action="trEdit" data-id="${t.id}">Editar</button><button class="btn btn-xs btn-danger" data-action="trDelete" data-id="${t.id}">Excluir</button></div>` : ""}${tab === "next" ? rsvpBlock(t) : ""}</div>`; }).join("") || `<div class="empty">${tab === "next" ? "Nenhum treino agendado." : "Nenhum treino realizado."}</div>`}</div>`;
+        <div><h4>${esc(t.title || "Treino")}${t.kind === "Jogo" ? ` <span class="tag info">Jogo</span>` : ""}${t.category ? ` <span class="tag">${esc(t.category)}</span>` : ""}</h4><p class="small muted">🕒 ${esc(t.time || "—")} · 📍 ${esc(baseShort(t.base))}${t.coach ? " · 👟 " + esc(t.coach) : ""}</p>${t.focus || t.duration ? `<p class="small">🎯 ${esc(t.focus || "")}${t.duration ? " · ⏱ " + esc(t.duration) + " min" : ""}</p>` : ""}${t.plan ? `<p class="small" style="white-space:pre-line">📋 ${esc(t.plan)}</p>` : ""}${t.notes ? `<p class="small">${esc(t.notes)}</p>` : ""}</div></div>
+        ${staff ? `<div class="row-actions"><span class="small muted">${f.length ? f.filter((x) => x.status === "presente").length + "/" + f.length + " presentes" : ""}</span>${t.kind === "Jogo" ? `<button class="btn btn-xs" data-action="sumEdit" data-id="${t.id}">Súmula${t.sumula && t.sumula.gf != null ? " " + t.sumula.gf + "x" + t.sumula.ga : ""}</button>` : ""}<button class="btn btn-xs btn-gold" data-action="trAttend" data-id="${t.id}">Frequência</button><button class="btn btn-xs" data-action="trEdit" data-id="${t.id}">Editar</button><button class="btn btn-xs btn-danger" data-action="trDelete" data-id="${t.id}">Excluir</button></div>` : ""}${tab === "next" ? rsvpBlock(t) : ""}</div>`; }).join("") || `<div class="empty">${tab === "next" ? "Nenhum treino agendado." : "Nenhum treino realizado."}</div>`}</div>`;
   },
 };
 Actions.subtab = (el) => { ui.sub[el.dataset.v] = el.dataset.s; renderView(); };
@@ -4224,7 +4224,8 @@ const trainingFields = (t = {}) => [
   { name: "kind", label: "Tipo", type: "select", options: [["Treino", "Treino"], ["Jogo", "Jogo"]], value: t.kind || "Treino" }, { name: "title", label: "Título", value: t.title || "Treino", required: true }, { name: "date", label: "Data", type: "date", value: t.date || todayISO(), required: true },
   { name: "time", label: "Horário", type: "time", value: t.time || "" }, { name: "base", label: "Base", type: "select", options: baseOptions(false), value: t.base || filt("tBase") || sortedBases()[0].id },
   { name: "category", label: "Categoria", type: "select", options: [["", "Todas"], ...CATS.map((c) => [c, c])], value: t.category || "" },
-  { name: "coach", label: "Responsável técnico", value: t.coach || Auth.me().name }, { name: "notes", label: "Observações / conteúdo do treino", type: "textarea", value: t.notes || "" },
+  { name: "coach", label: "Responsável técnico", value: t.coach || Auth.me().name }, { name: "focus", label: "Foco do treino", value: t.focus || "", placeholder: "Ex.: passe e controle, finalização" }, { name: "duration", label: "Duração (min)", type: "number", min: 0, max: 300, value: t.duration || "" },
+  { name: "plan", label: "Plano / exercícios", type: "textarea", value: t.plan || "", placeholder: "Aquecimento, circuito, jogo reduzido..." }, { name: "notes", label: "Observações", type: "textarea", value: t.notes || "" },
 ];
 Actions.trNew = () => { needStaff(); openForm({ title: "Novo treino", fields: trainingFields(), onSubmit: async (v) => { const t = await Store.save("trainings", v); toast("Treino agendado.", "ok"); await noticeTrainingChange(t, null); } }); };
 Actions.trEdit = (el) => { needStaff(); const t = Store.get("trainings", el.dataset.id); openForm({ title: "Editar treino", fields: trainingFields(t), onSubmit: async (v) => { const nt = await Store.save("trainings", Object.assign({}, t, v)); toast("Treino atualizado.", "ok"); await noticeTrainingChange(nt, t); } }); };
@@ -4260,7 +4261,7 @@ VIEWS.attendance = {
       ${t.category ? `<label class="check"><input type="checkbox" data-change="attAll" ${all ? "checked" : ""}> mostrar todas as categorias</label>` : ""}
       <button class="btn" data-action="attAllPresent">Todos presentes</button><button class="btn btn-gold" data-action="attSave">Salvar frequência</button></div>
     <div class="table-wrap"><table><thead><tr><th>Atleta</th><th>Presença</th><th>Justificativa</th><th>Frequência geral</th></tr></thead><tbody>
-    ${ath.map((a) => { const s = (m[a.id] || {}).status; return `<tr><td>${personCell(a)}</td>
+    ${ath.map((a) => { const s = (m[a.id] || {}).status; return `<tr><td>${personCell(a)}${injTag(a)}</td>
       <td><div class="seg" role="group" aria-label="Presença de ${esc(a.name)}"><button data-action="attMark" data-id="${a.id}" data-s="presente" class="${s === "presente" ? "on-p" : ""}">P</button><button data-action="attMark" data-id="${a.id}" data-s="falta" class="${s === "falta" ? "on-f" : ""}">F</button><button data-action="attMark" data-id="${a.id}" data-s="justificada" class="${s === "justificada" ? "on-j" : ""}">J</button></div></td>
       <td><input type="text" data-input="attJust" data-id="${a.id}" value="${esc((m[a.id] || {}).justification || "")}" placeholder="${s === "justificada" ? "Motivo da falta" : "—"}" ${s === "justificada" ? "" : "disabled"} aria-label="Justificativa"></td>
       <td>${pctBar(freq(a.id).pct)}</td></tr>`; }).join("") || emptyRow(4, "Nenhum atleta nesta base/categoria.")}</tbody></table></div>
@@ -6479,6 +6480,108 @@ window.addEventListener("error", (e) => console.error("Erro:", e.message));
 window.addEventListener("unhandledrejection", (e) => { console.error(e.reason); });
 document.readyState === "loading" ? document.addEventListener("DOMContentLoaded", bootApp) : bootApp();
 setTimeout(() => { try { sessionStorage.removeItem("cdo_boot_retry"); } catch (_) { } }, 5000);
+
+/* =====================================================================
+   COMISSÃO TÉCNICA: visão geral, lesões/restrições, súmula de jogo, estatísticas e observação rápida
+   (sem tabelas novas: lesões ficam no atleta, súmula no jogo, observação em "evaluations")
+   ===================================================================== */
+const isoPlus = (n) => { const d = new Date(); d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); d.setDate(d.getDate() + n); return d.toISOString().slice(0, 10); };
+const injOf = (a) => (Array.isArray(a.injuries) ? a.injuries : []);
+const injActive = (a) => injOf(a).filter((i) => i.status !== "liberado");
+const INJ_LEVEL = { vetado: ["🚫 Não treina", "bad"], restrito: ["⚠️ Treina com restrição", "warn"] };
+function injTag(a) { const l = injActive(a); if (!l.length) return ""; const lv = INJ_LEVEL[l[0].level] || INJ_LEVEL.restrito; return ` <span class="tag ${lv[1]}" title="${esc(l[0].desc || "")}">🩹 ${esc(lv[0].replace(/^\S+\s/, ""))}</span>`; }
+
+VIEWS.coachHome = {
+  render() {
+    needStaff(); const today = todayISO();
+    const trs = state.trainings.slice();
+    const next = trs.filter((t) => t.date >= today).sort((a, b) => (a.date + (a.time || "")).localeCompare(b.date + (b.time || "")));
+    const noCall = trs.filter((t) => t.date < today && t.date >= isoPlus(-14) && !state.attendance.some((x) => x.trainingId === t.id)).sort((a, b) => b.date.localeCompare(a.date));
+    const since = isoPlus(-14); const miss = {};
+    state.attendance.forEach((x) => { if (x.status !== "falta") return; const t = Store.get("trainings", x.trainingId); if (t && t.date >= since && t.date <= today) miss[x.athleteId] = (miss[x.athleteId] || 0) + 1; });
+    const missList = Object.entries(miss).filter(([, n]) => n >= 2).sort((a, b) => b[1] - a[1]).map(([id, n]) => [Store.get("athletes", id), n]).filter(([a]) => a);
+    const cs = state.athletes.map((a) => [a, certStatus(a)]); const certBad = cs.filter(([, c]) => c.k === "exp" || c.k === "soon").length, certNone = cs.filter(([, c]) => c.k === "none").length;
+    const bd = state.athletes.map((a) => [a, nextBirthday(a.birth)]).filter(([, b]) => b && b.days <= 7).sort((x, y) => x[1].days - y[1].days);
+    const inj = state.athletes.filter((a) => injActive(a).length);
+    const row = (t) => `<div class="item" style="flex-wrap:wrap"><div style="flex:1;min-width:200px"><b>${fmtDate(t.date)} ${esc(t.time || "")} — ${esc(t.title || "Treino")}</b>${t.kind === "Jogo" ? ` <span class="tag info">Jogo</span>` : ""}<div class="small muted">${esc(baseShort(t.base))}${t.category ? " · " + esc(t.category) : ""}${t.focus ? " · 🎯 " + esc(t.focus) : ""}</div></div>${rsvpBlock(t)}</div>`;
+    return `<div class="kpis">
+      <div class="kpi"><small>Próximo treino</small><b>${next[0] ? fmtDate(next[0].date).slice(0, 5) : "—"}</b><span>${next[0] ? esc(next[0].title || "Treino") + " · " + esc(baseShort(next[0].base)) : "nenhum agendado"}</span></div>
+      <div class="kpi"><small>Chamadas pendentes</small><b>${noCall.length}</b><span>treinos dos últimos 14 dias</span></div>
+      <div class="kpi"><small>Lesões / restrições</small><b>${inj.length}</b><span>atleta(s) em acompanhamento</span></div>
+      <div class="kpi"><small>Atestados</small><b>${certBad + certNone}</b><span>${certBad} vencido(s)/vencendo · ${certNone} sem atestado</span></div>
+    </div>
+    <div class="toolbar"><button class="btn btn-gold" data-action="quickNote">📝 Observação rápida</button><button class="btn" data-action="nav" data-view="attendance">✅ Fazer chamada</button><button class="btn" data-action="nav" data-view="injuries">🩹 Lesões</button></div>
+    <div class="two">
+      <div class="card"><h3>Próximos treinos e jogos — confirmações</h3><div class="list" style="margin-top:12px">${next.slice(0, 4).map(row).join("") || `<p class="muted small">Nenhum treino agendado.</p>`}</div></div>
+      <div class="card"><h3>Atenção</h3><div class="list" style="margin-top:12px">
+        ${noCall.map((t) => `<div class="item"><span>📋 Sem chamada: ${fmtDate(t.date)} — ${esc(t.title || "Treino")} · ${esc(baseShort(t.base))}</span><button class="btn btn-xs btn-gold" data-action="trAttend" data-id="${t.id}">Fazer</button></div>`).join("")}
+        ${missList.map(([a, n]) => `<div class="item"><span>❗ ${esc(a.name)}: ${n} faltas em 14 dias</span><button class="btn btn-xs" data-action="attHistory" data-id="${a.id}">Ver</button></div>`).join("")}
+        ${inj.slice(0, 5).map((a) => `<div class="item"><span>🩹 ${esc(a.name)}${injTag(a)}</span><button class="btn btn-xs" data-action="nav" data-view="injuries">Ver</button></div>`).join("")}
+        ${certBad ? `<div class="item"><span>⚕️ ${certBad} atestado(s) vencido(s) ou vencendo</span><button class="btn btn-xs" data-action="nav" data-view="health">Ver</button></div>` : ""}
+        ${bd.map(([a, b]) => `<div class="item"><span>🎂 ${esc(a.name)} — ${b.days === 0 ? "hoje" : "em " + b.days + " dia(s)"}</span></div>`).join("")}
+        ${!noCall.length && !missList.length && !inj.length && !certBad && !bd.length ? `<p class="muted small">Tudo em dia. ✅</p>` : ""}
+      </div></div>
+    </div>`;
+  },
+};
+Actions.quickNote = () => { needStaff(); openForm({ title: "Observação rápida", submit: "Salvar", fields: [
+  { name: "athleteId", label: "Atleta", type: "select", options: [["", "— Escolha —"], ...visibleAthletes().sort((a, b) => norm(a.name).localeCompare(norm(b.name))).map((a) => [a.id, a.name])], value: "", required: true },
+  { name: "notes", label: "Observação", type: "textarea", value: "", required: true, hint: "Vai para as avaliações e para o boletim do atleta." }],
+  onSubmit: async (v) => { if (!v.athleteId) throw new Error("Escolha o atleta."); await Store.save("evaluations", { athleteId: v.athleteId, athleteName: athleteName(v.athleteId), date: todayISO(), notes: v.notes, by: `${roleLabelShort()} · ${Auth.me().name}` }); closeModal(); toast("Observação salva.", "ok"); } }); };
+
+/* ---------------- LESÕES E RESTRIÇÕES ---------------- */
+VIEWS.injuries = {
+  render() {
+    needStaff(); const tab = ui.sub.injuries || "ativas";
+    const all = state.athletes.flatMap((a) => injOf(a).map((i) => ({ a, i })));
+    const list = all.filter(({ i }) => (tab === "ativas" ? i.status !== "liberado" : i.status === "liberado")).sort((x, y) => String(y.i.date).localeCompare(String(x.i.date)));
+    const nAt = all.filter(({ i }) => i.status !== "liberado").length;
+    return `<div class="toolbar"><div class="subtabs" style="margin:0"><button class="tab ${tab === "ativas" ? "active" : ""}" data-action="subtab" data-v="injuries" data-s="ativas">Em acompanhamento (${nAt})</button><button class="tab ${tab === "liberadas" ? "active" : ""}" data-action="subtab" data-v="injuries" data-s="liberadas">Liberados (${all.length - nAt})</button></div><span class="grow"></span><button class="btn btn-gold" data-action="injNew">+ Registrar lesão / restrição</button></div>
+    <div class="alert info small" style="margin-bottom:14px">🔒 Dado de saúde de criança: visível só para diretoria, comissão e para a própria família do atleta. Não aparece no site público.</div>
+    <div class="table-wrap"><table><thead><tr><th>Atleta</th><th>Situação</th><th>Desde</th><th>Retorno previsto</th><th>Descrição</th><th></th></tr></thead><tbody>
+    ${list.map(({ a, i }) => { const lv = INJ_LEVEL[i.level] || INJ_LEVEL.restrito; return `<tr><td>${personCell(a)}</td><td><span class="tag ${i.status === "liberado" ? "ok" : lv[1]}">${i.status === "liberado" ? "✅ Liberado" : lv[0]}</span></td><td class="small">${fmtDate(i.date)}</td><td class="small">${i.until ? fmtDate(i.until) : "—"}</td><td class="small">${esc(i.desc || "")}${i.notes ? "<br><span class='muted'>" + esc(i.notes) + "</span>" : ""}</td>
+      <td><div class="row-actions">${i.status !== "liberado" ? `<button class="btn btn-xs btn-gold" data-action="injRelease" data-a="${a.id}" data-id="${i.id}">Liberar</button>` : ""}<button class="btn btn-xs btn-danger" data-action="injDel" data-a="${a.id}" data-id="${i.id}">Excluir</button></div></td></tr>`; }).join("") || emptyRow(6, tab === "ativas" ? "Nenhum atleta lesionado ou com restrição. 👏" : "Nenhum registro liberado.")}</tbody></table></div>`;
+  },
+};
+async function injSave(a, list) { await Store.save("athletes", Object.assign({}, a, { injuries: list })); }
+Actions.injNew = () => { needStaff(); openForm({ title: "Registrar lesão / restrição", fields: [
+  { name: "athleteId", label: "Atleta", type: "select", options: [["", "— Escolha —"], ...visibleAthletes().sort((a, b) => norm(a.name).localeCompare(norm(b.name))).map((a) => [a.id, a.name])], value: "", required: true },
+  { name: "level", label: "Situação", type: "select", options: [["restrito", "Treina com restrição"], ["vetado", "Não treina (vetado)"]], value: "restrito" },
+  { name: "date", label: "Data", type: "date", value: todayISO(), required: true }, { name: "until", label: "Retorno previsto (opcional)", type: "date", value: "" },
+  { name: "desc", label: "O que aconteceu", value: "", required: true, placeholder: "Ex.: entorse no tornozelo direito", full: true },
+  { name: "notes", label: "Orientações (opcional)", type: "textarea", value: "", placeholder: "Ex.: sem chute forte, só trabalho leve" }],
+  onSubmit: async (v) => { const a = Store.get("athletes", v.athleteId); if (!a) throw new Error("Escolha o atleta."); await injSave(a, [...injOf(a), { id: uid(), level: v.level, date: v.date, until: v.until || "", desc: v.desc, notes: v.notes || "", status: "ativa", by: Auth.me().name }]); closeModal(); toast("Registrado.", "ok"); } }); };
+Actions.injRelease = async (el) => { needStaff(); const a = Store.get("athletes", el.dataset.a); if (!a) return; await injSave(a, injOf(a).map((i) => (i.id === el.dataset.id ? Object.assign({}, i, { status: "liberado", releasedAt: todayISO() }) : i))); toast("Atleta liberado.", "ok"); };
+Actions.injDel = async (el) => { needStaff(); const a = Store.get("athletes", el.dataset.a); if (!a || !(await confirmDialog("Excluir este registro de lesão?", { ok: "Excluir" }))) return; await injSave(a, injOf(a).filter((i) => i.id !== el.dataset.id)); toast("Registro excluído.", "ok"); };
+
+/* ---------------- SÚMULA DE JOGO ---------------- */
+Actions.sumEdit = (el) => {
+  needStaff(); const t = Store.get("trainings", el.dataset.id); if (!t) return; const s = t.sumula || {}; const st = s.stats || {};
+  const ath = trainingAthletes(t).sort((a, b) => norm(a.name).localeCompare(norm(b.name)));
+  const num = (n, v) => `<input type="number" name="${n}" min="0" max="30" value="${v || ""}" style="width:56px;padding:6px" inputmode="numeric">`;
+  const table = `<div class="table-wrap"><table><thead><tr><th>Atleta</th><th>Jogou</th><th>⚽ Gols</th><th>🎯 Assist.</th><th>🟨</th><th>🟥</th></tr></thead><tbody>${ath.map((a) => { const x = st[a.id] || {}; return `<tr><td class="small">${esc(a.name)}</td><td><input type="checkbox" name="p_${a.id}" ${x.p || x.g || x.a || x.y || x.r ? "checked" : ""}></td><td>${num("g_" + a.id, x.g)}</td><td>${num("a_" + a.id, x.a)}</td><td>${num("y_" + a.id, x.y)}</td><td>${num("r_" + a.id, x.r)}</td></tr>`; }).join("") || emptyRow(6, "Nenhum atleta nesta base/categoria.")}</tbody></table></div>`;
+  openForm({ title: `Súmula — ${t.title || "Jogo"} (${fmtDate(t.date)})`, submit: "Salvar súmula", fields: [
+    { name: "opp", label: "Adversário", value: s.opp || "" }, { name: "gf", label: "Gols do Chute de Ouro", type: "number", min: 0, value: s.gf ?? "" }, { name: "ga", label: "Gols do adversário", type: "number", min: 0, value: s.ga ?? "" },
+    { type: "info", name: "tbl", html: table }],
+    onSubmit: async (v) => {
+      const stats = {}; ath.forEach((a) => { const g = Number(v["g_" + a.id]) || 0, as = Number(v["a_" + a.id]) || 0, y = Number(v["y_" + a.id]) || 0, r = Number(v["r_" + a.id]) || 0; const p = !!v["p_" + a.id] || g || as || y || r; if (p) stats[a.id] = { p: 1, g, a: as, y, r }; });
+      await Store.save("trainings", Object.assign({}, t, { sumula: { opp: v.opp || "", gf: v.gf === "" ? null : Number(v.gf), ga: v.ga === "" ? null : Number(v.ga), stats } })); closeModal(); toast("Súmula salva.", "ok"); } });
+};
+VIEWS.stats = {
+  render() {
+    needStaff(); const games = state.trainings.filter((t) => t.sumula);
+    const by = {}; games.forEach((t) => Object.entries((t.sumula.stats) || {}).forEach(([id, x]) => { const o = (by[id] = by[id] || { j: 0, g: 0, a: 0, y: 0, r: 0 }); o.j++; o.g += x.g || 0; o.a += x.a || 0; o.y += x.y || 0; o.r += x.r || 0; }));
+    const rows = Object.entries(by).map(([id, o]) => [Store.get("athletes", id), o]).filter(([a]) => a).sort((x, y) => y[1].g - x[1].g || y[1].a - x[1].a);
+    const sc = games.filter((t) => t.sumula.gf != null && t.sumula.ga != null); const w = sc.filter((t) => t.sumula.gf > t.sumula.ga).length, d = sc.filter((t) => t.sumula.gf === t.sumula.ga).length, l = sc.length - w - d;
+    const gp = sc.reduce((s, t) => s + t.sumula.gf, 0), gc = sc.reduce((s, t) => s + t.sumula.ga, 0);
+    return `<div class="kpis"><div class="kpi"><small>Jogos com súmula</small><b>${games.length}</b></div><div class="kpi"><small>Campanha</small><b>${w}V ${d}E ${l}D</b></div><div class="kpi"><small>Gols pró / contra</small><b>${gp} / ${gc}</b></div></div>
+    <div class="table-wrap"><table><thead><tr><th>#</th><th>Atleta</th><th>Jogos</th><th>⚽ Gols</th><th>🎯 Assist.</th><th>🟨</th><th>🟥</th></tr></thead><tbody>
+    ${rows.map(([a, o], i) => `<tr><td>${i + 1}</td><td>${personCell(a)}</td><td>${o.j}</td><td><b>${o.g}</b></td><td>${o.a}</td><td>${o.y}</td><td>${o.r}</td></tr>`).join("") || emptyRow(7, "Ainda sem súmulas. Em <b>Cronograma</b>, abra um jogo e toque em <b>Súmula</b>.")}</tbody></table></div>`;
+  },
+};
+{ const add = (role, after, item) => { const m = MENUS[role]; if (m && !m.some((x) => x[0] === item[0])) { const i = m.findIndex((x) => x[0] === after); m.splice(i >= 0 ? i + 1 : m.length, 0, item); } };
+  if (MENUS.comissao && !MENUS.comissao.some((x) => x[0] === "coachHome")) MENUS.comissao.unshift(["coachHome", "🏠", "Visão Geral"]);
+  for (const r of ["comissao", "diretoria"]) { add(r, "health", ["injuries", "🩹", "Lesões e Restrições"]); add(r, "matches", ["stats", "🥇", "Súmula e Artilharia"]); } }
 
 document.addEventListener("click", (e) => { const side = $("#side"); if (side && side.classList.contains("open") && e.target.classList && e.target.classList.contains("main")) { side.classList.remove("open"); $("#app").classList.remove("menu-open"); } });
 </script>
