@@ -4775,7 +4775,7 @@ function credRow(c) {
   const ath = (c.athleteIds || []).map((id) => (Store.get("athletes", id) || {}).name).filter(Boolean);
   return `<div class="item" data-search-row="credQ" data-text="${esc(c.name + " " + c.login + " " + ath.join(" "))}" ${filt("credQ") && !norm(c.name + " " + c.login + " " + ath.join(" ")).includes(norm(filt("credQ"))) ? "hidden" : ""}>
     <div class="cred-line"><b>Nome:</b> ${esc(c.name)} | <b>Acesso:</b> ${esc(c.login)} | <b>Senha:</b> ${esc(c.password)}${c.role === "responsavel" && ath.length ? `<br><small class="muted">Atleta(s): ${esc(ath.join(", "))}</small>` : ""}</div>
-    <div class="row-actions"><button class="btn btn-xs" data-action="credCopy" data-id="${c.id}">📋 Copiar</button><button class="btn btn-xs" data-action="credReset" data-id="${c.id}">🔑 Redefinir senha</button>${c.role !== "diretoria" && c.role !== "comissao" ? `<button class="btn btn-xs btn-gold" data-action="credWa" data-id="${c.id}">💬 Enviar no WhatsApp</button>` : ""}</div></div>`;
+    <div class="row-actions"><button class="btn btn-xs" data-action="credCopy" data-id="${c.id}">📋 Copiar</button><button class="btn btn-xs" data-action="credReset" data-id="${c.id}">🔑 Redefinir senha</button>${c.role !== "diretoria" ? `<button class="btn btn-xs btn-gold" data-action="credWa" data-id="${c.id}">💬 Enviar no WhatsApp</button>` : ""}</div></div>`;
 }
 VIEWS.credentials = {
   render() {
@@ -4814,6 +4814,11 @@ Actions.credNewStaff = () => {
 Actions.credCopy = async (el) => { const c = Store.get("credentials", el.dataset.id); if (c) { await copyText(credLine(c)); toast("Acesso copiado.", "ok"); } };
 Actions.credWa = (el) => {
   needDir(); const c = Store.get("credentials", el.dataset.id); if (!c) return;
+  if (c.role === "comissao") return openForm({ title: `Enviar acesso — ${c.name}`, submit: "Abrir WhatsApp", size: "", intro: `<p class="small muted" style="margin-bottom:10px">O número não fica salvo; é usado só para abrir a conversa.</p>`,
+    fields: [{ name: "phone", label: "WhatsApp (com DDD)", type: "tel", required: true, placeholder: "85 9XXXX-XXXX", full: true }],
+    onSubmit: async (v) => { const wa = waNumber(v.phone); if (!wa.ok) throw new Error("Número inválido: " + wa.reason);
+      const msg = `Salve comissão técnica, aqui está seu login de acesso ao seu painel\n\nLogin: ${c.login}\nSenha: ${c.password}\n\nAcesse: ${location.origin}${location.pathname}\n\nQualquer dúvida, basta me chamar!!`;
+      closeModal(); const href = `https://wa.me/${wa.number}?text=${encodeURIComponent(msg)}`; const w = window.open(href, "_blank"); if (!w) location.href = href; } });
   const a = Store.get("athletes", (c.athleteIds || [])[0]) || {}; const wa = waNumber(a.guardianPhone);
   if (!wa.ok) return toast(`WhatsApp indisponível: ${wa.reason}. Cadastre o telefone do responsável.`, "err");
   const msg = `*CHUTE DE OURO FC* ⚽\n_${S().slogan}_\n\nSeus dados de acesso ao portal:\n${credLine(c)}\n\nAcesse: ${location.origin}${location.pathname}\nPor segurança, troque a senha no primeiro acesso.`;
