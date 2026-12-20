@@ -6086,7 +6086,7 @@ Actions.ucCart = () => {
     <div class="form-actions"><button class="btn" data-action="ucBack">← Editar</button><button class="btn btn-gold" data-action="ucPay">💳 Comprar com Pix</button></div>`, "");
 };
 const ucWaNumber = () => (shopCfg().whatsapp ? onlyDigits(shopCfg().whatsapp) : UNI_WA_DEFAULT);
-const ucMsg = (k, bought) => `Olá, ${bought ? "acabei de comprar" : "quero pedir"} (${k.label}) com as seguintes escolhas:\nNome: ${k.printName || "—"}\nNúmero: ${k.number === "" ? "sem número" : k.number}\nTamanho: ${k.size}`;
+const ucMsg = (k, bought) => `Olá, ${bought ? "acabei de comprar" : "quero pedir"} (${k.label}) com as seguintes escolhas:\nNome: ${k.printName || "—"}\nNúmero: ${k.number === "" ? "sem número" : k.number}\nTamanho: ${k.size}` + (bought ? "" : "\n\nSegue o comprovante do Pix.");
 Actions.ucWa = () => {
   const c = ui.uc, u = uniCatalog().find((x) => x.id === c.id); if (!u) return;
   if (!c.size) return toast("Escolha o tamanho.", "err"); if (c.number !== "" && uniTaken().includes(Number(c.number))) return toast("Esse número está ocupado. Escolha outro.", "err");
