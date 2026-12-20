@@ -2,7 +2,7 @@
    - index.html: rede primeiro (pega atualizações), cache se offline
    - arquivos estáticos e biblioteca do Supabase (CDN): cache primeiro
    - API/Auth/Realtime/Storage do Supabase: nunca em cache (dados sensíveis) */
-const VERSION = "cdo-v35";
+const VERSION = "cdo-v36";
 const SHELL = ["./", "./index.html", "./manifest.json", "./logo-dark.png", "./logo-light.png", "./icon-192.png", "./icon-512.png", "./jsQR.js", "./jspdf.umd.min.js", "./jspdf.plugin.autotable.min.js", "./uniforme-branco.jpg", "./uniforme-preto.jpg", "./uniforme-titular.jpg", "./uniforme-reserva.jpg", "./uniforme-apoiador.jpg", "./uniforme-goleiro.jpg"];
 
 self.addEventListener("install", (e) => {

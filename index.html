@@ -5439,7 +5439,7 @@ ui.shop = { buyerType: "atleta", item: "completo", color: "branco", size: "", nu
 async function shopLoadTaken() {
   try {
     if (Cloud.ready && navigator.onLine && Cloud.sb) { const { data, error } = await Cloud.sb.rpc("uniform_taken"); if (!error && Array.isArray(data)) ui.shop.taken = data.map(Number); }
-    else ui.shop.taken = state.uniforms.filter((o) => o.status !== "cancelado" && o.number !== "" && o.number != null).map((o) => Number(o.number));
+    else ui.shop.taken = state.uniforms.filter((o) => o.status !== "cancelado" && o.inUse !== false && o.number !== "" && o.number != null).map((o) => Number(o.number));
   } catch (e) { /* mantém o que já tem */ }
   shopRefresh();
 }
@@ -5513,12 +5513,12 @@ VIEWS.shop = {
     const list = all.filter((o) => (tab === "todos") || (tab === "aguardando" && o.status !== "cancelado" && !o.paid) || (tab === "pagos" && o.status !== "cancelado" && o.paid && !o.delivered) || (tab === "entregues" && o.delivered) || (tab === "cancelados" && o.status === "cancelado"));
     const sum = act.filter((o) => o.paid).reduce((s, o) => s + Number(o.price) * Number(o.qty || 1), 0); const cfg = shopCfg();
     const grp = {}; act.forEach((o) => { const k = `${o.item === "camisa" ? "Blusa" : "Completo"} · ${o.color === "preto" ? "Preto" : "Branco"} · ${o.size}`; grp[k] = (grp[k] || 0) + 1; });
-    const nums = act.filter((o) => o.number !== "" && o.number != null).sort((a, b) => Number(a.number) - Number(b.number));
+    const nums = act.filter((o) => o.inUse !== false && o.number !== "" && o.number != null).sort((a, b) => Number(a.number) - Number(b.number));
     return `<div class="toolbar"><div class="subtabs" style="margin:0">${[["aguardando", "Aguardando Pix"], ["pagos", "Pagos (a entregar)"], ["entregues", "Entregues"], ["cancelados", "Cancelados"], ["todos", "Todos"]].map(([s, l]) => `<button class="tab ${tab === s ? "active" : ""}" data-action="subtab" data-v="shop" data-s="${s}">${l}</button>`).join("")}</div><span class="grow"></span><button class="btn btn-sm btn-gold" data-action="uoAdd">+ Pedido</button>${Auth.isDir() ? `<button class="btn btn-sm" data-action="uoCfg">⚙️ Preços e contato</button>` : ""}</div>
     <div class="kpis"><div class="kpi"><small>Pedidos</small><b>${act.length}</b></div><div class="kpi"><small>Pagos</small><b>${act.filter((o) => o.paid).length}</b></div><div class="kpi"><small>Arrecadado</small><b>${brl(sum)}</b></div><div class="kpi"><small>A entregar</small><b>${act.filter((o) => o.paid && !o.delivered).length}</b></div></div>
     <p class="small muted" style="margin:8px 0 14px">Preços atuais: completo ${brl(cfg.completo)} · blusa ${Number(cfg.camisa) > 0 ? brl(cfg.camisa) : "não definido (indisponível)"} · loja ${cfg.open === false ? "FECHADA" : "aberta"}.</p>
     <div class="grid g2" style="align-items:start"><div class="list">${list.map((o) => `<div class="item" style="align-items:flex-start"><div style="flex:1;min-width:210px"><b>#${o.seq} · ${esc(o.name)}</b> <span class="tag">${o.buyerType === "apoiador" ? "Apoiador" : "Atleta"}</span> ${o.paid ? '<span class="tag ok">Pago</span>' : o.status === "cancelado" ? '<span class="tag bad">Cancelado</span>' : '<span class="tag warn">Aguardando</span>'}${o.delivered ? ' <span class="tag info">Entregue</span>' : ""}
-        <div class="small muted">${esc(uniDesc(o))} · <b>${brl(Number(o.price) * Number(o.qty || 1))}</b> · ${esc(o.phone)}${o.note ? " · “" + esc(o.note) + "”" : ""}</div></div>
+        <div class="small muted">${esc(uniDesc(o))} · <b>${brl(Number(o.price) * Number(o.qty || 1))}</b> · ${esc(o.phone)}${o.note ? " · “" + esc(o.note) + "”" : ""}</div>${uoUseBlock(o)}</div>
         <div class="row-actions">${o.status === "cancelado" ? `<button class="btn btn-xs" data-action="uoCancel" data-id="${o.id}">Reativar</button>` : `<button class="btn btn-xs ${o.paid ? "" : "btn-gold"}" data-action="uoPaid" data-id="${o.id}">${o.paid ? "Desmarcar pago" : "✅ Pago"}</button><button class="btn btn-xs" data-action="uoDeliver" data-id="${o.id}">${o.delivered ? "Desmarcar entrega" : "📦 Entregue"}</button><button class="btn btn-xs" data-action="uoPix" data-id="${o.id}">QR</button><button class="btn btn-xs" data-action="uoWa" data-id="${o.id}">💬</button><button class="btn btn-xs btn-danger" data-action="uoCancel" data-id="${o.id}">Cancelar</button>`}</div></div>`).join("") || '<div class="empty">Nenhum pedido nesta aba.</div>'}</div>
       <div><div class="card"><h4>📦 Resumo para encomendar</h4><div class="list" style="margin-top:8px">${Object.entries(grp).sort().map(([k, n]) => `<div class="item"><span>${esc(k)}</span><b>${n}</b></div>`).join("") || '<div class="muted small">Sem pedidos.</div>'}</div></div>
       <div class="card" style="margin-top:14px"><h4>🔢 Números reservados</h4><div class="small" style="margin-top:8px;line-height:1.9">${nums.map((o) => `<span class="tag">${o.number} · ${esc(o.name.split(" ")[0])}</span>`).join(" ") || '<span class="muted">Nenhum.</span>'}</div></div></div></div>`;
@@ -6152,6 +6152,19 @@ function renderPublicShop() {
     <p class="small muted" style="margin-top:12px">Escolha a camisa, coloque nome, número e tamanho, e pague por Pix. Depois é só enviar o comprovante ao diretor do time pelo WhatsApp.</p>`;
   if (!ui.pubTakenLoaded) { ui.pubTakenLoaded = true; shopLoadTaken(); }
 }
+
+/** Diretoria: depois que a venda fecha (pago), confirma se a camisa está sendo usada. "Não" libera o número. */
+function uoUseBlock(o) {
+  if (o.status === "cancelado" || o.number === "" || o.number == null) return "";
+  if (o.inUse === true || o.inUse === false) return `<div class="small" style="margin-top:6px">${o.inUse ? '<span class="tag ok">👕 Camisa em uso</span>' : '<span class="tag">🔓 Número liberado</span>'} <button class="btn btn-xs" data-action="uoUse" data-id="${o.id}" data-v="${o.inUse ? "0" : "1"}">${o.inUse ? "Marcar como não usada" : "Marcar como em uso"}</button></div>`;
+  if (!o.paid) return "";
+  return `<div class="card gold" style="margin-top:8px;padding:10px 12px"><div style="font-size:26px;font-weight:900;line-height:1;color:var(--gold)">${esc(o.number)}</div><div class="small" style="margin:4px 0 8px"><b>Esta camisa está sendo usada?</b></div><div class="pill-row"><button class="btn btn-xs btn-gold" data-action="uoUse" data-id="${o.id}" data-v="1">Sim</button><button class="btn btn-xs" data-action="uoUse" data-id="${o.id}" data-v="0">Não</button></div></div>`;
+}
+Actions.uoUse = async (el) => {
+  needStaff(); const o = uoGet(el.dataset.id); if (!o) return; const inUse = el.dataset.v === "1";
+  await Store.save("uniforms", Object.assign({}, o, { inUse, inUseAt: nowISO() }), { silent: true });
+  await shopLoadTaken(); toast(inUse ? `Camisa ${o.number} marcada como em uso. O número fica ocupado.` : `Camisa ${o.number} marcada como não usada. O número foi liberado.`, "ok"); renderView();
+};
 
 /* =====================================================================
    EVENTOS GLOBAIS E BOOT
