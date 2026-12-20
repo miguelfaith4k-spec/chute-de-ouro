@@ -4152,7 +4152,7 @@ Actions.athView = (el) => {
   const row = (l, v) => v ? `<div class="box" style="padding:10px;border:1px solid var(--line);border-radius:10px"><small class="muted">${l}</small><div>${esc(v)}</div></div>` : "";
   openModal(`<div class="modal-head">${avatar(a.name, a.photo, 64)}<div><h3>${esc(a.name)}</h3><small class="muted">${categoryOf(a.birth)} · ${esc(baseName(a.base))}</small></div></div>
     <div class="kpis"><div class="kpi"><small>Frequência</small><b>${f.pct === null ? "—" : f.pct + "%"}</b><span>${f.p} presenças · ${f.f} faltas · ${f.j} justificadas</span></div><div class="kpi"><small>Idade</small><b>${ageOf(a.birth) ?? "—"}</b><span>${fmtDate(a.birth)}</span></div></div>
-    <div class="grid g3">${row("CPF", a.cpf)}${row("RG", a.rg)}${row("Escola", a.school)}${row("Série", a.grade)}${row("Responsável", a.guardianName)}${row("Telefone", wa.ok ? fmtPhone(a.guardianPhone) : (a.guardianPhone || "") + " ⚠️ " + wa.reason)}${row("Tel. secundário", a.guardianPhone2)}${row("E-mail do responsável", a.guardianEmail)}${row("Mãe", a.motherName)}${row("Pai", a.fatherName)}${row("Endereço", [a.address, a.district, a.city, a.cep].filter(Boolean).join(" · "))}${row("Saúde", a.health)}${row("Obs. de saúde", a.healthNotes)}${row("Plano de saúde", a.healthPlan)}${row("Observações", a.notes)}${row("Login do atleta", a.username)}</div>
+    <div class="grid g3">${row("CPF", maskCPF(a.cpf))}${row("RG", maskRG(a.rg))}${row("Escola", a.school)}${row("Série", a.grade)}${row("Responsável", a.guardianName)}${row("Telefone", wa.ok ? fmtPhone(a.guardianPhone) : (a.guardianPhone || "") + " ⚠️ " + wa.reason)}${row("Tel. secundário", a.guardianPhone2)}${row("E-mail do responsável", a.guardianEmail)}${row("Mãe", a.motherName)}${row("Pai", a.fatherName)}${row("Endereço", [a.address, a.district, a.city, a.cep].filter(Boolean).join(" · "))}${row("Saúde", a.health)}${row("Obs. de saúde", a.healthNotes)}${row("Plano de saúde", a.healthPlan)}${row("Observações", a.notes)}${row("Login do atleta", a.username)}</div>
     <div class="form-actions"><button class="btn" data-action="closeModal">Fechar</button>${Auth.isStaff() ? `<button class="btn btn-gold" data-action="athEdit" data-id="${a.id}">Editar</button>` : ""}</div>`, "wide");
 };
 Actions.athDelete = async (el) => {
@@ -5895,7 +5895,7 @@ const credFor = (a, role) => (state.credentials || []).find((c) => c.role === ro
 const sortedAthletes = () => [...state.athletes].sort((a, b) => String(a.name).localeCompare(String(b.name), "pt-BR"));
 const PWD_FOOT = "DOCUMENTO CONFIDENCIAL — contém SENHAS e dados pessoais de crianças e responsáveis (LGPD). Uso exclusivo da diretoria. Não envie por grupos nem guarde em local público. Se alguém trocou a senha, o valor aqui pode estar desatualizado.";
 Actions.bkAthletesPdf = () => { needDir();
-  const rows = sortedAthletes().map((a) => { const c = credFor(a, "atleta"); return [a.name, fmtDate(a.birth), categoryOf(a.birth), baseShort(a.base), a.cpf, a.school ? a.school + (a.grade ? " — " + a.grade : "") : "", a.health ? a.health + (a.healthNotes ? " (" + a.healthNotes + ")" : "") : "", c ? c.login : a.username, c ? c.password : ""]; });
+  const rows = sortedAthletes().map((a) => { const c = credFor(a, "atleta"); return [a.name, fmtDate(a.birth), categoryOf(a.birth), baseShort(a.base), maskCPF(a.cpf), a.school ? a.school + (a.grade ? " — " + a.grade : "") : "", a.health ? a.health + (a.healthNotes ? " (" + a.healthNotes + ")" : "") : "", c ? c.login : a.username, c ? c.password : ""]; });
   downloadPdfReport(`dados-atletas-${todayISO()}.pdf`, "Dados dos atletas", "Chute de Ouro FC", ["Atleta", "Nascimento", "Categoria", "Base", "CPF", "Escola / série", "Saúde / deficiência", "Acesso", "Senha"], rows, { highlight: 6, footer: PWD_FOOT }); };
 Actions.bkGuardiansPdf = () => { needDir();
   const rows = sortedAthletes().map((a) => { const c = credFor(a, "responsavel"); return [a.name, a.guardianName, a.motherName, a.fatherName, [a.guardianPhone, a.guardianPhone2].filter(Boolean).map(fmtPhone).join(" / "), a.guardianEmail, c ? c.login : "", c ? c.password : ""]; });
@@ -5914,6 +5914,7 @@ function validCPF(s) {
   const dv = (n) => { let sum = 0; for (let i = 0; i < n; i++) sum += Number(d[i]) * (n + 1 - i); const r = (sum * 10) % 11; return r === 10 ? 0 : r; };
   return dv(9) === Number(d[9]) && dv(10) === Number(d[10]);
 }
+const maskRG = (s) => { const t = String(s || "").replace(/\s/g, ""); return t.length > 2 ? "•".repeat(t.length - 2) + t.slice(-2) : (t ? "••" : "—"); };
 const maskCPF = (s) => { const d = onlyDigits(s); return d.length === 11 ? `${d.slice(0, 3)}.***.***-${d.slice(9)}` : "—"; };
 async function createContribution(p) {
   if (Cloud.ready) {

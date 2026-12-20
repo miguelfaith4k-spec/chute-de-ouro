@@ -1,1 +1,6 @@
 .netlify/
+*.csv
+*.db
+*.sqlite
+.env
+.env.*
