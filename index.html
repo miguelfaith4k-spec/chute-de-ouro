@@ -627,6 +627,32 @@ html.xmas .hero-logo{animation:xSway 5s ease-in-out infinite;transform-origin:50
 @keyframes xSway{0%,100%{transform:rotate(-2deg)}50%{transform:rotate(2deg)}}
 body:has(#app:not([hidden])) .snow,body:has(#app:not([hidden])) #xmasLights{display:none!important}
 @media (prefers-reduced-motion:reduce){.snow,#xmasLights{display:none!important}}
+/* contagem + elfos + bolas de Natal */
+.xcount,.xorn{display:none}
+html.xmas .xcount{display:block;position:relative;margin:46px auto 0;max-width:460px;padding-top:34px}
+html.xmas .xorn{display:block;position:absolute;top:0;width:2px;z-index:1;pointer-events:none;transform-origin:50% 0;animation:xSwing 3.4s ease-in-out infinite alternate}
+.xorn::before{content:"";position:absolute;left:0;top:0;width:1px;height:var(--l,50px);background:rgba(246,215,122,.55)}
+.xorn::after{content:"";position:absolute;left:-9px;top:var(--l,50px);width:20px;height:20px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff 0,rgba(255,255,255,.0) 22%),var(--c,#ef4444);box-shadow:0 3px 8px rgba(0,0,0,.5),inset -3px -4px 6px rgba(0,0,0,.3)}
+@keyframes xSwing{from{transform:rotate(-7deg)}to{transform:rotate(7deg)}}
+.xcard{position:relative;border:1px solid rgba(246,215,122,.55);border-radius:18px;background:linear-gradient(160deg,rgba(26,8,8,.92),rgba(8,26,14,.92));padding:26px 18px 18px;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.45),0 0 28px rgba(239,68,68,.14);overflow:hidden}
+.xcard::before{content:"";position:absolute;left:0;right:0;top:0;height:8px;background:repeating-linear-gradient(-45deg,#ef4444 0 10px,#fff 10px 20px)}
+.xcard h3{margin:4px 0 2px;font-size:.78rem;letter-spacing:.22em;text-transform:uppercase;color:var(--gold)}
+.xbig{display:flex;justify-content:center;gap:8px;margin:12px 0 6px}
+.xbox{min-width:60px;padding:8px 4px 6px;border-radius:12px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12)}
+.xbox b{display:block;font-size:1.9rem;line-height:1;color:#fff;font-variant-numeric:tabular-nums}
+.xbox:first-child{background:linear-gradient(180deg,#b91c1c,#7f1d1d);border-color:rgba(246,215,122,.6)}
+.xbox span{display:block;margin-top:4px;font-size:.62rem;letter-spacing:.14em;text-transform:uppercase;color:rgba(255,255,255,.7)}
+.xmsg{margin:10px 0 0;font-size:.9rem;color:rgba(255,255,255,.85)}
+.xelf{position:absolute;bottom:calc(100% - 52px);width:54px;height:84px;z-index:2;animation:eHop 1.3s ease-in-out infinite;filter:drop-shadow(0 3px 4px rgba(0,0,0,.5))}
+.xelf.l{left:-6px;--elf:#16a34a}
+.xelf.r{right:-6px;--elf:#dc2626;animation-delay:.65s}
+.xelf .e-arm{transform-box:fill-box;transform-origin:0% 100%;animation:eWave .7s ease-in-out infinite alternate}
+.xelf.r svg{transform:scaleX(-1)}
+@keyframes eHop{0%,100%{transform:translateY(0)}50%{transform:translateY(-9px)}}
+@keyframes eWave{from{transform:rotate(-18deg)}to{transform:rotate(20deg)}}
+@media (min-width:700px){html.xmas .xcount{max-width:520px}.xelf{width:66px;height:102px;bottom:calc(100% - 60px)}.xelf.l{left:-52px}.xelf.r{right:-52px}.xbox{min-width:74px}.xbox b{font-size:2.3rem}}
+@media (prefers-reduced-motion:reduce){.xelf,.xorn,.xelf .e-arm{animation:none!important}}
+
 
 /* menu da diretoria em grupos */
 .side-nav button.nav-group-h{margin-top:6px;justify-content:space-between;color:var(--txt);font-weight:600;font-size:14px}
@@ -748,6 +774,8 @@ if(c.state==="running")start();else if(c.resume){c.resume().then(start).catch(fu
         <a class="btn btn-outline" href="#bases">Conheça nossas bases</a>
         <button class="btn" id="installBtn" hidden>Instalar app</button>
       </div>
+<div class="xcount" id="xcount" aria-live="off"><i class="xorn" style="left:8%;--l:8px;--c:#ef4444;animation-delay:-0s"></i><i class="xorn" style="left:26%;--l:14px;--c:#f6d77a;animation-delay:-1.1s"></i><i class="xorn" style="left:50%;--l:4px;--c:#22c55e;animation-delay:-2s"></i><i class="xorn" style="left:74%;--l:14px;--c:#ef4444;animation-delay:-0.6s"></i><i class="xorn" style="left:92%;--l:10px;--c:#f6d77a;animation-delay:-1.7s"></i><div class="xelf l"><svg viewBox="0 0 60 94" width="100%" height="100%" aria-hidden="true"><path d="M14 31Q28 0 50 6Q38 14 45 31Z" fill="var(--elf)"/><circle cx="50" cy="6" r="5" fill="#fff"/><path d="M13 40L1 31L15 48Z" fill="#f6c9a0"/><path d="M47 40L59 31L45 48Z" fill="#f6c9a0"/><circle cx="30" cy="41" r="15" fill="#f6c9a0"/><ellipse cx="30" cy="31" rx="17" ry="4.5" fill="#fff"/><circle cx="25" cy="40" r="1.8" fill="#222"/><circle cx="35" cy="40" r="1.8" fill="#222"/><circle cx="21" cy="46" r="2.6" fill="#f08a8a" opacity=".7"/><circle cx="39" cy="46" r="2.6" fill="#f08a8a" opacity=".7"/><path d="M24 47Q30 53 36 47" stroke="#8a3b2a" stroke-width="1.8" fill="none" stroke-linecap="round"/><path d="M17 57L43 57L48 80L12 80Z" fill="var(--elf)"/><path d="M17 57L43 57L41 62L19 62Z" fill="#fff" opacity=".9"/><rect x="12" y="70" width="36" height="5" fill="#222"/><rect x="26" y="68.5" width="8" height="8" rx="1" fill="#f6d77a"/><path d="M16 60L8 74" stroke="var(--elf)" stroke-width="7" stroke-linecap="round"/><circle cx="7" cy="76" r="4" fill="#f6c9a0"/><g class="e-arm"><path d="M44 60L55 46" stroke="var(--elf)" stroke-width="7" stroke-linecap="round"/><circle cx="56" cy="43" r="4.2" fill="#f6c9a0"/></g><rect x="19" y="80" width="9" height="8" fill="#ef4444"/><rect x="32" y="80" width="9" height="8" fill="#fff"/><path d="M17 88H29V93H12Q12 89 17 88Z" fill="#14532d"/><path d="M31 88H43Q48 89 48 93H31Z" fill="#14532d"/></svg></div><div class="xelf r"><svg viewBox="0 0 60 94" width="100%" height="100%" aria-hidden="true"><path d="M14 31Q28 0 50 6Q38 14 45 31Z" fill="var(--elf)"/><circle cx="50" cy="6" r="5" fill="#fff"/><path d="M13 40L1 31L15 48Z" fill="#f6c9a0"/><path d="M47 40L59 31L45 48Z" fill="#f6c9a0"/><circle cx="30" cy="41" r="15" fill="#f6c9a0"/><ellipse cx="30" cy="31" rx="17" ry="4.5" fill="#fff"/><circle cx="25" cy="40" r="1.8" fill="#222"/><circle cx="35" cy="40" r="1.8" fill="#222"/><circle cx="21" cy="46" r="2.6" fill="#f08a8a" opacity=".7"/><circle cx="39" cy="46" r="2.6" fill="#f08a8a" opacity=".7"/><path d="M24 47Q30 53 36 47" stroke="#8a3b2a" stroke-width="1.8" fill="none" stroke-linecap="round"/><path d="M17 57L43 57L48 80L12 80Z" fill="var(--elf)"/><path d="M17 57L43 57L41 62L19 62Z" fill="#fff" opacity=".9"/><rect x="12" y="70" width="36" height="5" fill="#222"/><rect x="26" y="68.5" width="8" height="8" rx="1" fill="#f6d77a"/><path d="M16 60L8 74" stroke="var(--elf)" stroke-width="7" stroke-linecap="round"/><circle cx="7" cy="76" r="4" fill="#f6c9a0"/><g class="e-arm"><path d="M44 60L55 46" stroke="var(--elf)" stroke-width="7" stroke-linecap="round"/><circle cx="56" cy="43" r="4.2" fill="#f6c9a0"/></g><rect x="19" y="80" width="9" height="8" fill="#ef4444"/><rect x="32" y="80" width="9" height="8" fill="#fff"/><path d="M17 88H29V93H12Q12 89 17 88Z" fill="#14532d"/><path d="M31 88H43Q48 89 48 93H31Z" fill="#14532d"/></svg></div><div class="xcard"><h3 id="xTit">Faltam para o Natal</h3><div class="xbig"><div class="xbox"><b id="xD">0</b><span>dias</span></div><div class="xbox"><b id="xH">00</b><span>horas</span></div><div class="xbox"><b id="xM">00</b><span>min</span></div><div class="xbox"><b id="xS">00</b><span>seg</span></div></div><p class="xmsg" id="xMsg"></p></div></div>
+<script>(function(){var e=document.getElementById("xcount");if(!e||!window.CDO_XMAS)return;var d=document.getElementById.bind(document);function p(n){return n<10?"0"+n:""+n}function t(){var n=new Date(),y=n.getFullYear(),g=new Date(y,11,25),df=g-n;if(df<=0){d("xTit").textContent="Feliz Natal!";d("xD").textContent="0";d("xH").textContent=d("xM").textContent=d("xS").textContent="00";d("xMsg").textContent="Que "+(n.getMonth()===11?y+1:y)+" seja de ouro para todos nós.";return}var s=Math.floor(df/1e3),D=Math.floor(s/86400);d("xD").textContent=D;d("xH").textContent=p(Math.floor(s%86400/3600));d("xM").textContent=p(Math.floor(s%3600/60));d("xS").textContent=p(s%60);d("xTit").textContent=D===0?"É hoje à noite!":"Faltam para o Natal";d("xMsg").textContent=D===0?"Hoje é véspera de Natal. Boas festas!":D===1?"É amanhã! O Papai Noel já separou as chuteiras.":"Com a família Chute de Ouro, o Natal é de todos."}t();setInterval(function(){if(!document.hidden)t()},1000)})()</script>
     </div>
   </section>
 
