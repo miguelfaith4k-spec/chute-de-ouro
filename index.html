@@ -559,6 +559,32 @@ section.block.alt{background:var(--bg2)}
 .tab{border-radius:6px;font-weight:600}
 .modal-box{border-radius:14px;border-color:var(--line)}
 section.block .icon-badge{display:none}
+/* loja compacta (2 colunas) */
+.uni-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+@media (min-width:900px){.uni-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}}
+.uni-card{background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden;display:flex;flex-direction:column}
+.uni-card img{width:100%;aspect-ratio:4/3;object-fit:cover;object-position:center;display:block;background:#111}
+.uni-body{padding:12px;display:flex;flex-direction:column;gap:4px;flex:1}
+.uni-body h3{font-size:14px;font-weight:600;margin:0;line-height:1.3}
+.uni-body p{margin:0;font-size:12px;line-height:1.4;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.uni-buy{margin-top:auto;padding-top:8px;display:flex;flex-direction:column;gap:8px}
+.uni-buy b{color:var(--txt);font-size:15px;font-weight:600}
+.uni-buy .btn{width:100%}
+.uni-av{margin-top:22px;border:1px solid var(--line);border-radius:10px;padding:0 14px;background:var(--card)}
+.uni-av summary{cursor:pointer;list-style:none;padding:14px 0;font-weight:600;display:flex;justify-content:space-between;gap:10px;align-items:center}
+.uni-av summary::-webkit-details-marker{display:none}
+.uni-av summary::after{content:"+";color:var(--gold);font-size:20px;font-weight:400}
+.uni-av[open] summary::after{content:"\2212"}
+.uni-av summary span{font-weight:400;font-size:12.5px;color:var(--muted);margin-left:auto}
+.uni-av[open]{padding-bottom:14px}
+/* caixa: números em branco, rótulos em dourado */
+#caixa .kpi b{color:var(--txt)}
+#caixa .kpi small{color:var(--gold);font-weight:600}
+/* capa mais enxuta */
+.hero{min-height:0;padding:calc(var(--top-h) + 36px) 0 52px}
+.hero-logo{width:clamp(96px,16vw,140px)}
+.hero-inner{gap:14px}
+
 section.block .card.gold{border-color:var(--line)}
 section.block .card.gold:hover{border-color:rgba(212,175,55,.4)}
 </style>
@@ -601,7 +627,7 @@ section.block .card.gold:hover{border-color:rgba(212,175,55,.4)}
       <p class="subtitle" id="heroSubtitle"></p>
       <div class="hero-cta">
         <a class="btn btn-outline" href="#bases">Conheça nossas bases</a>
-        <button class="btn" id="installBtn" hidden>📲 Instalar App</button>
+        <button class="btn" id="installBtn" hidden>Instalar app</button>
       </div>
     </div>
   </section>
@@ -5683,7 +5709,7 @@ function renderPublicCash() {
     ${salesCardHTML()}
     <h4 style="margin:16px 0 8px">Últimas movimentações</h4><div class="list">${rows.map((e) => `<div class="item"><div><b>${e.type === "entrada" ? "➕" : "➖"} ${esc(e.desc)}</b><div class="small muted">${fmtDate(e.date)}${e.category ? " · " + esc(e.category) : ""}</div></div><b style="color:${e.type === "entrada" ? "#22c55e" : "#ef4444"}">${e.type === "entrada" ? "+" : "−"} ${brl(e.amount)}</b></div>`).join("") || '<div class="empty">Ainda não há movimentações.</div>'}</div>
     <p class="small muted" style="margin-top:10px">Valores lançados pela diretoria depois de conferir no banco. Transparência com quem apoia o projeto.</p>`;
-  const d = $("#pubCashDonate"); if (d && !d.dataset.ready) { d.dataset.ready = "1"; d.innerHTML = `<div class="card gold" style="text-align:center"><h3>💛 Ajude o Chute de Ouro</h3><p class="small muted" style="margin:8px 0 16px">Sua contribuição ajuda a manter o projeto e vai direto para o caixa do time, que você acompanha aqui ao lado.</p><button class="btn btn-gold btn-lg" data-action="contribOpen">Contribua</button></div>`; }
+  const d = $("#pubCashDonate"); if (d && !d.dataset.ready) { d.dataset.ready = "1"; d.innerHTML = `<div class="card gold" style="text-align:center"><h3>Ajude o Chute de Ouro</h3><p class="small muted" style="margin:8px 0 16px">Sua contribuição ajuda a manter o projeto e vai direto para o caixa do time, que você acompanha aqui ao lado.</p><button class="btn btn-gold btn-lg" data-action="contribOpen">Contribua</button></div>`; }
 }
 Actions.cashDonate = (el) => {
   const v = el.dataset.v ? Number(el.dataset.v) : parseBRL(($("#donAmt") || {}).value || ""); if (!(v >= 1 && v <= 10000)) return toast("Informe um valor de R$ 1 a R$ 10.000.", "err");
@@ -6152,14 +6178,14 @@ const uniAvPrice = () => (Number(shopCfg().camisa) > 0 ? Number(shopCfg().camisa
 const uniAvulso = () => [...uniCatalog()].sort((a, b) => { const i = UNI_AV_ORDER.indexOf(a.id), j = UNI_AV_ORDER.indexOf(b.id); return (i < 0 ? 99 : i) - (j < 0 ? 99 : j); })
   .map((u) => ({ id: "av-" + u.id, base: u.id, avulso: true, name: "UNIFORME AVULSO: CAMISA " + (UNI_AV_NAME[u.id] || String(u.name || "").toUpperCase()), photo: u.photo, desc: "Somente a camisa. " + (u.desc || "") }));
 const uniFind = (id) => uniCatalog().find((x) => x.id === id) || uniAvulso().find((x) => x.id === id);
-const uniCardHTML = (u, dir) => `<div class="card" style="padding:0;overflow:hidden"><img src="${esc(u.photo)}" alt="${esc(u.name)}" loading="lazy" style="width:100%;display:block;background:#111"><div style="padding:14px"><h3 style="margin:0 0 4px">${esc(u.name)}</h3><p class="small muted" style="margin:0">${esc(u.desc)}</p><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:10px"><b style="color:var(--gold)">${brl(uniPrice(u))}</b><button class="btn btn-sm btn-gold" data-action="ucChoose" data-id="${esc(u.id)}">🛒 Escolher esta camisa</button></div>${dir && !u.avulso ? `<div class="row-actions" style="margin-top:10px"><button class="btn btn-xs btn-gold" data-action="uniEdit" data-id="${esc(u.id)}">Editar</button><button class="btn btn-xs btn-danger" data-action="uniDel" data-id="${esc(u.id)}">Remover</button></div>` : ""}</div></div>`;
-const uniAvGrid = () => `<h3 style="margin:26px 0 4px">UNIFORME AVULSO</h3><p class="small muted" style="margin:0 0 12px">Somente a camisa, ${brl(uniAvPrice())} cada. Vale para todos os tipos.</p><div class="grid g2">${uniAvulso().map((u) => uniCardHTML(u, false)).join("")}</div>`;
+const uniCardHTML = (u, dir) => `<div class="uni-card"><img src="${esc(u.photo)}" alt="${esc(u.name)}" loading="lazy"><div class="uni-body"><h3>${esc(u.name)}</h3><p class="small muted">${esc(u.desc)}</p><div class="uni-buy"><b>${brl(uniPrice(u))}</b><button class="btn btn-sm btn-gold" data-action="ucChoose" data-id="${esc(u.id)}">Escolher</button></div>${dir && !u.avulso ? `<div class="row-actions" style="margin-top:10px"><button class="btn btn-xs btn-gold" data-action="uniEdit" data-id="${esc(u.id)}">Editar</button><button class="btn btn-xs btn-danger" data-action="uniDel" data-id="${esc(u.id)}">Remover</button></div>` : ""}</div></div>`;
+const uniAvGrid = () => `<details class="uni-av"><summary>Uniforme avulso <span>só a camisa · ${brl(uniAvPrice())}</span></summary><p class="small muted" style="margin:10px 0 12px">Somente a camisa, ${brl(uniAvPrice())} cada. Vale para todos os tipos.</p><div class="uni-grid">${uniAvulso().map((u) => uniCardHTML(u, false)).join("")}</div></details>`;
 const uniSave = (list) => Store.save("settings", { uniforms: list });
 VIEWS.uniCatalog = {
   render() {
     const dir = Auth.isDir(); const list = uniCatalog();
-    return `<div class="toolbar"><div class="alert info small" style="flex:1;margin:0">👕 Uniformes oficiais do Chute de Ouro FC.${dir ? " Você é da diretoria: o que mudar aqui aparece na hora para atletas, responsáveis e comissão." : " As informações são atualizadas pela diretoria."}</div><button class="btn" data-action="ucCartShow">🛒 Carrinho (${(ui.cart || []).length})</button>${dir ? '<button class="btn" data-action="uniBlocked">🔢 Números ocupados</button><button class="btn btn-gold" data-action="uniAdd">+ Novo uniforme</button>' : ""}</div>
-    <div class="grid g2" style="margin-top:14px">${list.map((u) => uniCardHTML(u, dir)).join("")}</div>${uniAvGrid()}`;
+    return `<div class="toolbar"><div class="alert info small" style="flex:1;margin:0">👕 Uniformes oficiais do Chute de Ouro FC.${dir ? " Você é da diretoria: o que mudar aqui aparece na hora para atletas, responsáveis e comissão." : " As informações são atualizadas pela diretoria."}</div><button class="btn" data-action="ucCartShow">Carrinho (${(ui.cart || []).length})</button>${dir ? '<button class="btn" data-action="uniBlocked">🔢 Números ocupados</button><button class="btn btn-gold" data-action="uniAdd">+ Novo uniforme</button>' : ""}</div>
+    <div class="uni-grid" style="margin-top:14px">${list.map((u) => uniCardHTML(u, dir)).join("")}</div>${uniAvGrid()}`;
   },
 };
 const uniForm = (u, title, onSave) => openForm({ title, size: "", fields: [
@@ -6280,8 +6306,8 @@ Actions.uniBlocked = () => {
 function renderPublicShop() {
   const box = $("#pubShop"); if (!box) return; const list = uniCatalog(); const open = shopCfg().open !== false;
   box.innerHTML = `${open ? "" : '<div class="alert info small" style="margin-bottom:14px">As encomendas estão temporariamente fechadas.</div>'}
-    <div style="display:flex;justify-content:flex-end;margin-bottom:12px"><button class="btn" data-action="ucCartShow">🛒 Carrinho (${(ui.cart || []).length})</button></div>
-    <div class="grid g2">${list.map((u) => uniCardHTML(u, false)).join("")}</div>${uniAvGrid()}
+    <div style="display:flex;justify-content:flex-end;margin-bottom:12px"><button class="btn" data-action="ucCartShow">Carrinho (${(ui.cart || []).length})</button></div>
+    <div class="uni-grid">${list.map((u) => uniCardHTML(u, false)).join("")}</div>${uniAvGrid()}
     <p class="small muted" style="margin-top:12px">Escolha a camisa, coloque nome, número e tamanho, e pague por Pix. Depois é só enviar o comprovante ao diretor do time pelo WhatsApp.</p>`;
   if (!ui.pubTakenLoaded) { ui.pubTakenLoaded = true; shopLoadTaken(); }
 }
@@ -6308,7 +6334,7 @@ function shirtSales() {
 }
 function salesCardHTML() {
   const s = shirtSales();
-  return `<div class="card gold" style="margin:16px 0 4px"><h4 style="margin:0 0 8px">👕 VENDAS DE CAMISA</h4><div class="kpis" style="margin:0"><div class="kpi"><small>Valor vendido</small><b>${brl(s.total)}</b></div><div class="kpi"><small>Camisas pagas</small><b>${s.n}</b></div></div><p class="small muted" style="margin:10px 0 0">Só entra aqui o que a diretoria confirmou como pago. O valor atualiza sozinho quando um pedido é marcado ou desmarcado como pago.</p></div>`;
+  return `<div class="card gold" style="margin:16px 0 4px"><h4 style="margin:0 0 8px">Vendas de camisa</h4><div class="kpis" style="margin:0"><div class="kpi"><small>Valor vendido</small><b>${brl(s.total)}</b></div><div class="kpi"><small>Camisas pagas</small><b>${s.n}</b></div></div><p class="small muted" style="margin:10px 0 0">Só entra aqui o que a diretoria confirmou como pago. O valor atualiza sozinho quando um pedido é marcado ou desmarcado como pago.</p></div>`;
 }
 VIEWS.cashInfo = {
   render() {
