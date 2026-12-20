@@ -6021,12 +6021,20 @@ const UNI_DEFAULT = [
   { id: "goleiro", name: "Goleiro", photo: "uniforme-goleiro.jpg", desc: "Material Oficial - Solicitado por Goleiro." },
 ];
 const uniCatalog = () => (Array.isArray(S().uniforms) && S().uniforms.length ? S().uniforms : UNI_DEFAULT);
+/** Uniforme avulso: só a camisa, mesmo preço para todos os tipos (R$ 35 ou o valor de "Só a blusa" em Preços e contato). */
+const UNI_AV_ORDER = ["branco", "preto", "goleiro", "amarelo"], UNI_AV_NAME = { branco: "TITULAR", preto: "RESERVA", goleiro: "GOLEIRO", amarelo: "TORCEDOR" };
+const uniAvPrice = () => (Number(shopCfg().camisa) > 0 ? Number(shopCfg().camisa) : 35);
+const uniAvulso = () => [...uniCatalog()].sort((a, b) => { const i = UNI_AV_ORDER.indexOf(a.id), j = UNI_AV_ORDER.indexOf(b.id); return (i < 0 ? 99 : i) - (j < 0 ? 99 : j); })
+  .map((u) => ({ id: "av-" + u.id, base: u.id, avulso: true, name: "UNIFORME AVULSO: CAMISA " + (UNI_AV_NAME[u.id] || String(u.name || "").toUpperCase()), photo: u.photo, desc: "Somente a camisa. " + (u.desc || "") }));
+const uniFind = (id) => uniCatalog().find((x) => x.id === id) || uniAvulso().find((x) => x.id === id);
+const uniCardHTML = (u, dir) => `<div class="card" style="padding:0;overflow:hidden"><img src="${esc(u.photo)}" alt="${esc(u.name)}" loading="lazy" style="width:100%;display:block;background:#111"><div style="padding:14px"><h3 style="margin:0 0 4px">${esc(u.name)}</h3><p class="small muted" style="margin:0">${esc(u.desc)}</p><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:10px"><b style="color:var(--gold)">${brl(uniPrice(u))}</b><button class="btn btn-sm btn-gold" data-action="ucChoose" data-id="${esc(u.id)}">🛒 Escolher esta camisa</button></div>${dir && !u.avulso ? `<div class="row-actions" style="margin-top:10px"><button class="btn btn-xs btn-gold" data-action="uniEdit" data-id="${esc(u.id)}">Editar</button><button class="btn btn-xs btn-danger" data-action="uniDel" data-id="${esc(u.id)}">Remover</button></div>` : ""}</div></div>`;
+const uniAvGrid = () => `<h3 style="margin:26px 0 4px">UNIFORME AVULSO</h3><p class="small muted" style="margin:0 0 12px">Somente a camisa, ${brl(uniAvPrice())} cada. Vale para todos os tipos.</p><div class="grid g2">${uniAvulso().map((u) => uniCardHTML(u, false)).join("")}</div>`;
 const uniSave = (list) => Store.save("settings", { uniforms: list });
 VIEWS.uniCatalog = {
   render() {
     const dir = Auth.isDir(); const list = uniCatalog();
     return `<div class="toolbar"><div class="alert info small" style="flex:1;margin:0">👕 Uniformes oficiais do Chute de Ouro FC.${dir ? " Você é da diretoria: o que mudar aqui aparece na hora para atletas, responsáveis e comissão." : " As informações são atualizadas pela diretoria."}</div><button class="btn" data-action="ucCartShow">🛒 Carrinho (${(ui.cart || []).length})</button>${dir ? '<button class="btn" data-action="uniBlocked">🔢 Números ocupados</button><button class="btn btn-gold" data-action="uniAdd">+ Novo uniforme</button>' : ""}</div>
-    <div class="grid g2" style="margin-top:14px">${list.map((u) => `<div class="card" style="padding:0;overflow:hidden"><img src="${esc(u.photo)}" alt="${esc(u.name)}" loading="lazy" style="width:100%;display:block;background:#111"><div style="padding:14px"><h3 style="margin:0 0 4px">${esc(u.name)}</h3><p class="small muted" style="margin:0">${esc(u.desc)}</p><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:10px"><b style="color:var(--gold)">${brl(uniPrice(u))}</b><button class="btn btn-sm btn-gold" data-action="ucChoose" data-id="${esc(u.id)}">🛒 Escolher esta camisa</button></div>${dir ? `<div class="row-actions" style="margin-top:10px"><button class="btn btn-xs btn-gold" data-action="uniEdit" data-id="${esc(u.id)}">Editar</button><button class="btn btn-xs btn-danger" data-action="uniDel" data-id="${esc(u.id)}">Remover</button></div>` : ""}</div></div>`).join("")}</div>`;
+    <div class="grid g2" style="margin-top:14px">${list.map((u) => uniCardHTML(u, dir)).join("")}</div>${uniAvGrid()}`;
   },
 };
 const uniForm = (u, title, onSave) => openForm({ title, size: "", fields: [
@@ -6046,10 +6054,10 @@ Actions.uniDel = async (el) => { needDir(); const list = uniCatalog(); const u =
 Object.assign(COLOR_LABEL, { amarelo: "Amarelo (apoiador / torcida)", goleiro: "Goleiro" });
 const UNI_WA_DEFAULT = "5585996820890";
 const UC_SIZES = ["P", "M", "G", "GG"];
-const uniPrice = (u) => (Number(u.price) > 0 ? Number(u.price) : itemPrice("completo"));
+const uniPrice = (u) => u.avulso ? uniAvPrice() : (Number(u.price) > 0 ? Number(u.price) : itemPrice("completo"));
 const uniTaken = () => [...new Set([...(ui.shop.taken || []), ...((shopCfg().blocked || []).map(Number))])];
-const uniLabel = (u) => ({ branco: "camisa titular", preto: "camisa reserva", amarelo: "camisa de apoiador", goleiro: "camisa goleiro" }[u.id] || "camisa " + String(u.name || "").toLowerCase());
-const uniColorKey = (u) => (["branco", "preto", "amarelo", "goleiro"].includes(u.id) ? u.id : "branco");
+const uniLabel = (u) => (u.avulso ? "uniforme avulso: " : "") + ({ branco: "camisa titular", preto: "camisa reserva", amarelo: "camisa de torcedor", goleiro: "camisa goleiro" }[u.base || u.id] || "camisa " + String(u.name || "").toLowerCase());
+const uniColorKey = (u) => (["branco", "preto", "amarelo", "goleiro"].includes(u.base || u.id) ? (u.base || u.id) : "branco");
 const ucWaNumber = () => (shopCfg().whatsapp ? onlyDigits(shopCfg().whatsapp) : UNI_WA_DEFAULT);
 ui.uc = { id: "", printName: "", number: "", size: "", name: "", phone: "", paying: false };
 ui.cart = (() => { try { const c = JSON.parse(localStorage.getItem("cdo_cart") || "[]"); return Array.isArray(c) ? c : []; } catch (e) { return []; } })();
@@ -6064,14 +6072,14 @@ function ucMsg(items) {
 }
 
 Actions.ucChoose = async (el) => {
-  const u = uniCatalog().find((x) => x.id === el.dataset.id); if (!u) return;
+  const u = uniFind(el.dataset.id); if (!u) return;
   if (shopCfg().open === false) return toast("As encomendas estão fechadas no momento.", "err");
   const me = Auth.me() || {}; const a = visibleAthletes()[0] || {};
   ui.uc = { id: u.id, printName: "", number: "", size: "", name: ui.uc.name || me.name || "", phone: a.guardianPhone || "", paying: false };
   await shopLoadTaken(); ucForm();
 };
 function ucForm() {
-  const u = uniCatalog().find((x) => x.id === ui.uc.id); if (!u) return; const taken = uniTaken(), inCart = cartNums(), c = ui.uc;
+  const u = uniFind(ui.uc.id); if (!u) return; const taken = uniTaken(), inCart = cartNums(), c = ui.uc;
   openModal(`<div class="modal-head"><div><h3>Escolha sua camisa</h3><small class="muted">${esc(u.name)} · ${brl(uniPrice(u))}</small></div></div>
     <img src="${esc(u.photo)}" alt="" style="width:100%;border-radius:12px;margin:10px 0">
     <div class="form"><div class="field full"><label>Nome na camisa (nome social)</label><input type="text" maxlength="14" placeholder="Ex.: JOÃO" value="${esc(c.printName)}" data-input="ucField" data-k="printName"></div>
@@ -6084,11 +6092,11 @@ function ucForm() {
 Inputs.ucField = (el) => { ui.uc[el.dataset.k] = el.value; };
 Changes.ucSel = (el) => { ui.uc[el.dataset.k] = el.value; };
 function ucCheck() {
-  const c = ui.uc, u = uniCatalog().find((x) => x.id === c.id); if (!u) return null;
+  const c = ui.uc, u = uniFind(c.id); if (!u) return null;
   if (!c.size) { toast("Escolha o tamanho.", "err"); return null; }
   if (c.number !== "" && uniTaken().includes(Number(c.number))) { toast("Esse número já está sendo usado. Escolha outro.", "err"); return null; }
   if (c.number !== "" && cartNums().includes(Number(c.number))) { toast("Esse número já está no seu carrinho.", "err"); return null; }
-  return { cid: uid(), uid: u.id, label: uniLabel(u), uniName: u.name, price: uniPrice(u), printName: c.printName.trim().toUpperCase(), number: c.number, size: c.size, name: c.name.trim(), phone: (c.phone || "").trim(), color: uniColorKey(u), photo: u.photo };
+  return { cid: uid(), item: u.avulso ? "camisa" : "completo", uid: u.id, label: uniLabel(u), uniName: u.name, price: uniPrice(u), printName: c.printName.trim().toUpperCase(), number: c.number, size: c.size, name: c.name.trim(), phone: (c.phone || "").trim(), color: uniColorKey(u), photo: u.photo };
 }
 Actions.ucCart = () => {
   if (ui.uc.name.trim().length < 3) return toast("Informe o nome completo do comprador.", "err");
@@ -6117,7 +6125,7 @@ Actions.ucPay = async () => {
   try {
     for (const k of ui.cart) {
       if (k.seq) continue;
-      const p = { buyerType: Auth.me() ? "atleta" : "apoiador", name: k.name, phone: k.phone, item: "completo", color: k.color, size: k.size, number: k.number === "" ? "" : String(Number(k.number)), printName: k.printName, price: k.price, note: "Painel · " + k.uniName + (ui.cart.length > 1 ? " · carrinho com " + ui.cart.length + " camisas" : "") };
+      const p = { buyerType: Auth.me() ? "atleta" : "apoiador", name: k.name, phone: k.phone, item: k.item || "completo", color: k.color, size: k.size, number: k.number === "" ? "" : String(Number(k.number)), printName: k.printName, price: k.price, note: "Painel · " + k.uniName + (ui.cart.length > 1 ? " · carrinho com " + ui.cart.length + " camisas" : "") };
       const r = await createUniformOrder(p); k.seq = r.seq; cartSave();
     }
     const items = ui.cart.slice(); const seqs = items.map((k) => k.seq); const total = cartTotal();
@@ -6148,7 +6156,7 @@ function renderPublicShop() {
   const box = $("#pubShop"); if (!box) return; const list = uniCatalog(); const open = shopCfg().open !== false;
   box.innerHTML = `${open ? "" : '<div class="alert info small" style="margin-bottom:14px">As encomendas estão temporariamente fechadas.</div>'}
     <div style="display:flex;justify-content:flex-end;margin-bottom:12px"><button class="btn" data-action="ucCartShow">🛒 Carrinho (${(ui.cart || []).length})</button></div>
-    <div class="grid g2">${list.map((u) => `<div class="card" style="padding:0;overflow:hidden"><img src="${esc(u.photo)}" alt="${esc(u.name)}" loading="lazy" style="width:100%;display:block;background:#111"><div style="padding:14px"><h3 style="margin:0 0 4px">${esc(u.name)}</h3><p class="small muted" style="margin:0">${esc(u.desc)}</p><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:10px"><b style="color:var(--gold)">${brl(uniPrice(u))}</b><button class="btn btn-sm btn-gold" data-action="ucChoose" data-id="${esc(u.id)}">🛒 Escolher esta camisa</button></div></div></div>`).join("")}</div>
+    <div class="grid g2">${list.map((u) => uniCardHTML(u, false)).join("")}</div>${uniAvGrid()}
     <p class="small muted" style="margin-top:12px">Escolha a camisa, coloque nome, número e tamanho, e pague por Pix. Depois é só enviar o comprovante ao diretor do time pelo WhatsApp.</p>`;
   if (!ui.pubTakenLoaded) { ui.pubTakenLoaded = true; shopLoadTaken(); }
 }
