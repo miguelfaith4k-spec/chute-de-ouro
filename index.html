@@ -7074,8 +7074,16 @@ function renderPubBday() {
 { const _rp2 = renderPublic; renderPublic = function () { _rp2(); renderPubBday(); }; }
 
 /* ---------- nossos números (público) ---------- */
+async function loadNums() {
+  try {
+    if (ui.numsBusy || !Cloud.ready || !Cloud.sb || Date.now() - (ui.numsAt || 0) < 60000) return; ui.numsBusy = true;
+    const { data, error } = await Cloud.sb.rpc("public_numbers"); ui.numsBusy = false; ui.numsAt = Date.now(); if (error || !data) return;
+    if (JSON.stringify(data) !== JSON.stringify(ui.nums)) { ui.nums = data; renderPubNum(); }
+  } catch (e) { ui.numsBusy = false; }
+}
+setInterval(() => { if (!document.hidden) loadNums(); }, 60000);
 function renderPubNum() {
-  const box = $("#pubNum"), sec = $("#numeros"); if (!box || !sec) return; const n = S().numbers || {};
+  const box = $("#pubNum"), sec = $("#numeros"); if (!box || !sec) return; loadNums(); const n = ui.nums || S().numbers || {};
   const cards = [[2026, "Ano de fundação", 1], [n.atl, "Atletas atendidos"], [n.trn, "Treinos realizados"], [n.pres, "Presenças registradas"], [state.matches.length, "Jogos disputados"], [state.bases.length, "Bases de treino"]].filter(([v]) => Number(v) > 0).slice(0, 4);
   sec.hidden = !(Number(n.atl) > 0); if (sec.hidden) return;
   box.innerHTML = cards.map(([v, l, c]) => `<div class="num-card"><b data-to="${Number(v)}" ${c ? 'data-plain="1"' : ""}>${Number(v)}</b><span>${l}</span></div>`).join("");
