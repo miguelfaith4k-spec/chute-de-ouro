@@ -627,6 +627,20 @@ html.xmas .hero-logo{animation:xSway 5s ease-in-out infinite;transform-origin:50
 @keyframes xSway{0%,100%{transform:rotate(-2deg)}50%{transform:rotate(2deg)}}
 body:has(#app:not([hidden])) .snow,body:has(#app:not([hidden])) #xmasLights{display:none!important}
 @media (prefers-reduced-motion:reduce){.snow,#xmasLights{display:none!important}}
+
+/* aniversariantes */
+.bd-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px}
+.bd-card{position:relative;text-align:center;padding:18px 12px 14px;border:1px solid var(--line);border-radius:16px;background:rgba(255,255,255,.03);overflow:hidden}
+.bd-ph{width:76px;height:76px;margin:0 auto 10px;border-radius:50%;background:#1b1b1b;border:2px solid rgba(246,215,122,.5);display:grid;place-items:center;font-weight:700;color:var(--gold);font-size:1.3rem;overflow:hidden}
+.bd-ph img{width:100%;height:100%;object-fit:cover}
+.bd-card b{display:block;font-size:.95rem;line-height:1.25}
+.bd-card .bd-age{display:block;margin-top:4px;color:var(--gold);font-weight:600;font-size:.85rem}
+.bd-card small{display:block;margin-top:3px;color:var(--mut,#9a9a9a);font-size:.75rem}
+.bd-card.hoje{border-color:var(--gold);background:linear-gradient(160deg,rgba(246,215,122,.16),rgba(246,215,122,.03));box-shadow:0 0 24px rgba(246,215,122,.18)}
+.bd-card.hoje::before{content:"Hoje!";position:absolute;top:8px;right:8px;padding:2px 9px;border-radius:99px;background:var(--gold);color:#111;font-size:.68rem;font-weight:700;letter-spacing:.05em}
+.bd-card.hoje .bd-ph{border-color:var(--gold);box-shadow:0 0 0 4px rgba(246,215,122,.2);animation:bdPulse 1.8s ease-in-out infinite}
+@keyframes bdPulse{50%{box-shadow:0 0 0 9px rgba(246,215,122,.05)}}
+@media (prefers-reduced-motion:reduce){.bd-card.hoje .bd-ph{animation:none}}
 /* contagem + elfos + bolas de Natal */
 .xcount,.xorn{display:none}
 html.xmas .xcount{display:block;position:relative;margin:46px auto 0;max-width:460px;padding-top:34px}
@@ -852,6 +866,14 @@ if(c.state==="running")start();else if(c.resume){c.resume().then(start).catch(fu
       <div class="sec-head"><span class="eyebrow">Os craques</span><h2>Nosso elenco</h2><p>Escolha a base para ver os atletas, em ordem alfabética.</p></div>
       <div class="toolbar" style="justify-content:center;margin-bottom:18px"><label for="rosterBase" class="muted small">Escolha a base</label><select id="rosterBase" data-change="rosterBase" aria-label="Escolha a base"></select></div>
       <div id="pubRoster"></div>
+    </div>
+  </section>
+
+  <!-- ANIVERSARIANTES -->
+  <section class="block" id="aniversarios" hidden>
+    <div class="container">
+      <div class="sec-head"><span class="eyebrow">Parabéns</span><h2>Aniversariantes</h2><p>Quem está de aniversário agora e nos próximos 30 dias na família Chute de Ouro.</p></div>
+      <div id="pubBday"></div>
     </div>
   </section>
 
@@ -6004,9 +6026,9 @@ VIEWS.team = {
 };
 const tmFields = (p = {}) => [{ name: "name", label: "Nome", required: true, value: p.name || "" }, { name: "role", label: "Cargo / função", required: true, value: p.role || "", placeholder: "Ex.: Presidente · Treinador Sub-14" },
   { name: "group", label: "Grupo", type: "select", options: TEAM_GROUPS, value: p.group || "Diretoria" }, { name: "order", label: "Ordem de exibição (1, 2, 3…)", value: p.order || "" },
-  { name: "photo", label: "Foto", type: "image", round: true, max: 600, value: p.photo || "", full: true }, { name: "bio", label: "Frase curta (opcional)", type: "textarea", value: p.bio || "" }];
-Actions.tmAdd = () => { needDir(); openForm({ title: "Adicionar à equipe", fields: tmFields(), async onSubmit(v) { await Store.save("team", { name: v.name.trim(), role: v.role.trim(), group: v.group, order: v.order, photo: v.photo || "", bio: (v.bio || "").trim() }); closeModal(); toast("Adicionado ao site.", "ok"); } }); };
-Actions.tmEdit = (el) => { needDir(); const p = Store.get("team", el.dataset.id); openForm({ title: "Editar", fields: tmFields(p), async onSubmit(v) { await Store.save("team", Object.assign({}, p, { name: v.name.trim(), role: v.role.trim(), group: v.group, order: v.order, photo: v.photo || "", bio: (v.bio || "").trim() })); closeModal(); toast("Salvo.", "ok"); } }); };
+  { name: "photo", label: "Foto", type: "image", round: true, max: 600, value: p.photo || "", full: true }, { name: "birth", label: "Data de aniversário (aparece no painel de aniversariantes do site)", type: "date", value: p.birth || "", full: true }, { name: "bio", label: "Frase curta (opcional)", type: "textarea", value: p.bio || "" }];
+Actions.tmAdd = () => { needDir(); openForm({ title: "Adicionar à equipe", fields: tmFields(), async onSubmit(v) { await Store.save("team", { name: v.name.trim(), role: v.role.trim(), group: v.group, order: v.order, photo: v.photo || "", birth: v.birth || "", bio: (v.bio || "").trim() }); closeModal(); toast("Adicionado ao site.", "ok"); } }); };
+Actions.tmEdit = (el) => { needDir(); const p = Store.get("team", el.dataset.id); openForm({ title: "Editar", fields: tmFields(p), async onSubmit(v) { await Store.save("team", Object.assign({}, p, { name: v.name.trim(), role: v.role.trim(), group: v.group, order: v.order, photo: v.photo || "", birth: v.birth || "", bio: (v.bio || "").trim() })); closeModal(); toast("Salvo.", "ok"); } }); };
 Actions.tmDel = async (el) => { needDir(); if (!(await confirmDialog("Remover esta pessoa do site?"))) return; await Store.remove("team", el.dataset.id); };
 /* =====================================================================
    ETAPA 8 — Risco de evasão · Comunicados com leitura · Convocação e transporte
@@ -7007,6 +7029,31 @@ function renderPubPlan() {
   if (has) $("#pubPlan").innerHTML = calBlock(ui.calPub, "pc");
 }
 { const _rp = renderPublic; renderPublic = function () { _rp(); renderPubPlan(); }; }
+/* ---------- aniversariantes (público) ---------- */
+function bdaySnapshot() {
+  return state.athletes.filter((a) => a.birth && a.name && /^(sim|autoriz)/i.test(String(a.imageConsent || ""))).map((a) => ({ n: a.name, p: a.photo && !/^data:/.test(a.photo) ? a.photo : "", d: String(a.birth).slice(5, 10), y: Number(String(a.birth).slice(0, 4)) || 0 })).filter((x) => /^\d\d-\d\d$/.test(x.d) && x.y).sort((a, b) => a.d.localeCompare(b.d) || a.n.localeCompare(b.n, "pt-BR"));
+}
+async function bdaySync(force) {
+  try {
+    if (!Auth.isDir() || !state.athletes.length) return;
+    const list = bdaySnapshot(); if (!force && JSON.stringify(list) === JSON.stringify(S().birthdays || [])) return;
+    await Store.save("settings", { birthdays: list }); if (force) toast("Aniversariantes atualizados no site.", "ok");
+  } catch (e) { console.warn("Sync de aniversariantes falhou", e); if (force) toast("Não foi possível atualizar.", "err"); }
+}
+Actions.bdaySync = () => { needDir(); bdaySync(true); };
+{ const _r = VIEWS.highlights.render; VIEWS.highlights.render = function () { const h = _r.apply(this, arguments); return Auth.isDir() ? h.replace("<h3>🎂 Aniversariantes</h3>", '<h3>🎂 Aniversariantes</h3><p class="small muted" style="margin:6px 0">No site aparecem só atletas com autorização de imagem. <button class="btn btn-xs" data-action="bdaySync">Atualizar no site</button></p>') : h; }; }
+function renderPubBday() {
+  const box = $("#pubBday"), sec = $("#aniversarios"); if (!box || !sec) return;
+  const items = [];
+  for (const x of S().birthdays || []) items.push({ name: x.n, photo: x.p, date: `${x.y}-${x.d}`, tag: "Atleta · " + categoryOf(`${x.y}-${x.d}`) });
+  for (const t of state.team) if (t.birth) items.push({ name: t.name, photo: t.photo, date: t.birth, tag: t.role || t.group || "Equipe" });
+  const out = items.map((i) => ({ i, b: nextBirthday(i.date) })).filter((o) => o.b && o.b.days <= 30 && o.b.turns > 0).sort((a, b) => a.b.days - b.b.days || a.i.name.localeCompare(b.i.name, "pt-BR"));
+  sec.hidden = !out.length;
+  box.innerHTML = out.length ? `<div class="bd-grid">${out.map(({ i, b }) => `<article class="bd-card ${b.days === 0 ? "hoje" : ""}"><div class="bd-ph">${i.photo ? `<img src="${esc(i.photo)}" alt="${esc(i.name)}" loading="lazy" data-fallback="hide">` : esc(initials(i.name))}</div><b>${esc(i.name)}</b><span class="bd-age">${b.days === 0 ? "Faz" : "Fará"} ${b.turns} anos</span><small>${esc(i.tag)}</small><small>${b.days === 0 ? "É hoje!" : b.days === 1 ? "Amanhã" : "Dia " + i.date.slice(8, 10) + "/" + i.date.slice(5, 7)}</small></article>`).join("")}</div>` : "";
+}
+{ const _rp2 = renderPublic; renderPublic = function () { _rp2(); renderPubBday(); }; }
+{ const _oa2 = openApp; openApp = function (v) { _oa2(v); setTimeout(bdaySync, 5000); }; }
+
 
 /* ---- painel: regras, dias sem treino, geração ---- */
 VIEWS.plan = {
