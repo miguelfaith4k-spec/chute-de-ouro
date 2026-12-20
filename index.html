@@ -610,8 +610,7 @@ button.bd-row{cursor:pointer}
       <div>
         <h4>Acesso</h4>
         <ul>
-          <li><button class="linkish" data-auth-mode="login">Entrar</button></li>
-          <li><button class="linkish" data-auth-mode="admin">Acesso Diretoria</button></li>
+          <li><button class="linkish" data-action="loginChoose">Entrar</button></li>
         </ul>
       </div>
     </div>
@@ -3693,13 +3692,17 @@ function renderHeader() {
     ta.innerHTML = `<button class="user-chip" data-action="openApp" aria-label="Abrir meu painel">${avatar(me.name, ath && ath.photo, 32)}<div><small>${esc(ROLE_LABEL[me.role])}</small><span>${esc(me.name.split(" ")[0])}</span></div></button>
       <button class="btn btn-gold btn-sm hide-m" data-action="openApp">Meu Painel</button><button class="btn btn-sm btn-ghost hide-m" data-action="logout">Sair</button>`;
   } else {
-    ta.innerHTML = `<button class="btn btn-sm btn-ghost hide-m" data-auth-mode="admin">Acesso Diretoria</button>
-      <button class="btn btn-sm btn-gold" data-auth-mode="login">Entrar</button>`;
+    ta.innerHTML = `<button class="btn btn-sm btn-gold" data-action="loginChoose">Entrar</button>`;
   }
 }
 
 /* ---------------- modal de autenticação ---------------- */
 const AUTH_TITLES = { login: "Entrar", signup: "Criar conta", admin: "Acesso Diretoria", verify: "Verificar e-mail", recover: "Recuperar senha", changepw: "Nova senha" };
+/** Botão único "Entrar": o visitante escolhe o perfil (Atleta, Responsável ou Diretoria). */
+Actions.loginChoose = () => openModal(`<div class="modal-head"><div><h3>Entrar</h3><small class="muted">Escolha o seu perfil</small></div></div>
+  <div style="display:grid;gap:10px;margin-top:14px"><button class="btn btn-gold" data-action="loginAs" data-role="atleta">⚽ Atleta</button><button class="btn" data-action="loginAs" data-role="responsavel">👨‍👩‍👧 Responsável</button><button class="btn btn-ghost" data-action="loginAs" data-role="diretoria">🏆 Diretoria</button></div>
+  <div class="form-actions" style="margin-top:14px"><button class="btn btn-ghost" data-action="closeModal">Cancelar</button></div>`, "");
+Actions.loginAs = (el) => { closeModal(); const r = el.dataset.role; if (r === "diretoria") return openAuth("admin"); openAuth("login"); $("#authTitle").textContent = "Entrar — " + (r === "atleta" ? "Atleta" : "Responsável"); $("#authTabs").hidden = true; };
 function openAuth(mode = "login", msg) {
   if (mode === "signup" || mode === "verify") mode = "login"; // cadastro público desativado: contas são criadas pela diretoria
   ui.authMode = mode;
