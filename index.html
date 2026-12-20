@@ -671,6 +671,11 @@ body:has(#app:not([hidden])) .snow,body:has(#app:not([hidden])) #xmasLights{disp
 .cl-party{position:relative;overflow:hidden;text-align:center;padding:26px 16px;margin-bottom:22px;border:1px solid var(--gold);border-radius:18px;background:linear-gradient(160deg,rgba(246,215,122,.2),rgba(246,215,122,.03))}
 .cl-party b{display:block;font-size:1.5rem;color:var(--gold);position:relative}.cl-party span{position:relative}
 .cl-conf i{position:absolute;top:-10px;width:7px;height:12px;border-radius:2px;animation:clFall 3.2s linear infinite}@keyframes clFall{to{transform:translateY(190px) rotate(540deg);opacity:.2}}
+
+.tk-grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(210px,1fr))}.tk-card{border:1px solid var(--line);border-radius:12px;padding:12px;background:rgba(255,255,255,.03)}
+.tk-ul{margin:8px 0 0;padding-left:18px;font-size:.88rem;columns:1}.tk-ul li{margin-bottom:2px}
+.tn-rh{margin:18px 0 8px;font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;color:var(--gold)}.tn-rosters{display:grid;gap:8px;grid-template-columns:repeat(auto-fill,minmax(230px,1fr))}
+.tn-ro{border:1px solid var(--line);border-radius:12px;background:rgba(255,255,255,.03);padding:10px 14px}.tn-ro summary{cursor:pointer;font-weight:600}.tn-ro small{color:var(--mut,#9a9a9a);font-weight:400;margin-left:6px}
 /* eleição */
 .el-t{margin:0 0 10px;font-size:1.25rem}
 .el-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px}
@@ -6104,7 +6109,7 @@ Actions.uoWa = (el) => { const o = uoGet(el.dataset.id); const wa = waNumber(o.p
 Actions.uoAdd = () => { needStaff(); openForm({ title: "Novo pedido de uniforme", fields: [
   { name: "buyerType", label: "Comprador", type: "select", options: [["atleta", "Atleta"], ["apoiador", "Apoiador"]], value: "atleta" }, { name: "name", label: "Nome", required: true }, { name: "phone", label: "WhatsApp com DDD", required: true },
   { name: "item", label: "Item", type: "select", options: [["completo", "Uniforme completo"], ["camisa", "Só a blusa"]], value: "completo" }, { name: "color", label: "Cor", type: "select", options: [["branco", "Branco (titular)"], ["preto", "Preto (reserva)"]], value: "branco" },
-  { name: "size", label: "Tamanho", type: "select", options: SIZES, value: "M" }, { name: "number", label: "Número (0-99, opcional)" }, { name: "printName", label: "Nome na camisa (opcional)" }],
+  { name: "size", label: "Tamanho", type: "select", options: TK_SIZES, value: "M" }, { name: "number", label: "Número (0-99, opcional)" }, { name: "printName", label: "Nome na camisa (opcional)" }],
   async onSubmit(v) { const price = itemPrice(v.item); if (!(price > 0)) throw new Error("Defina o preço desse item em “Preços e contato”."); const n = String(v.number || "").trim(); if (n !== "" && !/^\d{1,2}$/.test(n)) throw new Error("Número inválido.");
     await createUniformOrder({ buyerType: v.buyerType, name: v.name.trim(), phone: v.phone.trim(), item: v.item, color: v.color, size: v.size, number: n === "" ? "" : String(Number(n)), printName: (v.printName || "").trim().toUpperCase(), price, note: "" }); closeModal(); toast("Pedido criado.", "ok"); renderView(); } }); };
 Actions.uoCfg = () => { needDir(); const c = shopCfg(); openForm({ title: "Preços e contato da loja", fields: [
@@ -7532,21 +7537,113 @@ Actions.tnPick = (el) => { ui.tnSel = el.dataset.t; renderPubTn(); };
 VIEWS.tournaments = {
   render() {
     const l = tnList(), dir = Auth.isDir();
-    return `<div class="toolbar"><span class="grow muted small">Torneios internos aparecem no site para todo mundo acompanhar. Só a diretoria lança placares.</span>${dir ? '<button class="btn btn-gold" data-action="tnNew">+ Novo torneio</button>' : ""}</div>
-    ${[...l].reverse().map((t) => `<div class="card" style="margin-bottom:18px"><div class="toolbar"><h3 class="grow" style="margin:0">${esc(t.name)} <span class="tag">${t.format === "mata" ? "Mata-mata" : "Pontos corridos"}</span></h3>${dir ? `<button class="btn btn-xs btn-danger" data-action="tnDel" data-t="${t.id}">Excluir</button>` : ""}</div>${tnChampion(t) ? `<div class="tn-champ">Campeão: <b>${esc(tnChampion(t))}</b></div>` : ""}${tnHTML(t, dir)}</div>`).join("") || '<div class="empty">Nenhum torneio criado.</div>'}`;
+    return `<div class="toolbar"><span class="grow muted small">Torneios internos aparecem no site para todo mundo acompanhar. Só a diretoria lança placares.</span>${dir ? '<button class="btn btn-gold" data-action="tnNew">+ Novo torneio</button><button class="btn" data-action="x1New">⚔️ Novo X1</button>' : ""}</div>
+    ${[...l].reverse().map((t) => `<div class="card" style="margin-bottom:18px"><div class="toolbar"><h3 class="grow" style="margin:0">${esc(t.name)} <span class="tag">${t.x1 ? "X1 · " : ""}${t.format === "mata" ? "Mata-mata" : "Pontos corridos"}</span></h3>${dir ? `<button class="btn btn-xs btn-danger" data-action="tnDel" data-t="${t.id}">Excluir</button>` : ""}</div>${tnChampion(t) ? `<div class="tn-champ">Campeão: <b>${esc(tnChampion(t))}</b></div>` : ""}${tnHTML(t, dir)}</div>`).join("") || '<div class="empty">Nenhum torneio criado.</div>'}`;
   },
 };
 Actions.tnNew = () => {
-  needDir(); openForm({ title: "Novo torneio interno", fields: [
+  needDir(); const TL = tkList();
+  openForm({ title: "Novo torneio interno", fields: [
     { name: "name", label: "Nome do torneio", required: true, value: "", full: true, placeholder: "Ex.: Copa Chute de Ouro 2027" },
     { name: "format", label: "Formato", type: "select", options: [["liga", "Pontos corridos (todos contra todos)"], ["mata", "Mata-mata (chaves)"]], value: "liga" },
-    { name: "teams", label: "Times (um por linha, de 3 a 16)", type: "textarea", required: true, value: "", full: true, placeholder: "Sub-11 Areninha\nSub-11 Estádio\nSub-13 Areninha" }],
+    ...(TL.length ? [{ name: "tsel", label: "Times já criados (com jogadores e capitão)", type: "checks", options: TL.map((t) => [t.id, `${t.name} · ${t.players.length} jogadores`]), value: [], full: true }] : []),
+    { name: "teams", label: "Outros times, só pelo nome (um por linha)", type: "textarea", required: !TL.length, value: "", full: true, placeholder: "Sub-11 Areninha\nSub-11 Estádio\nSub-13 Areninha" }],
   async onSubmit(v) {
-    const names = [...new Set(String(v.teams || "").split("\n").map((x) => x.trim()).filter(Boolean))]; if (names.length < 3 || names.length > 16) throw new Error("Informe de 3 a 16 times, um por linha, sem repetir.");
-    const teams = names.map((n, i) => ({ id: "t" + (i + 1), name: n })), ids = teams.map((x) => x.id);
+    const picked = TL.filter((t) => (v.tsel || []).includes(t.id)).map((t) => ({ name: t.name, tid: t.id }));
+    const extra = [...new Set(String(v.teams || "").split("\n").map((x) => x.trim()).filter(Boolean))].filter((n) => !picked.some((p) => p.name === n)).map((n) => ({ name: n }));
+    const all = [...picked, ...extra]; if (all.length < 3 || all.length > 16) throw new Error("Informe de 3 a 16 times (escolhidos mais digitados).");
+    const teams = all.map((x, i) => Object.assign({ id: "t" + (i + 1) }, x)), ids = teams.map((x) => x.id);
     await tnSave([...tnList(), { id: "tn_" + Date.now().toString(36), name: v.name.trim(), format: v.format, teams, fx: v.format === "mata" ? tnKnockout(ids) : tnRoundRobin(ids), created: todayISO() }]); closeModal(); toast("Torneio criado e já aparece no site.", "ok"); renderView();
   } });
 };
+
+/* ===================== TIMES (com jogadores e capitão) e X1 ===================== */
+const shuf = (arr) => { const a = [...arr]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const pubName = (a) => (imageOk(a) ? a.name : String(a.name || "?").trim().split(/\s+/).filter(Boolean).map((w) => w[0].toUpperCase() + ".").join(" "));
+const tkList = () => S().tnTeams || [];
+const tkSave = (l) => Store.save("settings", { tnTeams: l });
+const tkTaken = (except) => new Set(tkList().filter((t) => t.id !== except).flatMap((t) => t.players.map((p) => p.id)));
+const athPool = (base) => state.athletes.filter((a) => a.name && (!base || a.base === base));
+const athOpts = () => [...state.athletes].sort((a, b) => norm(a.name).localeCompare(norm(b.name))).map((a) => [a.id, `${a.name} · ${categoryOf(a.birth)}`]);
+const TK_SIZES = [["11", "11 jogadores (campo)"], ["7", "7 jogadores (society)"], ["5", "5 jogadores (quadra)"]];
+function tkRoster(t) {
+  const cap = t.cap;
+  return `<ul class="tk-ul">${t.players.map((p) => `<li>${esc(p.n)}${p.id === cap ? ' <span class="tag info">C</span>' : ""}</li>`).join("")}</ul>`;
+}
+function tkSection(dir) {
+  const l = tkList();
+  return `<div class="card" style="margin-bottom:18px"><div class="toolbar"><h3 class="grow" style="margin:0">Times</h3>${dir ? '<button class="btn btn-xs btn-gold" data-action="tkNew">+ Novo time</button><button class="btn btn-xs" data-action="tkDraw">🎲 Sortear times</button>' : ""}</div>
+  <p class="muted small" style="margin:6px 0 12px">Monte times com nome, capitão e jogadores (escolhendo na mão ou sorteando). Depois é só usar nos torneios.</p>
+  <div class="tk-grid">${l.map((t) => `<div class="tk-card"><div class="toolbar"><b class="grow">${esc(t.name)}</b>${dir ? `<button class="btn btn-xs" data-action="tkEdit" data-id="${t.id}">Editar</button><button class="btn btn-xs btn-danger" data-action="tkDel" data-id="${t.id}">✕</button>` : ""}</div><small class="muted">${t.players.length} jogadores</small>${tkRoster(t)}</div>`).join("") || '<div class="empty">Nenhum time criado.</div>'}</div></div>`;
+}
+const tkFields = (t) => [
+  { name: "name", label: "Nome do time", required: true, value: t ? t.name : "", full: true, placeholder: "Ex.: Time Azul" },
+  { name: "size", label: "Quantos jogadores", type: "select", options: TK_SIZES, value: String(t ? t.size || t.players.length : 11) },
+  { name: "how", label: "Como montar", type: "select", options: [["manual", "Eu escolho os jogadores"], ["sort", "Sortear os jogadores"]], value: "manual" },
+  { name: "base", label: "Sorteio: de qual base?", type: "select", options: [["", "Todas as bases"], ...baseOptions(false)], value: "" },
+  { name: "players", label: "Jogadores (se for escolher na mão)", type: "checks", options: athOpts(), value: t ? t.players.map((p) => p.id) : [], full: true },
+  { name: "cap", label: "Capitão", type: "select", options: [["", "Sortear entre os jogadores"], ...athOpts()], value: t ? t.cap || "" : "", full: true },
+  { name: "incl", label: "No sorteio, incluir quem já está em outro time", type: "checkbox", value: false, full: true }];
+function tkBuild(v, id) {
+  const size = Number(v.size) || 11, taken = tkTaken(id); let ids;
+  if (v.how === "sort") {
+    let pool = athPool(v.base).filter((a) => v.incl || !taken.has(a.id)).map((a) => a.id); const cap = v.cap && athPool("").some((a) => a.id === v.cap) ? v.cap : "";
+    pool = pool.filter((x) => x !== cap); const need = size - (cap ? 1 : 0); if (pool.length < need) throw new Error(`Só há ${pool.length + (cap ? 1 : 0)} atleta(s) disponível(is) para sortear. Precisa de ${size}.`);
+    ids = [...(cap ? [cap] : []), ...shuf(pool).slice(0, need)];
+  } else { ids = v.players || []; if (ids.length !== size) throw new Error(`Escolha exatamente ${size} jogadores. Marcados: ${ids.length}.`); }
+  if (v.cap && !ids.includes(v.cap)) throw new Error("O capitão precisa estar entre os jogadores do time.");
+  const cap = v.cap || shuf(ids)[0];
+  if (tkList().some((t) => t.id !== id && norm(t.name) === norm(v.name))) throw new Error("Já existe um time com esse nome.");
+  return { id: id || "tk_" + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), name: v.name.trim(), size, cap, players: ids.map((x) => { const a = Store.get("athletes", x); return { id: x, n: pubName(a) }; }) };
+}
+Actions.tkNew = () => { needDir(); openForm({ title: "Novo time", fields: tkFields(null), async onSubmit(v) { const t = tkBuild(v, null); await tkSave([...tkList(), t]); closeModal(); toast(`Time criado. Capitão: ${(t.players.find((p) => p.id === t.cap) || {}).n}.`, "ok"); renderView(); } }); };
+Actions.tkEdit = (el) => { needDir(); const t = tkList().find((x) => x.id === el.dataset.id); if (!t) return; openForm({ title: "Editar time", fields: tkFields(t), async onSubmit(v) { const nt = tkBuild(v, t.id); await tkSave(tkList().map((x) => (x.id === t.id ? nt : x))); closeModal(); toast("Time atualizado.", "ok"); renderView(); } }); };
+Actions.tkDel = async (el) => { needDir(); if (!(await confirmDialog("Excluir este time? Os torneios que já usaram o time continuam, só perdem a lista de jogadores."))) return; await tkSave(tkList().filter((x) => x.id !== el.dataset.id)); renderView(); };
+Actions.tkDraw = () => {
+  needDir(); openForm({ title: "Sortear times", fields: [
+    { name: "prefix", label: "Nome dos times", value: "Time", required: true, hint: "Vira Time 1, Time 2…" },
+    { name: "n", label: "Quantos times", type: "select", options: [2, 3, 4, 5, 6, 7, 8].map((x) => [String(x), x + " times"]), value: "2" },
+    { name: "size", label: "Jogadores por time", type: "select", options: TK_SIZES, value: "11" },
+    { name: "base", label: "De qual base?", type: "select", options: [["", "Todas as bases"], ...baseOptions(false)], value: "" },
+    { name: "incl", label: "Incluir quem já está em outro time", type: "checkbox", value: false, full: true }],
+  async onSubmit(v) {
+    const n = Number(v.n), size = Number(v.size), taken = tkTaken(null), pool = shuf(athPool(v.base).filter((a) => v.incl || !taken.has(a.id)));
+    if (pool.length < n * size) throw new Error(`Só há ${pool.length} atleta(s) disponível(is). Para ${n} times de ${size} precisa de ${n * size}.`);
+    const out = []; for (let i = 0; i < n; i++) { const ids = pool.slice(i * size, (i + 1) * size).map((a) => a.id), nm = `${v.prefix.trim()} ${i + 1}`; if (tkList().some((t) => norm(t.name) === norm(nm))) throw new Error(`Já existe "${nm}". Troque o nome dos times.`); out.push({ id: "tk_" + Date.now().toString(36) + i, name: nm, size, cap: shuf(ids)[0], players: ids.map((x) => ({ id: x, n: pubName(Store.get("athletes", x)) })) }); }
+    await tkSave([...tkList(), ...out]); closeModal(); toast(`${n} times sorteados.`, "ok"); renderView();
+  } });
+};
+Actions.x1New = () => {
+  needDir(); openForm({ title: "Novo X1 (1 contra 1)", fields: [
+    { name: "name", label: "Nome", value: "X1", required: true, full: true },
+    { name: "format", label: "Formato", type: "select", options: [["duelo", "Duelo único (um contra um)"], ["mata", "Mata-mata (chaves de 3 a 16 jogadores)"], ["liga", "Pontos corridos (todos contra todos)"]], value: "duelo" },
+    { name: "how", label: "Como escolher os jogadores", type: "select", options: [["manual", "Eu escolho os jogadores"], ["sort", "Sortear todos"], ["half", "Duelo: eu escolho um e o sistema sorteia o outro"]], value: "manual" },
+    { name: "qty", label: "Sorteio em chaves ou pontos corridos: quantos jogadores", type: "number", value: 8 },
+    { name: "base", label: "Sorteio: de qual base?", type: "select", options: [["", "Todas as bases"], ...baseOptions(false)], value: "" },
+    { name: "players", label: "Jogadores (se for escolher na mão)", type: "checks", options: athOpts(), value: [], full: true }],
+  async onSubmit(v) {
+    const pool = athPool(v.base).map((a) => a.id), man = v.players || []; let ids;
+    if (v.format === "duelo") {
+      if (v.how === "manual") { if (man.length !== 2) throw new Error("No duelo escolha exatamente 2 jogadores."); ids = man; }
+      else if (v.how === "half") { if (man.length !== 1) throw new Error("Marque só 1 jogador. O sistema sorteia o outro."); const rest = pool.filter((x) => x !== man[0]); if (!rest.length) throw new Error("Não há outro atleta para sortear."); ids = [man[0], shuf(rest)[0]]; }
+      else { if (pool.length < 2) throw new Error("Poucos atletas para sortear."); ids = shuf(pool).slice(0, 2); }
+    } else {
+      if (v.how === "half") throw new Error("A opção de sortear só o outro jogador vale para o duelo único.");
+      if (v.how === "manual") ids = man; else { const q = Math.round(Number(v.qty) || 0); if (pool.length < q) throw new Error(`Só há ${pool.length} atleta(s) disponível(is).`); ids = shuf(pool).slice(0, q); }
+      if (ids.length < 3 || ids.length > 16) throw new Error("Informe de 3 a 16 jogadores.");
+    }
+    const teams = ids.map((x, i) => ({ id: "t" + (i + 1), name: pubName(Store.get("athletes", x)), aid: x })), tids = teams.map((t) => t.id), fmt = v.format === "liga" ? "liga" : "mata";
+    const nm = v.format === "duelo" && v.name.trim() === "X1" ? `X1: ${teams[0].name} x ${teams[1].name}` : v.name.trim();
+    await tnSave([...tnList(), { id: "tn_" + Date.now().toString(36), name: nm, format: fmt, x1: true, teams, fx: fmt === "mata" ? tnKnockout(tids) : tnRoundRobin(tids), created: todayISO() }]); closeModal(); toast("X1 criado e já aparece no site.", "ok"); renderView();
+  } });
+};
+{ const _tv = VIEWS.tournaments.render; VIEWS.tournaments.render = function () { return tkSection(Auth.isDir()) + _tv.apply(this, arguments); }; }
+const tnHTML0 = tnHTML;
+tnHTML = function (t, admin) {
+  const teamsWithRoster = (t.teams || []).filter((x) => x.tid && tkList().some((k) => k.id === x.tid));
+  return tnHTML0(t, admin) + (teamsWithRoster.length ? `<h4 class="tn-rh">Elencos</h4><div class="tn-rosters">${teamsWithRoster.map((x) => { const k = tkList().find((q) => q.id === x.tid); return `<details class="tn-ro"><summary>${esc(k.name)} <small>${k.players.length} jogadores</small></summary>${tkRoster(k)}</details>`; }).join("")}</div>` : "");
+};
+
 Actions.tnDel = async (el) => { needDir(); if (!(await confirmDialog("Excluir este torneio e todos os placares?"))) return; await tnSave(tnList().filter((t) => t.id !== el.dataset.t)); renderView(); toast("Torneio excluído.", "ok"); };
 Actions.tnScore = (el) => {
   needDir(); const t = tnList().find((x) => x.id === el.dataset.t); if (!t) return; const raw = t.fx.find((x) => x.id === el.dataset.m); const m = t.format === "mata" ? tnResolve(t).find((x) => x.id === el.dataset.m) : raw; if (!raw || !m) return;
