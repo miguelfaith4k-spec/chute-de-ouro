@@ -3039,7 +3039,7 @@ const SUPABASE_CDN = "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm"
 const ROLE_LABEL = { diretoria: "Diretoria", comissao: "Comissão Técnica", responsavel: "Responsável", atleta: "Atleta" };
 const STATUS_LABEL = { ativo: "Ativo", pendente: "Pendente", bloqueado: "Bloqueado" };
 const PUBLIC_COLS = ["bases", "announcements", "gallery", "sponsors", "events", "matches", "treasury", "team"];
-const PRIVATE_COLS = ["athletes", "trainings", "attendance", "evaluations", "lineups", "reports", "contacts", "punishments", "rsvps", "credentials", "notices", "consents", "raffles", "achievements", "uniforms", "bulletins", "breads", "contributions", "signups", "users"];
+const PRIVATE_COLS = ["athletes", "trainings", "attendance", "evaluations", "lineups", "reports", "contacts", "punishments", "rsvps", "credentials", "notices", "consents", "raffles", "achievements", "uniforms", "bulletins", "breads", "contributions", "signups", "schoolcards", "users"];
 const ALL_COLS = [...PUBLIC_COLS, ...PRIVATE_COLS];
 const FALLBACK_LOGO = "logo-dark.png";
 
@@ -3165,7 +3165,7 @@ function defaultState() {
     v: 1, settings: clone(DEFAULT_SETTINGS), bases: clone(DEFAULT_BASES),
     announcements: [{ id: "boas-vindas", title: "Inscrições recebidas!", body: "Obrigado às famílias que inscreveram seus atletas. Em breve divulgaremos o cronograma de treinos de cada base.", date: todayISO(), pinned: true }],
     gallery: [], sponsors: [], events: [], athletes: [], trainings: [], attendance: [], evaluations: [],
-    lineups: [], reports: [], contacts: [], punishments: [], rsvps: [], credentials: [], notices: [], consents: [], raffles: [], achievements: [], uniforms: [], treasury: [], team: [], bulletins: [], breads: [], contributions: [], signups: [], matches: [], users: [],
+    lineups: [], reports: [], contacts: [], punishments: [], rsvps: [], credentials: [], notices: [], consents: [], raffles: [], achievements: [], uniforms: [], treasury: [], team: [], bulletins: [], breads: [], contributions: [], signups: [], schoolcards: [], matches: [], users: [],
     pendingVerifications: {}, outbox: [], session: null, me: null,
   };
 }
@@ -3210,7 +3210,7 @@ const sbKey = () => (device.supabaseKey || CFG.SUPABASE_ANON_KEY || "").trim();
 const hasKeys = () => !!(sbUrl() && sbKey());
 
 /* ---------------- Supabase ---------------- */
-const TABLE = { settings: "site_settings", users: "profiles", rsvps: "training_rsvps", credentials: "director_credentials", uniforms: "uniform_orders", breads: "bulletin_reads" };
+const TABLE = { settings: "site_settings", users: "profiles", rsvps: "training_rsvps", credentials: "director_credentials", uniforms: "uniform_orders", breads: "bulletin_reads", schoolcards: "school_reports" };
 const tableOf = (col) => TABLE[col] || col;
 const colOf = (t) => (Object.keys(TABLE).find((k) => TABLE[k] === t) || t);
 const Cloud = {
@@ -3229,7 +3229,7 @@ const Cloud = {
     const { id, ...rest } = r; delete rest.createdAt;
     const row = { id, data: rest };
     if (col === "athletes") { row.user_id = r.userId || null; row.guardian_ids = r.guardianIds || []; row.base = r.base || null; row.points = Number.isFinite(Number(r.points)) ? Number(r.points) : 100; delete rest.userId; delete rest.guardianIds; delete rest.points; delete rest.qrToken; }
-    if (["attendance", "evaluations", "reports", "punishments", "rsvps", "consents", "notices", "achievements"].includes(col)) row.athlete_id = r.athleteId || null;
+    if (["attendance", "evaluations", "reports", "punishments", "rsvps", "consents", "notices", "achievements", "schoolcards"].includes(col)) row.athlete_id = r.athleteId || null;
     return row;
   },
   fromRow(col, row) {
@@ -4115,7 +4115,7 @@ Actions.athView = (el) => {
 Actions.athDelete = async (el) => {
   needDir(); const a = Store.get("athletes", el.dataset.id); if (!a) return;
   if (!(await confirmDialog(`Excluir <b>${esc(a.name)}</b>? Também serão removidos frequência, avaliações e boletins dele, e ele sairá das escalações.`, { ok: "Excluir atleta" }))) return;
-  for (const col of ["attendance", "evaluations", "reports", "punishments", "rsvps"]) for (const r of state[col].filter((x) => x.athleteId === a.id)) await Store.remove(col, r.id);
+  for (const col of ["attendance", "evaluations", "reports", "punishments", "rsvps", "schoolcards"]) for (const r of state[col].filter((x) => x.athleteId === a.id)) await Store.remove(col, r.id);
   for (const l of state.lineups) if ((l.slots || []).includes(a.id) || (l.reserves || []).includes(a.id))
     await Store.save("lineups", Object.assign({}, l, { slots: l.slots.map((s) => (s === a.id ? null : s)), reserves: (l.reserves || []).filter((r) => r !== a.id) }), { silent: true });
   for (const c of state.contacts) if (c.athleteId === a.id) await Store.save("contacts", Object.assign({}, c, { athleteName: a.name + " (excluído)" }), { silent: true });
@@ -6233,6 +6233,43 @@ Actions.tsInit = () => {
       { name: "public", label: "Mostrar no site (transparência)", type: "checkbox", value: e ? e.public !== false : true, full: true }],
     async onSubmit(v) { const amount = parseBRL(v.amount); if (!(amount > 0)) throw new Error("Valor inválido."); await Store.save("treasury", Object.assign({}, e || {}, { id: "saldo_inicial", type: v.type, amount, desc: "Saldo inicial", date: v.date || todayISO(), category: "Saldo inicial", public: !!v.public }), { silent: true }); closeModal(); toast("Saldo inicial salvo.", "ok"); renderView(); } });
 };
+
+/* ---------------- Boletim escolar (foto enviada pelo atleta a cada bimestre) ----------------
+   Quem vê: o próprio atleta, o responsável vinculado e a diretoria. A comissão e o público NÃO veem (regra no banco: tabela school_reports). */
+const SC_ROLES = ["atleta", "responsavel", "diretoria"];
+const scBim = (n) => `${n}º bimestre`;
+const scMine = () => visibleAthletes();
+const scAll = () => [...(state.schoolcards || [])].sort((a, b) => (Number(b.year) - Number(a.year)) || (Number(b.bim) - Number(a.bim)));
+VIEWS.schoolcards = {
+  render() {
+    const role = Auth.role(); if (!SC_ROLES.includes(role)) throw new Error("Sem permissão.");
+    const ath = role === "diretoria" ? [...state.athletes].sort((a, b) => norm(a.name).localeCompare(norm(b.name))) : scMine();
+    const mine = role === "atleta", cards = scAll();
+    const card = (c) => `<div class="item" style="gap:12px;align-items:center"><img src="${esc(c.photo)}" alt="" style="width:74px;height:74px;object-fit:cover;border-radius:10px;cursor:pointer;background:#111" data-action="scView" data-id="${esc(c.id)}"><div style="flex:1;min-width:0"><b>${scBim(c.bim)} · ${esc(c.year)}</b><div class="small muted">Enviado em ${fmtDate(String(c.sentAt || "").slice(0, 10))}${c.note ? " · “" + esc(c.note) + "”" : ""}</div></div><div class="row-actions"><button class="btn btn-xs" data-action="scView" data-id="${esc(c.id)}">Ver</button>${mine || role === "diretoria" ? `<button class="btn btn-xs btn-danger" data-action="scDel" data-id="${esc(c.id)}">Apagar</button>` : ""}</div></div>`;
+    const blocks = ath.map((a) => { const l = cards.filter((c) => c.athleteId === a.id); return role === "diretoria" && !l.length ? "" : `<h4 style="margin:16px 0 8px">${esc(a.name)}</h4><div class="list">${l.map(card).join("") || '<div class="muted small">Nenhum boletim enviado ainda.</div>'}</div>`; }).join("");
+    const intro = mine ? "Envie a foto do seu boletim escolar no fim de cada bimestre. Só você, seu responsável e a diretoria veem." : role === "responsavel" ? "Boletins escolares enviados pelos atletas que você acompanha. Só você e a diretoria veem." : "Boletins escolares enviados pelos atletas. Só a diretoria, o atleta e o responsável veem. A comissão não tem acesso.";
+    return `<div class="toolbar"><div class="alert info small" style="flex:1;margin:0">🎒 ${intro}</div>${mine && ath.length ? '<button class="btn btn-gold" data-action="scNew">📸 Enviar boletim</button>' : ""}</div>${blocks || '<div class="empty">Nenhum atleta vinculado.</div>'}${role === "diretoria" && !cards.length ? '<div class="empty">Ninguém enviou boletim ainda.</div>' : ""}`;
+  },
+};
+Actions.scNew = () => {
+  const me = Auth.me(); if (Auth.role() !== "atleta") return toast("Só o atleta envia o boletim.", "err"); const a = scMine()[0]; if (!a) return toast("Seu perfil de atleta não foi encontrado.", "err");
+  const y = new Date().getFullYear();
+  openForm({ title: "Enviar boletim escolar", intro: '<p class="small muted" style="margin-bottom:10px">Tire uma foto nítida do boletim inteiro. Só você, seu responsável e a diretoria vão ver. Enviar de novo o mesmo bimestre troca a foto.</p>', fields: [
+    { name: "year", label: "Ano", type: "select", options: [String(y), String(y - 1)], value: String(y) }, { name: "bim", label: "Bimestre", type: "select", options: [["1", "1º bimestre"], ["2", "2º bimestre"], ["3", "3º bimestre"], ["4", "4º bimestre"]], value: "1" },
+    { name: "photo", label: "Foto do boletim", type: "image", noUrl: true, max: 1600, full: true }, { name: "note", label: "Observação (opcional)", type: "textarea", value: "", full: true }],
+    async onSubmit(v) { if (!v.photo) throw new Error("Escolha a foto do boletim."); const id = `${a.id}_${v.year}_${v.bim}`;
+      await Store.save("schoolcards", { id, athleteId: a.id, athleteName: a.name, year: v.year, bim: v.bim, photo: v.photo, note: (v.note || "").trim().slice(0, 200), sentAt: nowISO(), by: me.name }, { silent: true }); closeModal(); toast("Boletim enviado.", "ok"); renderView(); } });
+};
+Actions.scView = (el) => {
+  const c = Store.get("schoolcards", el.dataset.id); if (!c) return;
+  openModal(`<div class="modal-head"><div><h3>${scBim(c.bim)} · ${esc(c.year)}</h3><small class="muted">${esc(c.athleteName || "")}</small></div></div><img src="${esc(c.photo)}" alt="Boletim" style="width:100%;border-radius:10px;background:#111"><div class="form-actions"><a class="btn" href="${esc(c.photo)}" download="boletim-${esc(c.year)}-${esc(c.bim)}.jpg">⬇️ Baixar</a><button class="btn btn-gold" data-action="closeModal">Fechar</button></div>`, "");
+};
+Actions.scDel = async (el) => {
+  const c = Store.get("schoolcards", el.dataset.id); if (!c) return; const r = Auth.role();
+  if (!(r === "diretoria" || (r === "atleta" && scMine().some((a) => a.id === c.athleteId)))) return toast("Sem permissão.", "err");
+  if (!(await confirmDialog(`Apagar o boletim do ${scBim(c.bim)} de ${esc(c.year)}?`))) return; await Store.remove("schoolcards", c.id); toast("Boletim apagado.", "ok"); renderView();
+};
+{ for (const r of ["atleta", "responsavel", "diretoria"]) { const m = MENUS[r]; if (m && !m.some((x) => x[0] === "schoolcards")) { const i = m.findIndex((x) => x[0] === "reports"); m.splice(i >= 0 ? i + 1 : m.length, 0, ["schoolcards", "🎒", "Boletim escolar (foto)"]); } } }
 
 /* =====================================================================
    EVENTOS GLOBAIS E BOOT
