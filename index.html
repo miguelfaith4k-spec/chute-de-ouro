@@ -483,6 +483,7 @@ button.bd-row{cursor:pointer}
       <a href="#resultados">Resultados</a>
       <a href="#calendario">Calendário</a>
       <a href="#equipe">Equipe</a>
+      <a href="#elenco">Elenco</a>
       <a href="#loja">Uniforme</a>
       <a href="#caixa">Caixa</a>
       <a href="#patrocinadores">Patrocinadores</a>
@@ -556,6 +557,15 @@ button.bd-row{cursor:pointer}
   </section>
 
   <!-- PATROCINADORES -->
+  <!-- ELENCO -->
+  <section class="block" id="elenco">
+    <div class="container">
+      <div class="sec-head"><span class="eyebrow">Os craques</span><h2>Nosso elenco</h2><p>Escolha a base para ver os atletas, em ordem alfabética.</p></div>
+      <div class="toolbar" style="justify-content:center;margin-bottom:18px"><label for="rosterBase" class="muted small">Escolha a base</label><select id="rosterBase" data-change="rosterBase" aria-label="Escolha a base"></select></div>
+      <div id="pubRoster"></div>
+    </div>
+  </section>
+
   <!-- EQUIPE -->
   <section class="block" id="equipe" hidden>
     <div class="container">
@@ -3657,7 +3667,7 @@ function renderPublic() {
     html += `<div class="event"><div class="day"><b>${d}</b><small>${MONTHS[Number(m) - 1]}</small></div><div style="flex:1"><h4>${esc(e.title)}</h4>
       <p class="small muted">${e.time ? "🕒 " + esc(e.time) + " · " : ""}${e.place ? "📍 " + esc(e.place) : e.base ? "📍 " + esc(baseShort(e.base)) : ""}</p>${e.notes ? `<p class="small">${esc(e.notes)}</p>` : ""}</div>${e.type ? `<span class="tag">${esc(e.type)}</span>` : ""}</div>`;
   }
-  renderPublicResults(); renderPublicTeam(); renderPublicCash(); renderPublicShop();
+  renderPublicResults(); renderPublicTeam(); renderPublicRoster(); renderPublicCash(); renderPublicShop();
   $("#pubEvents").innerHTML = html || `<div class="empty">Nenhum evento agendado no momento.</div>`;
   const tiers = [["patrocinador", "Patrocinadores"], ["apoiador", "Apoiadores"]];
   const sp = state.sponsors;
@@ -4479,6 +4489,7 @@ async function setMyPhoto(photo) {
   ath.photo = photo; persist(); renderAll();
   if (Auth.mode() === "cloud") { const { error } = await Cloud.sb.rpc("update_my_photo", { p_photo: photo }); if (error) return toast("Não foi possível salvar a foto: " + error.message, "err"); }
   else if (Auth.mode() === "cloud-offline") return toast("Sem conexão: tente novamente online.", "err");
+  ui.roster = null; renderAll();
   toast("Foto atualizada!", "ok");
 }
 Changes.myPhoto = async (el) => { try { const d = await compressImage(el.files[0], 360, 0.8); await setMyPhoto(d); } catch (e) { toast(e.message, "err"); } };
@@ -5572,6 +5583,33 @@ Actions.tsDel = async (el) => { needDir(); if (!(await confirmDialog("Excluir es
 
 /* ---------- Equipe (diretoria e comissão técnica) no site ---------- */
 const TEAM_GROUPS = ["Diretoria", "Comissão Técnica"];
+/** ELENCO público: nome completo, foto e categoria; ordem alfabética com separador por letra. Dados vêm da função segura public_roster() (só atletas com autorização de imagem). */
+async function loadRoster() {
+  if (ui.rosterLoading) return; ui.rosterLoading = true;
+  try {
+    if (Cloud.ready && Cloud.sb) { const { data, error } = await Cloud.sb.rpc("public_roster"); if (error) throw error; ui.roster = (data || []).map((r) => ({ name: r.name, photo: r.photo || "", base: r.base, year: r.birth_year })); }
+    else ui.roster = state.athletes.filter((a) => /^(sim|autoriz)/i.test(String(a.imageConsent || ""))).map((a) => ({ name: a.name, photo: a.photo || "", base: a.base, year: Number(String(a.birth || "").slice(0, 4)) || null }));
+  } catch (e) { console.warn("Elenco indisponível", e); ui.roster = []; }
+  ui.rosterLoading = false; renderPublicRoster();
+}
+function renderPublicRoster() {
+  const box = $("#pubRoster"), sel = $("#rosterBase"); if (!box || !sel) return;
+  const bases = sortedBases();
+  if (!bases.length) { box.innerHTML = ""; return; }
+  if (!ui.rosterBase || !bases.some((b) => b.id === ui.rosterBase)) ui.rosterBase = bases[0].id;
+  sel.innerHTML = bases.map((b) => `<option value="${esc(b.id)}" ${b.id === ui.rosterBase ? "selected" : ""}>${esc(b.name)}</option>`).join("");
+  if (!ui.roster) { if (hasKeys() && !Cloud.ready && Cloud.sb === null && (ui.rosterTries = (ui.rosterTries || 0) + 1) < 8 && !ui.rosterTimer) { ui.rosterTimer = setTimeout(() => { ui.rosterTimer = null; renderPublicRoster(); }, 1500); } else loadRoster(); box.innerHTML = '<div class="empty">Carregando elenco…</div>'; return; }
+  const list = ui.roster.filter((r) => r.base === ui.rosterBase).sort((a, b) => norm(a.name).localeCompare(norm(b.name), "pt-BR"));
+  if (!list.length) { box.innerHTML = '<div class="empty">Nenhum atleta desta base no elenco ainda.</div>'; return; }
+  let html = "", last = "";
+  for (const r of list) {
+    const L = (norm(r.name)[0] || "#").toUpperCase();
+    if (L !== last) { if (last) html += "</div>"; html += `<h3 class="team-h">${esc(L)}</h3><div class="team-grid">`; last = L; }
+    html += `<article class="team-card"><div class="team-photo">${r.photo ? `<img src="${esc(r.photo)}" alt="${esc(r.name)}" loading="lazy" data-fallback="hide">` : esc(initials(r.name))}</div><b>${esc(r.name)}</b>${r.year ? `<span class="role">${esc(categoryOf(r.year + "-01-01"))}</span>` : ""}</article>`;
+  }
+  box.innerHTML = html + "</div>";
+}
+Changes.rosterBase = (el) => { ui.rosterBase = el.value; renderPublicRoster(); };
 function renderPublicTeam() {
   const box = $("#pubTeam"), sec = $("#equipe"); if (!box) return; const ppl = [...state.team].sort((a, b) => (Number(a.order) || 99) - (Number(b.order) || 99) || norm(a.name).localeCompare(norm(b.name)));
   if (sec) sec.hidden = !ppl.length;
