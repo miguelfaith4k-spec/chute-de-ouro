@@ -495,6 +495,16 @@ button.bd-row{cursor:pointer}
 .sk-wrap{display:grid;gap:12px}.sk-h{height:44px}.sk-l{height:64px}.sk-c{height:150px}
 .btn.is-busy{pointer-events:none;opacity:.85;position:relative}.btn.is-busy::before{content:"";width:13px;height:13px;border-radius:50%;border:2px solid currentColor;border-right-color:transparent;display:inline-block;margin-right:8px;vertical-align:-2px;animation:cdoSpin .7s linear infinite}
 @keyframes cdoSpin{to{transform:rotate(360deg)}}
+.btn.is-ok{background:#1f7a3f!important;border-color:#2e9f58!important;color:#fff!important;animation:cdoOk .5s ease}.btn.is-ok::before{content:"✓";margin-right:6px;font-weight:900}
+@keyframes cdoOk{0%{transform:scale(.96)}50%{transform:scale(1.05)}100%{transform:scale(1)}}
+.modal:not([hidden]){animation:cdoFade .22s ease}.modal:not([hidden]) .modal-box{animation:cdoModalIn .3s cubic-bezier(.2,.8,.2,1)}
+@keyframes cdoFade{from{opacity:0}to{opacity:1}}@keyframes cdoModalIn{from{opacity:0;transform:translateY(24px) scale(.97)}to{opacity:1;transform:none}}
+.view-in{animation:cdoViewIn .28s ease}@keyframes cdoViewIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.cart-bump{animation:cdoBump .6s ease}@keyframes cdoBump{0%,100%{transform:scale(1)}30%{transform:scale(1.18) rotate(-4deg)}60%{transform:scale(.96)}}
+.cart-new{animation:cdoSlideIn .45s cubic-bezier(.2,.8,.2,1)}@keyframes cdoSlideIn{from{opacity:0;transform:translateX(36px)}to{opacity:1;transform:none}}
+.cdo-qr{animation:cdoQr .5s cubic-bezier(.2,.8,.2,1)}@keyframes cdoQr{from{opacity:0;transform:scale(.85)}to{opacity:1;transform:none}}
+button[data-action="numToggle"]{transition:transform .15s ease,filter .15s ease}button[data-action="numToggle"]:hover{transform:scale(1.12);filter:brightness(1.2)}
+.num-pop{animation:cdoPop .5s ease}@keyframes cdoPop{0%{transform:scale(1)}40%{transform:scale(1.4);box-shadow:0 0 14px rgba(212,175,55,.9)}100%{transform:scale(1)}}
 .sk-g{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
 </style>
 <style>img[src$="logo-dark.png"],img[src$="logo-light.png"],img[data-logo]{border-radius:0!important;object-fit:contain!important;border:0!important;box-shadow:none!important}</style>
@@ -3622,7 +3632,7 @@ Forms.generic = async (form) => {
   const missing = Array.from(form.querySelectorAll("[required]")).find((el) => !el.value);
   if (missing) { missing.focus(); toast("Preencha os campos obrigatórios.", "err"); return; }
   const btn = form.querySelector("[type=submit]"); btn.disabled = true; btn.classList.add("is-busy");
-  try { const h = formHandler; const r = await h(formValues(form), form); if (r !== false) { formHandler = null; closeModal(); } }
+  try { const h = formHandler; const r = await h(formValues(form), form); if (r !== false) { formHandler = null; const same = form.isConnected; if (same && !matchMedia("(prefers-reduced-motion: reduce)").matches) { btn.classList.remove("is-busy"); btn.classList.add("is-ok"); await new Promise((res) => setTimeout(res, 380)); if (form.isConnected) closeModal(); } else closeModal(); } }
   catch (e) { console.error(e); toast(e.message || String(e), "err"); }
   finally { btn.disabled = false; btn.classList.remove("is-busy"); }
 };
@@ -5262,7 +5272,7 @@ function pixPayload({ key, name = PIX_DEFAULT.name, city = PIX_DEFAULT.city, amo
 const rfPaid = (r) => (r.entries || []).filter((e) => e.paid);
 const rfTotal = (e, r) => Math.round(Number(r.price) * Number(e.qty) * 100) / 100;
 const rfTx = (r, e) => ("CDO" + r.code + (e ? "E" + e.seq : "")).slice(0, 25);
-const pixBox = (payload, size = 220) => `<div style="background:#fff;border-radius:12px;padding:8px;width:${size}px;max-width:100%;margin:auto">${qrSVG(payload)}</div>`;
+const pixBox = (payload, size = 220) => `<div class="cdo-qr" style="background:#fff;border-radius:12px;padding:8px;width:${size}px;max-width:100%;margin:auto">${qrSVG(payload)}</div>`;
 ui.rf = { id: "" };
 
 VIEWS.raffles = {
@@ -6331,6 +6341,47 @@ const skeletonHTML = () => `<div class="sk-wrap"><div class="sk sk-h"></div><div
 { const _nav = Actions.nav; Actions.nav = function (el) { cdoBar("go"); return _nav.apply(this, arguments); }; }
 { const _rv = renderView; renderView = function () { if (ui.skel && !ui.firstSyncDone) { $("#view").innerHTML = skeletonHTML(); return; } return _rv.apply(this, arguments); }; }
 
+/* ---- Animações extras: sucesso, vista, números, carrinho, Pix, quadro de números ---- */
+const cdoReduced = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+function cdoCount(root) {
+  if (cdoReduced()) return;
+  root.querySelectorAll(".kpi b").forEach((b) => {
+    const txt = b.textContent.trim(), m = txt.match(/^(R\$[\s\u00a0]*)?(-)?(\d{1,3}(?:\.\d{3})*|\d+)(?:,(\d+))?(%)?$/);
+    if (!m) return;
+    const dec = m[4] ? m[4].length : 0, target = Number(m[3].replace(/\./g, "") + (dec ? "." + m[4] : ""));
+    if (!target) return;
+    const pre = m[1] || "", neg = m[2] || "", suf = m[5] || "", t0 = performance.now(), dur = 700;
+    const fmt = (v) => pre + neg + v.toLocaleString("pt-BR", { minimumFractionDigits: dec, maximumFractionDigits: dec }) + suf;
+    const step = (t) => {
+      if (!b.isConnected) return; const k = Math.min(1, (t - t0) / dur), e = 1 - Math.pow(1 - k, 3);
+      b.textContent = k < 1 ? fmt(target * e) : txt; if (k < 1) requestAnimationFrame(step);
+    };
+    b.textContent = fmt(0); requestAnimationFrame(step);
+  });
+}
+{ const _nav2 = Actions.nav; Actions.nav = function () { ui.animNext = true; return _nav2.apply(this, arguments); }; }
+{ const _oa = openApp; openApp = function () { ui.animNext = true; return _oa.apply(this, arguments); }; }
+{ const _rv2 = renderView; renderView = function () {
+  const r = _rv2.apply(this, arguments);
+  if (ui.animNext && !(ui.skel && !ui.firstSyncDone)) { ui.animNext = false; const v = $("#view"); v.classList.remove("view-in"); void v.offsetWidth; v.classList.add("view-in"); cdoCount(v); }
+  return r; }; }
+{ const _uc = Actions.ucCart; Actions.ucCart = function () {
+  const n0 = (ui.cart || []).length, r = _uc.apply(this, arguments);
+  if ((ui.cart || []).length > n0) { ui.cartBump = true; const it = document.querySelector("#modalBox .list .item:last-child"); if (it) it.classList.add("cart-new"); }
+  return r; }; }
+{ const _cm = closeModal; closeModal = function () {
+  const r = _cm.apply(this, arguments);
+  if (ui.cartBump) { ui.cartBump = false; setTimeout(() => document.querySelectorAll('[data-action="ucCartShow"]').forEach((b) => { b.classList.remove("cart-bump"); void b.offsetWidth; b.classList.add("cart-bump"); }), 80); }
+  return r; }; }
+{ const _rc = Actions.rfCopy; Actions.rfCopy = async function (el) {
+  const r = await _rc.apply(this, arguments);
+  if (el && el.isConnected) { const old = el.textContent; el.textContent = "✓ Copiado"; el.classList.add("is-ok"); setTimeout(() => { el.textContent = old; el.classList.remove("is-ok"); }, 1800); }
+  return r; }; }
+{ const _nt = Actions.numToggle; Actions.numToggle = async function (el) {
+  const n = el.dataset.n, r = await _nt.apply(this, arguments);
+  setTimeout(() => { const c = document.querySelector('button[data-action="numToggle"][data-n="' + n + '"]'); if (c) { c.classList.remove("num-pop"); void c.offsetWidth; c.classList.add("num-pop"); } }, 60);
+  return r; }; }
+
 /* =====================================================================
    EVENTOS GLOBAIS E BOOT
    ===================================================================== */
@@ -6342,8 +6393,8 @@ function bindGlobal() {
     const el = e.target.closest("[data-action]");
     if (el && Actions[el.dataset.action]) {
       if (el.tagName === "A" && !el.getAttribute("href")) e.preventDefault();
-      const tm = setTimeout(() => { if (el.classList.contains("btn")) el.classList.add("is-busy"); }, 150);
-      Promise.resolve().then(() => Actions[el.dataset.action](el, e)).catch((err) => { console.error(err); toast(err.message || String(err), "err"); }).finally(() => { clearTimeout(tm); el.classList.remove("is-busy"); });
+      let failed = false, wasBusy = false; const tm = setTimeout(() => { if (el.classList.contains("btn")) { el.classList.add("is-busy"); wasBusy = true; } }, 150);
+      Promise.resolve().then(() => Actions[el.dataset.action](el, e)).catch((err) => { failed = true; console.error(err); toast(err.message || String(err), "err"); }).finally(() => { clearTimeout(tm); el.classList.remove("is-busy"); if (wasBusy && !failed && el.isConnected) { el.classList.add("is-ok"); setTimeout(() => el.classList.remove("is-ok"), 900); } });
       return;
     }
     if (e.target.closest("#nav a")) $("#nav").classList.remove("open");
