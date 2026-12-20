@@ -647,6 +647,24 @@ body:has(#app:not([hidden])) .snow,body:has(#app:not([hidden])) #xmasLights{disp
 .cc .ft{display:flex;justify-content:space-between;font-size:.66rem;letter-spacing:.1em;text-transform:uppercase;opacity:.8;margin-top:auto}.cc .ft .up{color:#15803d;font-weight:800}.cc .ft .dn{color:#b91c1c;font-weight:800}.cc.especial .ft .up{color:#4ade80}
 .cc-edit{position:absolute;right:10px;top:10px;z-index:2;opacity:.9}
 
+
+/* quiz níveis, vídeos, caixa, contagem, linha do tempo */
+.qz-head{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;align-items:center;margin-bottom:10px}.qz-lv{padding:5px 14px;border-radius:99px;background:var(--gold);color:#111;font-weight:800;font-size:.82rem}
+.qz-dots{display:flex;gap:6px;justify-content:center;margin-bottom:12px}.qz-dots i{width:26px;height:6px;border-radius:99px;background:rgba(255,255,255,.15)}.qz-dots i.d{background:var(--gold)}.qz-dots i.c{background:rgba(246,215,122,.55)}
+.st-vh{margin:18px 0 8px;font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;color:var(--gold)}.st-vids{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(240px,1fr))}
+.st-v{display:flex;flex-direction:column;gap:4px}.st-v small{color:var(--mut,#9a9a9a)}
+.st-vt{position:relative;aspect-ratio:16/9;border-radius:12px;border:1px solid var(--line);background:#111 center/cover;cursor:pointer;display:grid;place-items:center;padding:0;overflow:hidden}
+.st-vt span{width:54px;height:54px;border-radius:50%;background:rgba(0,0,0,.65);border:2px solid var(--gold);color:var(--gold);display:grid;place-items:center;font-size:1.3rem}.st-vt.play{display:block;cursor:default}.st-vt iframe{width:100%;height:100%;border:0;display:block}
+.cc-row{display:grid;grid-template-columns:minmax(80px,1fr) 2fr auto;gap:10px;align-items:center;margin:8px 0;font-size:.85rem}.cc-b{height:8px;border-radius:99px;background:rgba(255,255,255,.08);overflow:hidden}.cc-b i{display:block;height:100%}
+.gc{margin-bottom:16px}.gc-clock{font-size:clamp(1.6rem,7vw,2.2rem);font-weight:800;color:var(--gold);font-variant-numeric:tabular-nums}
+.cl-line{list-style:none;margin:0;padding:0 0 0 22px;border-left:2px solid rgba(246,215,122,.3)}
+.cl-line li{position:relative;padding:0 0 22px 18px}.cl-dot{position:absolute;left:-31px;top:4px;width:16px;height:16px;border-radius:50%;background:#1b1b1b;border:2px solid rgba(246,215,122,.5)}
+.cl-line time{display:block;font-size:.76rem;color:var(--gold);letter-spacing:.06em}.cl-line b{display:block;font-size:1.05rem}.cl-line p{margin:4px 0 0;color:rgba(255,255,255,.75);font-size:.9rem}
+.cl-line li.on .cl-dot{background:var(--gold);box-shadow:0 0 0 5px rgba(246,215,122,.25),0 0 18px rgba(246,215,122,.7);animation:clGlow 1.6s ease-in-out infinite}.cl-line li.on b{color:var(--gold)}
+@keyframes clGlow{50%{box-shadow:0 0 0 9px rgba(246,215,122,.08),0 0 26px rgba(246,215,122,.9)}}
+.cl-party{position:relative;overflow:hidden;text-align:center;padding:26px 16px;margin-bottom:22px;border:1px solid var(--gold);border-radius:18px;background:linear-gradient(160deg,rgba(246,215,122,.2),rgba(246,215,122,.03))}
+.cl-party b{display:block;font-size:1.5rem;color:var(--gold);position:relative}.cl-party span{position:relative}
+.cl-conf i{position:absolute;top:-10px;width:7px;height:12px;border-radius:2px;animation:clFall 3.2s linear infinite}@keyframes clFall{to{transform:translateY(190px) rotate(540deg);opacity:.2}}
 /* eleição */
 .el-t{margin:0 0 10px;font-size:1.25rem}
 .el-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px}
@@ -961,6 +979,14 @@ if(c.state==="running")start();else if(c.resume){c.resume().then(start).catch(fu
     <div class="container">
       <div class="sec-head"><span class="eyebrow">Eleição</span><h2>Craque do mês</h2><p>Atletas, famílias e equipe escolhem. A diretoria divulga o resultado aqui.</p></div>
       <div id="pubEl"></div>
+    </div>
+  </section>
+
+  <!-- LINHA DO TEMPO DO CLUBE -->
+  <section class="block" id="linha" hidden>
+    <div class="container">
+      <div class="sec-head"><span class="eyebrow">Nossa trajetória</span><h2>Linha do tempo do clube</h2><p>Os marcos que fazem a história do Chute de Ouro FC.</p></div>
+      <div id="pubClub"></div>
     </div>
   </section>
 
@@ -7296,10 +7322,10 @@ function stMarkers(mode) {
 }
 
 /* ---------- interface (aba pública + painéis) ---------- */
-const stU = () => (ui.study = ui.study || { mode: "campo", tab: "pos", form: { campo: "4-4-2", quadra: "1-2-1" }, pos: { campo: "GOL", quadra: "GOL" }, qi: { campo: 0, quadra: 0 }, qs: { campo: 0, quadra: 0 }, qa: { campo: null, quadra: null } });
+const stU = () => (ui.study = ui.study || { mode: "campo", tab: "pos", form: { campo: "4-4-2", quadra: "1-2-1" }, pos: { campo: "GOL", quadra: "GOL" }, qz: {} });
 function studyHTML() {
   const u = stU(), m = u.mode, D = ST[m];
-  const tabs = [["pos", "Posições"], ["reg", "Regras"], ["quiz", "Quiz"], ["pdf", "PDFs"]];
+  const tabs = [["pos", "Posições"], ["reg", "Regras"], ["vid", "Vídeos"], ["quiz", "Quiz"], ["pdf", "PDFs"]];
   let body = "";
   if (u.tab === "pos") {
     const f = u.form[m], k = u.pos[m], P = D.pos[k];
@@ -7316,9 +7342,9 @@ function studyHTML() {
       <div class="st-info"><div class="st-meas">${D.medidas.map(([n, t, d]) => `<div><b>${n}</b><span><strong>${esc(t)}</strong> · ${esc(d)}</span></div>`).join("")}</div><p class="small muted">${esc(D.tam)}</p></div></div>
       <div class="st-rules">${D.regras.map(([t, x], i) => `<details><summary><b>${i + 1}</b>${esc(t)}</summary><p>${esc(x)}</p></details>`).join("")}</div>`;
   } else if (u.tab === "quiz") {
-    const Q = D.quiz, i = u.qi[m], done = i >= Q.length;
-    if (done) body = `<div class="st-quiz"><h3>Fim do quiz</h3><p class="st-score">${u.qs[m]} / ${Q.length}</p><p>${u.qs[m] === Q.length ? "Perfeito! Você domina o assunto." : u.qs[m] >= Q.length * 0.6 ? "Muito bem! Revise as regras que errou." : "Vale a pena rever as posições e as regras e tentar de novo."}</p><button class="btn btn-gold" data-action="studyQuizReset">Refazer</button></div>`;
-    else { const q = Q[i], ans = u.qa[m]; body = `<div class="st-quiz"><small class="muted">Pergunta ${i + 1} de ${Q.length}</small><h3>${esc(q.q)}</h3><div class="st-opts">${q.o.map((o, j) => `<button class="st-opt ${ans === null ? "" : j === q.a ? "ok" : j === ans ? "bad" : ""}" data-action="studyAns" data-i="${j}" ${ans === null ? "" : "disabled"}>${esc(o)}</button>`).join("")}</div>${ans === null ? "" : `<p class="st-exp">${ans === q.a ? "Certo! " : "Quase. "}${esc(q.e)}</p><button class="btn btn-gold" data-action="studyNext">${i + 1 >= Q.length ? "Ver resultado" : "Próxima"}</button>`}</div>`; }
+    body = quizHTML(m);
+  } else if (u.tab === "vid") {
+    body = videosHTML();
   } else {
     body = `<p class="muted" style="margin-bottom:14px">Materiais prontos para baixar, imprimir ou mandar no grupo do time.</p><div class="st-pdfs">${ST_PDF.map(([f, md, , t, d]) => `<a class="st-pdf" href="estudos/${f}.pdf" download="Chute de Ouro - ${esc(t)}.pdf" target="_blank" rel="noopener"><span class="st-pdfi" style="background:${ST[md].cor}">PDF</span><b>${esc(t)}</b><small>${esc(d)}</small><em>Baixar</em></a>`).join("")}</div>`;
   }
@@ -7332,9 +7358,6 @@ Actions.studyMode = (el) => { stU().mode = el.dataset.v; studyRedraw(); };
 Actions.studyTab = (el) => { stU().tab = el.dataset.v; studyRedraw(); };
 Actions.studyForm = (el) => { const u = stU(); u.form[u.mode] = el.dataset.v; studyRedraw(); };
 Actions.studyPos = (el) => { const u = stU(); u.pos[u.mode] = el.dataset.k; studyRedraw(); };
-Actions.studyAns = (el) => { const u = stU(), m = u.mode; if (u.qa[m] !== null) return; const j = Number(el.dataset.i); u.qa[m] = j; if (j === ST[m].quiz[u.qi[m]].a) u.qs[m]++; studyRedraw(); };
-Actions.studyNext = () => { const u = stU(), m = u.mode; u.qi[m]++; u.qa[m] = null; studyRedraw(); };
-Actions.studyQuizReset = () => { const u = stU(), m = u.mode; u.qi[m] = 0; u.qs[m] = 0; u.qa[m] = null; studyRedraw(); };
 { const _rp4 = renderPublic; renderPublic = function () { _rp4(); renderPubStudy(); }; }
 for (const r of ["atleta"]) { const mn = MENUS[r]; if (mn && !mn.some((x) => x[0] === "study")) { const i = mn.findIndex((x) => x[0] === "profile"); mn.splice(i >= 0 ? i : mn.length, 0, ["study", "📚", "Estudos"]); } }
 
@@ -7584,6 +7607,150 @@ Actions.elDel = async () => { needDir(); if (!(await confirmDialog("Excluir esta
 { const mn = MENUS.diretoria; if (mn && !mn.some((x) => x[0] === "election")) { const i = mn.findIndex((x) => x[0] === "tournaments"); mn.splice(i >= 0 ? i + 1 : mn.length, 0, ["election", "🗳️", "Craque do mês"]); } const g = MENU_GROUPS.diretoria.find((x) => x[0] === "atleta"); if (g && !g[2].includes("election")) g[2].push("election"); }
 for (const r of ["responsavel", "atleta", "comissao"]) { const mn = MENUS[r]; if (mn && !mn.some((x) => x[0] === "vote")) { const i = mn.findIndex((x) => x[0] === "cards"); mn.splice(i >= 0 ? i + 1 : mn.length, 0, ["vote", "🗳️", "Craque do mês"]); } const g = (MENU_GROUPS[r] || []).find((x) => x[0] === "atleta"); if (g && !g[2].includes("vote")) g[2].push("vote"); }
 { const mn = MENUS.atleta; for (const key of ["study", "profile"]) { const i = mn.findIndex((x) => x[0] === key); if (i >= 0) mn.unshift(mn.splice(i, 1)[0]); } }
+
+
+/* ===================== NÍVEIS DO QUIZ (atleta) ===================== */
+ST.campo.quiz2 = [
+  { q: "Quanto dura cada tempo no futebol adulto?", o: ["30 minutos", "40 minutos", "45 minutos", "50 minutos"], a: 2, e: "São dois tempos de 45 minutos, com intervalo de até 15 minutos." },
+  { q: "O que é um tiro livre indireto?", o: ["Chute direto ao gol, sem barreira", "O gol só vale se outro jogador tocar na bola antes de ela entrar", "Cobrança só de pênalti", "Tiro que o goleiro bate com a mão"], a: 1, e: "No tiro livre indireto a bola precisa tocar em outro jogador antes de entrar para o gol valer." },
+  { q: "Em qual parte do campo um atacante pode estar em impedimento?", o: ["Na própria metade", "Somente na metade do adversário", "No círculo central", "Em qualquer lugar"], a: 1, e: "O impedimento só existe na metade do campo do adversário." },
+  { q: "Qual é a largura do gol?", o: ["5,32 m", "6 m", "7,32 m", "8 m"], a: 2, e: "O gol tem 7,32 m de largura e 2,44 m de altura." },
+  { q: "Quem cobra o lateral?", o: ["Só o goleiro", "O time contrário ao que tocou por último na bola", "Quem tocou por último na bola", "O capitão"], a: 1, e: "Quem não tocou por último na bola é quem repõe." },
+  { q: "No 3-5-2, qual posição corre o lado todo, defendendo e atacando?", o: ["Volante", "Ala", "Zagueiro", "Ponta"], a: 1, e: "O ala corre o corredor inteiro, é lateral e ponta ao mesmo tempo." }
+];
+ST.campo.quiz3 = [
+  { q: "Qual a distância mínima dos adversários à bola em uma cobrança de falta (barreira)?", o: ["5 m", "7 m", "9,15 m", "11 m"], a: 2, e: "A barreira fica a, no mínimo, 9,15 m da bola." },
+  { q: "Por quanto tempo, no máximo, o goleiro pode segurar a bola com as mãos?", o: ["4 segundos", "6 segundos", "8 segundos", "10 segundos"], a: 2, e: "O limite é de 8 segundos. Depois disso o adversário ganha a bola." },
+  { q: "Um atacante está à frente da defesa quando o goleiro bate o tiro de meta. É impedimento?", o: ["Sim, sempre", "Não, não existe impedimento em tiro de meta", "Só se o árbitro vir", "Só no segundo tempo"], a: 1, e: "Não existe impedimento em tiro de meta, escanteio e lateral." },
+  { q: "Um gol marcado direto da cobrança de escanteio vale?", o: ["Sim", "Não", "Só se o goleiro tocar", "Só na final"], a: 0, e: "O gol direto de escanteio vale." },
+  { q: "O lateral é arremessado e entra direto no gol do adversário. O que acontece?", o: ["Gol", "Tiro de meta", "Escanteio", "Repete o lateral"], a: 1, e: "Não vale gol direto de lateral. O jogo recomeça com tiro de meta." },
+  { q: "Qual a distância da grande área até cada trave?", o: ["5,5 m", "11 m", "16,5 m", "20 m"], a: 2, e: "A grande área vai a 16,5 m de cada trave." },
+  { q: "Um zagueiro toca na bola com a mão de propósito dentro da própria área. Qual a punição?", o: ["Escanteio", "Pênalti", "Lateral", "Nada"], a: 1, e: "Falta com a mão na própria área é pênalti, e pode vir cartão." }
+];
+ST.quadra.quiz2 = [
+  { q: "Quanto dura cada tempo no futsal (cronometrado)?", o: ["15 minutos", "20 minutos", "30 minutos", "45 minutos"], a: 1, e: "São dois tempos de 20 minutos, com o relógio parando quando a bola sai." },
+  { q: "Quantas substituições são permitidas?", o: ["3", "5", "Ilimitadas", "Nenhuma"], a: 2, e: "As trocas são ilimitadas e podem ser feitas com a bola rolando." },
+  { q: "Qual o número da bola de futsal?", o: ["Nº 3", "Nº 4", "Nº 5", "Nº 6"], a: 1, e: "Usa-se a bola nº 4, que quica menos." },
+  { q: "Qual sistema forma um losango?", o: ["2-2", "1-2-1", "3-1", "4-0"], a: 1, e: "No 1-2-1 há um fixo, dois alas e um pivô, formando um losango." },
+  { q: "A que distância do gol fica a marca do pênalti no futsal?", o: ["6 metros", "9 metros", "11 metros", "8 metros"], a: 0, e: "O pênalti é cobrado da marca de 6 metros." },
+  { q: "Quanto dura o tempo técnico pedido pela equipe?", o: ["30 segundos", "1 minuto", "2 minutos", "3 minutos"], a: 1, e: "Cada equipe tem 1 minuto de tempo técnico por tempo de jogo." }
+];
+ST.quadra.quiz3 = [
+  { q: "Um jogador é expulso (cartão vermelho). Por quanto tempo o time joga com um a menos?", o: ["Até o fim do jogo", "2 minutos ou até sofrer um gol", "5 minutos", "Nunca fica com um a menos"], a: 1, e: "O time fica com um a menos por 2 minutos ou até sofrer um gol." },
+  { q: "O goleiro pode pegar com as mãos um passe de propósito, com o pé, de um companheiro?", o: ["Sim", "Não", "Só em escanteio", "Só no segundo tempo"], a: 1, e: "Não pode. Esse tipo de recuo não pode ser pego com as mãos." },
+  { q: "De que marca é a cobrança das faltas acumuladas?", o: ["6 metros", "8 metros", "10 metros", "12 metros"], a: 2, e: "A segunda marca fica a 10 metros e é usada nas faltas acumuladas." },
+  { q: "Que sistema tem os quatro jogadores girando, sem pivô fixo?", o: ["1-2-1", "2-2", "3-1", "4-0"], a: 3, e: "No 4-0 todos trocam de posição o tempo todo." },
+  { q: "Um gol direto de escanteio no futsal vale?", o: ["Sim", "Não", "Só com toque do goleiro", "Só no segundo tempo"], a: 0, e: "O gol direto de escanteio vale." },
+  { q: "Quantos jogadores um time precisa ter, no mínimo, para começar o jogo?", o: ["2", "3", "4", "5"], a: 1, e: "São necessários pelo menos 3 jogadores." }
+];
+const QZ_NAMES = ["Iniciante", "Boleiro", "Craque das regras"];
+const qzKey = (m) => "cdo_qz_" + ((Auth.me() || {}).id || "x") + "_" + m;
+const qzLoad = (m) => { try { return JSON.parse(localStorage.getItem(qzKey(m))) || { lvl: 1, crown: false }; } catch (e) { return { lvl: 1, crown: false }; } };
+const qzSave = (m, p) => { try { localStorage.setItem(qzKey(m), JSON.stringify(p)); } catch (e) { /* sem armazenamento */ } };
+function qzStart(m) { const p = qzLoad(m), D = ST[m], pool = p.lvl === 1 ? D.quiz : p.lvl === 2 ? D.quiz2 : D.quiz3; stU().qz[m] = { lvl: p.lvl, q: [...pool].sort(() => Math.random() - 0.5).slice(0, 5), i: 0, s: 0, a: null, end: false }; }
+function quizHTML(m) {
+  const u = stU(); if (!u.qz[m]) qzStart(m); const z = u.qz[m], p = qzLoad(m), pass = z.s >= 4;
+  const head = `<div class="qz-head"><span class="qz-lv">Nível ${z.lvl} · ${QZ_NAMES[z.lvl - 1]}</span>${p.crown ? '<span class="tag ok">Craque das regras conquistado</span>' : ""}</div><div class="qz-dots">${z.q.map((_, i) => `<i class="${i < z.i || z.end ? "d" : i === z.i ? "c" : ""}"></i>`).join("")}</div>`;
+  if (z.end) return `<div class="st-quiz">${head}<h3>${pass ? (z.lvl < 3 ? "Subiu de nível!" : "Craque das regras!") : "Quase lá"}</h3><p class="st-score">${z.s} / ${z.q.length}</p><p>${pass ? (z.lvl < 3 ? `Você passou para o nível ${z.lvl + 1}: ${QZ_NAMES[z.lvl]}.` : "Você dominou as regras e as posições. Pode jogar de novo para treinar.") : "Para subir de nível são precisos 4 acertos. Revise as regras e tente de novo."}</p><button class="btn btn-gold" data-action="studyQuizReset">${pass && z.lvl < 3 ? "Próximo nível" : pass ? "Jogar de novo" : "Tentar de novo"}</button></div>`;
+  const q = z.q[z.i], ans = z.a;
+  return `<div class="st-quiz">${head}<small class="muted">Pergunta ${z.i + 1} de ${z.q.length}</small><h3>${esc(q.q)}</h3><div class="st-opts">${q.o.map((o, j) => `<button class="st-opt ${ans === null ? "" : j === q.a ? "ok" : j === ans ? "bad" : ""}" data-action="studyAns" data-i="${j}" ${ans === null ? "" : "disabled"}>${esc(o)}</button>`).join("")}</div>${ans === null ? "" : `<p class="st-exp">${ans === q.a ? "Certo! " : "Quase. "}${esc(q.e)}</p><button class="btn btn-gold" data-action="studyNext">${z.i + 1 >= z.q.length ? "Ver resultado" : "Próxima"}</button>`}</div>`;
+}
+Actions.studyAns = (el) => { const z = stU().qz[stU().mode]; if (!z || z.a !== null) return; const j = Number(el.dataset.i); z.a = j; if (j === z.q[z.i].a) z.s++; studyRedraw(); };
+Actions.studyNext = () => {
+  const m = stU().mode, z = stU().qz[m]; if (!z) return;
+  if (z.i + 1 >= z.q.length) { z.end = true; const p = qzLoad(m); if (z.s >= 4) { if (z.lvl < 3 && p.lvl === z.lvl) p.lvl = z.lvl + 1; if (z.lvl === 3) p.crown = true; qzSave(m, p); } }
+  else { z.i++; z.a = null; }
+  studyRedraw();
+};
+Actions.studyQuizReset = () => { qzStart(stU().mode); studyRedraw(); };
+
+/* ===================== VÍDEOS DE ESTUDO ===================== */
+const ytId = (u) => { const m = String(u || "").match(/(?:youtu\.be\/|v=|shorts\/|embed\/|live\/)([\w-]{11})/); return m ? m[1] : /^[\w-]{11}$/.test(String(u || "").trim()) ? String(u).trim() : ""; };
+const VID_CATS = ["Passe", "Chute", "Drible", "Posicionamento", "Defesa", "Goleiro", "Regras", "Preparo físico", "Outro"];
+function videosHTML() {
+  const vids = S().studyVideos || [];
+  if (!vids.length) return '<div class="empty">Em breve a comissão vai publicar vídeos curtos sobre passe, chute, drible e posicionamento.</div>';
+  const cats = [...new Set(vids.map((v) => v.c || "Outro"))];
+  return cats.map((c) => `<h4 class="st-vh">${esc(c)}</h4><div class="st-vids">${vids.filter((v) => (v.c || "Outro") === c).map((v) => `<div class="st-v"><button class="st-vt" data-action="studyPlay" data-id="${esc(v.u)}" style="background-image:url(https://i.ytimg.com/vi/${esc(v.u)}/hqdefault.jpg)" aria-label="Assistir ${esc(v.t)}"><span>▶</span></button><b>${esc(v.t)}</b>${v.d ? `<small>${esc(v.d)}</small>` : ""}</div>`).join("")}</div>`).join("");
+}
+Actions.studyPlay = (el) => { const id = el.dataset.id; if (!/^[\w-]{11}$/.test(id)) return; const d = document.createElement("div"); d.className = "st-vt play"; d.innerHTML = `<iframe src="https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen loading="lazy" title="Vídeo de estudo"></iframe>`; el.replaceWith(d); };
+VIEWS.videos = {
+  render() {
+    const l = S().studyVideos || [];
+    return `<div class="toolbar"><span class="grow muted small">Vídeos do YouTube que aparecem na aba Estudos dos atletas. Cole o link e escolha a categoria.</span><button class="btn btn-gold" data-action="vidAdd">+ Adicionar vídeo</button></div>
+    <div class="list">${l.map((v) => `<div class="item"><div style="flex:1"><b>${esc(v.t)}</b><div class="small muted">${esc(v.c || "Outro")} · youtube.com/watch?v=${esc(v.u)}</div></div><button class="btn btn-xs btn-danger" data-action="vidDel" data-id="${esc(v.u)}">✕</button></div>`).join("") || '<div class="empty">Nenhum vídeo cadastrado.</div>'}</div>`;
+  },
+};
+Actions.vidAdd = () => {
+  needDir(); openForm({ title: "Novo vídeo de estudo", fields: [{ name: "t", label: "Título", required: true, full: true, placeholder: "Ex.: Como fazer um passe de lado" }, { name: "u", label: "Link do YouTube", required: true, full: true, placeholder: "https://youtu.be/..." }, { name: "c", label: "Categoria", type: "select", options: VID_CATS, value: "Passe" }, { name: "d", label: "Descrição curta (opcional)", type: "textarea", full: true }],
+  async onSubmit(v) { const id = ytId(v.u); if (!id) throw new Error("Link do YouTube inválido."); const l = S().studyVideos || []; if (l.some((x) => x.u === id)) throw new Error("Esse vídeo já está na lista."); await Store.save("settings", { studyVideos: [...l, { u: id, t: v.t.trim(), c: v.c, d: (v.d || "").trim() }] }); closeModal(); toast("Vídeo adicionado.", "ok"); renderView(); } });
+};
+Actions.vidDel = async (el) => { needDir(); if (!(await confirmDialog("Remover este vídeo?"))) return; await Store.save("settings", { studyVideos: (S().studyVideos || []).filter((x) => x.u !== el.dataset.id) }); renderView(); };
+
+/* ===================== GRÁFICOS DO CAIXA ===================== */
+VIEWS.cashCharts = {
+  render() {
+    const T = state.treasury, now = new Date(), months = [];
+    for (let i = 5; i >= 0; i--) { const d = new Date(now.getFullYear(), now.getMonth() - i, 1); months.push({ k: d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0"), l: MONTHS[d.getMonth()], e: 0, s: 0 }); }
+    let inn = 0, out = 0; const cat = { entrada: {}, saida: {} };
+    T.forEach((e) => { const v = Number(e.amount) || 0, k = String(e.date || "").slice(0, 7), m = months.find((x) => x.k === k), c = (e.category || "Sem categoria").trim() || "Sem categoria"; if (e.type === "entrada") inn += v; else out += v; if (m) { if (e.type === "entrada") m.e += v; else m.s += v; } (cat[e.type === "entrada" ? "entrada" : "saida"][c] = (cat[e.type === "entrada" ? "entrada" : "saida"][c] || 0) + v); });
+    const max = Math.max(1, ...months.flatMap((m) => [m.e, m.s])), W = 320, H = 150, bw = 16, gap = (W - months.length * bw * 2) / (months.length + 1);
+    const bars = months.map((m, i) => { const x = gap + i * (bw * 2 + gap), he = (m.e / max) * (H - 28), hs = (m.s / max) * (H - 28); return `<g><rect x="${x}" y="${H - 18 - he}" width="${bw}" height="${he}" rx="3" fill="#22c55e"><title>${m.l}: entradas ${brl(m.e)}</title></rect><rect x="${x + bw + 2}" y="${H - 18 - hs}" width="${bw}" height="${hs}" rx="3" fill="#ef4444"><title>${m.l}: saídas ${brl(m.s)}</title></rect><text x="${x + bw}" y="${H - 4}" text-anchor="middle" font-size="9" fill="#9a9a9a">${m.l}</text></g>`; }).join("");
+    const catBars = (obj, cor) => { const es = Object.entries(obj).sort((a, b) => b[1] - a[1]).slice(0, 6), mx = Math.max(1, ...es.map((x) => x[1])); return es.length ? es.map(([n, v]) => `<div class="cc-row"><span>${esc(n)}</span><div class="cc-b"><i style="width:${Math.round((v / mx) * 100)}%;background:${cor}"></i></div><b>${brl(v)}</b></div>`).join("") : '<p class="muted small">Sem lançamentos.</p>'; };
+    return `<div class="kpis"><div class="kpi"><small>Saldo</small><b>${brl(inn - out)}</b></div><div class="kpi"><small>Entradas</small><b>${brl(inn)}</b></div><div class="kpi"><small>Saídas</small><b>${brl(out)}</b></div></div>
+    <div class="card" style="margin-top:16px"><h4>Entradas e saídas · últimos 6 meses</h4><svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;margin-top:8px" role="img" aria-label="Gráfico de entradas e saídas por mês">${bars}</svg><div class="st-legend"><span><i style="background:#22c55e"></i>Entradas</span><span><i style="background:#ef4444"></i>Saídas</span></div></div>
+    <div class="grid g2" style="margin-top:16px"><div class="card"><h4>De onde vem o dinheiro</h4>${catBars(cat.entrada, "#22c55e")}</div><div class="card"><h4>Para onde vai</h4>${catBars(cat.saida, "#ef4444")}</div></div>`;
+  },
+};
+
+/* ===================== CONTAGEM PARA O PRÓXIMO JOGO / EVENTO (atleta) ===================== */
+function nextGame() {
+  const today = todayISO(), c = [];
+  state.matches.forEach((m) => { if (m.date && m.date >= today && (m.goalsFor === "" || m.goalsFor === undefined || m.goalsFor === null)) c.push({ t: "Jogo", n: "vs " + (m.opponent || "adversário"), d: m.date, h: m.time || "", w: (m.competition || "") }); });
+  state.events.forEach((e) => { if (e.date && e.date >= today) c.push({ t: e.type || "Evento", n: e.title, d: e.date, h: e.time || "", w: e.place || "" }); });
+  c.sort((a, b) => (a.d + (a.h || "00:00")).localeCompare(b.d + (b.h || "00:00"))); return c[0] || null;
+}
+function gcText(n) {
+  const at = new Date(n.d + "T" + (n.h || "00:00") + ":00"), df = at - new Date();
+  if (df <= 0) return n.h ? "Já começou" : (n.d === todayISO() ? "É hoje!" : "Já começou");
+  const s = Math.floor(df / 1e3), d = Math.floor(s / 86400), h = Math.floor(s % 86400 / 3600), mi = Math.floor(s % 3600 / 60), se = s % 60, p = (x) => String(x).padStart(2, "0");
+  return (d ? d + "d " : "") + p(h) + "h " + p(mi) + "m " + p(se) + "s";
+}
+function gameCardHTML() {
+  const n = nextGame(); if (!n) return "";
+  const [y, m, d] = n.d.split("-");
+  return `<div class="card gold gc"><small class="muted">Próximo ${esc(n.t.toLowerCase())}</small><h3 style="margin:2px 0 0">${esc(n.n)}</h3><p class="small muted" style="margin:2px 0 8px">${d}/${m}/${y}${n.h ? " · " + esc(n.h) : ""}${n.w ? " · " + esc(n.w) : ""}</p><div class="gc-clock" data-gc="${esc(n.d)}|${esc(n.h)}">${gcText(n)}</div></div>`;
+}
+setInterval(() => { document.querySelectorAll("[data-gc]").forEach((el) => { const [d, h] = el.dataset.gc.split("|"); el.textContent = gcText({ d, h }); }); }, 1000);
+{ const _pr2 = VIEWS.profile.render; VIEWS.profile.render = function () { const h = _pr2.apply(this, arguments); return Auth.role() === "atleta" ? gameCardHTML() + h : h; }; }
+
+/* ===================== LINHA DO TEMPO DO CLUBE ===================== */
+const clubCfg = () => Object.assign({ founded: "", marks: [] }, S().club || {});
+const mdNear = (iso, days) => { if (!iso) return false; const [, m, d] = iso.split("-").map(Number), now = new Date(); now.setHours(0, 0, 0, 0); for (const yr of [now.getFullYear() - 1, now.getFullYear(), now.getFullYear() + 1]) { const t = new Date(yr, m - 1, d); if (Math.abs(t - now) <= days * 864e5) return true; } return false; };
+function clubNodes() { const c = clubCfg(), l = [...c.marks]; if (c.founded) l.push({ id: "fund", d: c.founded, t: "Fundação do Chute de Ouro FC", x: "O sonho começou aqui." }); return l.sort((a, b) => String(a.d).localeCompare(String(b.d))); }
+function renderPubClub() {
+  const sec = $("#linha"), box = $("#pubClub"); if (!sec || !box) return; const c = clubCfg(), nodes = clubNodes();
+  sec.hidden = !nodes.length; if (!nodes.length) return;
+  const yrs = c.founded ? new Date().getFullYear() - Number(c.founded.slice(0, 4)) : 0, party = c.founded && yrs >= 1 && mdNear(c.founded, 3);
+  const conf = party && !matchMedia("(prefers-reduced-motion:reduce)").matches ? Array.from({ length: 24 }, (_, i) => `<i style="left:${(i * 4.3) % 100}%;animation-delay:${(i % 8) * .25}s;background:${["#f6d77a", "#ef4444", "#22c55e", "#fff"][i % 4]}"></i>`).join("") : "";
+  box.innerHTML = `${party ? `<div class="cl-party"><div class="cl-conf">${conf}</div><b>${yrs} ${yrs === 1 ? "ano" : "anos"} de Chute de Ouro FC!</b><span>Parabéns a todos que fazem essa história.</span></div>` : ""}<ol class="cl-line">${nodes.map((n) => { const [y, m, d] = String(n.d).split("-"); return `<li class="${mdNear(n.d, 3) && new Date().getFullYear() >= Number(y) ? "on" : ""}"><span class="cl-dot"></span><time>${d}/${m}/${y}</time><b>${esc(n.t)}</b>${n.x ? `<p>${esc(n.x)}</p>` : ""}</li>`; }).join("")}</ol>`;
+}
+{ const _rp7 = renderPublic; renderPublic = function () { _rp7(); renderPubClub(); }; }
+VIEWS.timeline = {
+  render() {
+    const c = clubCfg();
+    return `<div class="toolbar"><span class="grow muted small">Linha do tempo pública do clube. Os marcos "acendem" no aniversário deles, e no aniversário do clube aparece uma festa na página.</span><button class="btn" data-action="clubFounded">Data de fundação</button><button class="btn btn-gold" data-action="clubAdd">+ Novo marco</button></div>
+    <p class="muted small" style="margin-bottom:10px">Fundação: <b>${c.founded ? fmtDate(c.founded) : "não definida"}</b></p>
+    <div class="list">${c.marks.sort((a, b) => String(a.d).localeCompare(String(b.d))).map((n) => `<div class="item"><div style="flex:1"><b>${esc(n.t)}</b><div class="small muted">${fmtDate(n.d)}${n.x ? " · " + esc(n.x) : ""}</div></div><button class="btn btn-xs btn-danger" data-action="clubDel" data-id="${n.id}">✕</button></div>`).join("") || '<div class="empty">Nenhum marco ainda.</div>'}</div>`;
+  },
+};
+Actions.clubFounded = () => { needDir(); const c = clubCfg(); openForm({ title: "Data de fundação do clube", fields: [{ name: "f", label: "Data de fundação", type: "date", value: c.founded || "", required: true }], async onSubmit(v) { await Store.save("settings", { club: Object.assign({}, c, { founded: v.f }) }); closeModal(); toast("Data salva.", "ok"); renderView(); } }); };
+Actions.clubAdd = () => { needDir(); const c = clubCfg(); openForm({ title: "Novo marco da história", fields: [{ name: "d", label: "Data", type: "date", value: todayISO(), required: true }, { name: "t", label: "Título", required: true, full: true, placeholder: "Ex.: Primeiro jogo oficial" }, { name: "x", label: "Texto curto (opcional)", type: "textarea", full: true }], async onSubmit(v) { await Store.save("settings", { club: Object.assign({}, c, { marks: [...c.marks, { id: "m" + Date.now().toString(36), d: v.d, t: v.t.trim(), x: (v.x || "").trim() }] }) }); closeModal(); toast("Marco adicionado.", "ok"); renderView(); } }); };
+Actions.clubDel = async (el) => { needDir(); if (!(await confirmDialog("Remover este marco?"))) return; const c = clubCfg(); await Store.save("settings", { club: Object.assign({}, c, { marks: c.marks.filter((x) => x.id !== el.dataset.id) }) }); renderView(); };
+
+/* menus */
+{ const add = (role, key, ico, label, group) => { const mn = MENUS[role]; if (mn && !mn.some((x) => x[0] === key)) mn.push([key, ico, label]); const g = (MENU_GROUPS[role] || []).find((x) => x[0] === group); if (g && !g[2].includes(key)) g[2].push(key); };
+  add("diretoria", "cashCharts", "📊", "Gráficos do caixa", "loja"); add("diretoria", "videos", "🎬", "Vídeos de estudo", "site"); add("diretoria", "timeline", "🕰️", "Linha do tempo do clube", "site"); }
 
 /* ---------- nossos números (público) ---------- */
 async function loadNums() {
