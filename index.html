@@ -7425,6 +7425,8 @@ Actions.cardEdit = (el) => {
     nc.hist = h; await Store.save("athletes", Object.assign({}, a, { card: nc })); closeModal(); toast("Carta atualizada.", "ok"); renderView();
   } });
 };
+/* atleta: Estudos logo no início, e atalho na tela inicial */
+{ const _pr = VIEWS.profile.render; VIEWS.profile.render = function () { const h = _pr.apply(this, arguments); return Auth.role() === "atleta" ? `<div class="card gold" style="margin-bottom:16px;display:flex;gap:14px;align-items:center;flex-wrap:wrap"><div style="flex:1;min-width:200px"><h3 style="margin:0">📚 Estudos</h3><p class="muted small" style="margin:4px 0 0">Posições e regras do campo e da quadra, com quiz e PDFs para baixar.</p></div><button class="btn btn-gold" data-action="nav" data-view="study">Abrir estudos</button></div>` + h : h; }; }
 for (const r of ["diretoria", "comissao", "atleta", "responsavel"]) { const mn = MENUS[r]; if (mn && !mn.some((x) => x[0] === "cards")) { const i = mn.findIndex((x) => x[0] === "study"); mn.splice(i >= 0 ? i : mn.length, 0, ["cards", "🃏", r === "atleta" || r === "responsavel" ? "Carta de craque" : "Cartas de craque"]); } }
 for (const r of ["diretoria", "comissao", "responsavel"]) { const g = (MENU_GROUPS[r] || []).find((x) => x[0] === "atleta"); if (g && !g[2].includes("cards")) g[2].push("cards"); }
 
@@ -7591,6 +7593,7 @@ Actions.elClose = async () => {
 Actions.elDel = async () => { needDir(); if (!(await confirmDialog("Excluir esta eleição? O resultado some do site."))) return; await Store.save("settings", { election: null }); ui.myVote = undefined; renderView(); toast("Eleição excluída.", "ok"); };
 { const mn = MENUS.diretoria; if (mn && !mn.some((x) => x[0] === "election")) { const i = mn.findIndex((x) => x[0] === "tournaments"); mn.splice(i >= 0 ? i + 1 : mn.length, 0, ["election", "🗳️", "Craque do mês"]); } const g = MENU_GROUPS.diretoria.find((x) => x[0] === "atleta"); if (g && !g[2].includes("election")) g[2].push("election"); }
 for (const r of ["responsavel", "atleta", "comissao"]) { const mn = MENUS[r]; if (mn && !mn.some((x) => x[0] === "vote")) { const i = mn.findIndex((x) => x[0] === "cards"); mn.splice(i >= 0 ? i + 1 : mn.length, 0, ["vote", "🗳️", "Craque do mês"]); } const g = (MENU_GROUPS[r] || []).find((x) => x[0] === "atleta"); if (g && !g[2].includes("vote")) g[2].push("vote"); }
+{ const mn = MENUS.atleta; for (const key of ["study", "profile"]) { const i = mn.findIndex((x) => x[0] === key); if (i >= 0) mn.unshift(mn.splice(i, 1)[0]); } }
 
 /* ---------- nossos números (público) ---------- */
 async function loadNums() {
