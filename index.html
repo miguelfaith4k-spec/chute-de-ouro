@@ -629,6 +629,46 @@ body:has(#app:not([hidden])) .snow,body:has(#app:not([hidden])) #xmasLights{disp
 @media (prefers-reduced-motion:reduce){.snow,#xmasLights{display:none!important}}
 
 
+
+/* estudos */
+.st-wrap .chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.st-wrap .chip{padding:7px 14px;border-radius:99px;border:1px solid var(--line);background:rgba(255,255,255,.04);color:inherit;font:inherit;font-size:.85rem;cursor:pointer}
+.st-wrap .chip.big{padding:10px 20px;font-weight:600;font-size:.95rem}
+.st-wrap .chip.on{background:var(--gold);color:#111;border-color:var(--gold);font-weight:700}
+.st-tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin-bottom:18px;overflow-x:auto}
+.st-tabs button{background:none;border:0;border-bottom:2px solid transparent;color:inherit;opacity:.7;padding:10px 14px;font:inherit;font-weight:600;cursor:pointer;white-space:nowrap}
+.st-tabs button.on{opacity:1;color:var(--gold);border-bottom-color:var(--gold)}
+.st-row{display:grid;gap:18px;grid-template-columns:1fr}
+@media (min-width:820px){.st-row{grid-template-columns:minmax(260px,340px) 1fr;align-items:start}}
+.st-pitchbox{max-width:340px;margin:0 auto;width:100%}
+.st-pitch{width:100%;height:auto;display:block;border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.4)}
+.st-dot{cursor:pointer;transition:transform .15s}.st-dot:hover circle{filter:brightness(1.2)}.st-dot:focus{outline:none}.st-dot:focus circle{stroke:#f6d77a;stroke-width:1.4}
+.st-dot.on circle{animation:stPulse 1.4s ease-in-out infinite}
+@keyframes stPulse{50%{stroke-width:2.6}}
+.st-hint{text-align:center;font-size:.78rem;color:var(--mut,#9a9a9a);margin:8px 0 0}
+.st-formd{margin:0 0 12px;font-size:.92rem}
+.st-card{border:1px solid var(--line);border-left:4px solid var(--c);border-radius:14px;padding:16px 18px;background:rgba(255,255,255,.03)}
+.st-cardhead{display:flex;gap:12px;align-items:center;margin-bottom:6px}.st-cardhead h3{margin:0;font-size:1.2rem}.st-cardhead small{color:var(--mut,#9a9a9a)}
+.st-badge{min-width:52px;text-align:center;padding:8px 0;border-radius:8px;font-weight:800;font-size:.9rem}
+.st-card h4{margin:14px 0 4px;font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;color:var(--gold)}
+.st-card ul{margin:0;padding-left:18px}.st-card li{margin-bottom:3px}.st-card p{margin:0}
+.st-tags{display:flex;flex-wrap:wrap;gap:6px}.st-tags span{padding:3px 11px;border-radius:99px;background:rgba(246,215,122,.12);border:1px solid rgba(246,215,122,.35);font-size:.82rem}
+.st-legend{display:flex;flex-wrap:wrap;gap:14px;margin-top:12px;font-size:.8rem;color:var(--mut,#9a9a9a)}.st-legend i{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:5px;vertical-align:-1px}
+.st-meas{display:grid;gap:8px;margin-bottom:12px}.st-meas div{display:flex;gap:10px;align-items:center;font-size:.9rem}.st-meas b{flex:0 0 26px;height:26px;border-radius:50%;background:#facc15;color:#111;display:grid;place-items:center;font-size:.8rem}
+.st-rules{margin-top:20px;display:grid;gap:8px}
+.st-rules details{border:1px solid var(--line);border-radius:12px;background:rgba(255,255,255,.03)}
+.st-rules summary{cursor:pointer;padding:12px 14px;display:flex;gap:12px;align-items:center;font-weight:600;list-style:none}.st-rules summary::-webkit-details-marker{display:none}
+.st-rules summary b{flex:0 0 26px;height:26px;border-radius:50%;background:var(--gold);color:#111;display:grid;place-items:center;font-size:.8rem}
+.st-rules details[open] summary{color:var(--gold)}.st-rules p{margin:0;padding:0 14px 14px 52px;color:rgba(255,255,255,.85);font-size:.92rem}
+.st-quiz{max-width:560px;margin:0 auto;text-align:center}.st-quiz h3{margin:6px 0 16px}
+.st-opts{display:grid;gap:10px;margin-bottom:14px}
+.st-opt{padding:13px 14px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.04);color:inherit;font:inherit;cursor:pointer;text-align:left}
+.st-opt:hover:not(:disabled){border-color:var(--gold)}.st-opt.ok{background:rgba(34,197,94,.2);border-color:#22c55e}.st-opt.bad{background:rgba(239,68,68,.2);border-color:#ef4444}
+.st-exp{margin:0 0 14px;font-size:.92rem}.st-score{font-size:3rem;font-weight:800;color:var(--gold);margin:6px 0}
+.st-pdfs{display:grid;gap:12px;grid-template-columns:1fr}@media (min-width:700px){.st-pdfs{grid-template-columns:1fr 1fr}}
+.st-pdf{display:flex;flex-direction:column;gap:4px;padding:16px;border:1px solid var(--line);border-radius:14px;background:rgba(255,255,255,.03);color:inherit;text-decoration:none;position:relative}
+.st-pdf:hover{border-color:var(--gold)}.st-pdfi{align-self:flex-start;padding:4px 10px;border-radius:6px;font-weight:800;font-size:.75rem;color:#fff;margin-bottom:6px}
+.st-pdf small{color:var(--mut,#9a9a9a)}.st-pdf em{margin-top:8px;font-style:normal;font-weight:700;color:var(--gold)}
 /* nossos números */
 .num-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
 @media (min-width:800px){.num-grid{grid-template-columns:repeat(4,1fr)}}
@@ -718,7 +758,7 @@ html.xmas .xorn{display:block;position:absolute;top:0;width:2px;z-index:1;pointe
 .uni-card{background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden;display:flex;flex-direction:column}
 .uni-card img{width:100%;aspect-ratio:4/3;object-fit:cover;object-position:center;display:block;background:#111}
 .uni-body{padding:12px;display:flex;flex-direction:column;gap:4px;flex:1}
-.uni-body h3{font-size:14px;font-weight:600;margin:0;line-height:1.3}
+.uni-body h3{font-size:14px;font-weight:600;margin:0;line-height:1.2}
 .uni-body p{margin:0;font-size:12px;line-height:1.4;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .uni-buy{margin-top:auto;padding-top:8px;display:flex;flex-direction:column;gap:8px}
 .uni-buy b{color:var(--txt);font-size:15px;font-weight:600}
@@ -727,7 +767,8 @@ html.xmas .xorn{display:block;position:absolute;top:0;width:2px;z-index:1;pointe
 .uni-av summary{cursor:pointer;list-style:none;padding:14px 0;font-weight:600;display:flex;justify-content:space-between;gap:10px;align-items:center}
 .uni-av summary::-webkit-details-marker{display:none}
 .uni-av summary::after{content:"+";color:var(--gold);font-size:20px;font-weight:400}
-.uni-av[open] summary::after{content:"\2212"}
+      <a href="#participar">Participe</a>
+      <a href="#estudos">Estudos</a>
 .uni-av summary span{font-weight:400;font-size:12.5px;color:var(--muted);margin-left:auto}
 .uni-av[open]{padding-bottom:14px}
 /* caixa: números em branco, rótulos em dourado */
@@ -874,6 +915,14 @@ if(c.state==="running")start();else if(c.resume){c.resume().then(start).catch(fu
       <div class="sec-head"><span class="eyebrow">Os craques</span><h2>Nosso elenco</h2><p>Escolha a base para ver os atletas, em ordem alfabética.</p></div>
       <div class="toolbar" style="justify-content:center;margin-bottom:18px"><label for="rosterBase" class="muted small">Escolha a base</label><select id="rosterBase" data-change="rosterBase" aria-label="Escolha a base"></select></div>
       <div id="pubRoster"></div>
+    </div>
+  </section>
+
+  <!-- ESTUDOS -->
+  <section class="block alt" id="estudos">
+    <div class="container">
+      <div class="sec-head"><span class="eyebrow">Aprenda jogando</span><h2>Estudos: posições e regras</h2><p>Material feito pelo Chute de Ouro para entender o que cada posição faz e como o jogo funciona, no campo e na quadra. Interativo e com PDFs para baixar.</p></div>
+      <div id="pubStudy"></div>
     </div>
   </section>
 
@@ -7072,6 +7121,221 @@ function renderPubBday() {
   box.innerHTML = out.length ? `<div class="bd-grid">${out.map(({ i, b }) => `<article class="bd-card ${b.days === 0 ? "hoje" : ""}"><div class="bd-ph">${i.photo ? `<img src="${esc(i.photo)}" alt="${esc(i.name)}" loading="lazy" data-fallback="hide">` : esc(initials(i.name))}</div><b>${esc(i.name)}</b><span class="bd-age">${b.days === 0 ? "Faz" : "Fará"} ${b.turns} anos</span><small>${esc(i.tag)}</small><small>${b.days === 0 ? "É hoje!" : b.days === 1 ? "Amanhã" : "Dia " + i.date.slice(8, 10) + "/" + i.date.slice(5, 7)}</small></article>`).join("")}</div>` : "";
 }
 { const _rp2 = renderPublic; renderPublic = function () { _rp2(); renderPubBday(); }; }
+
+
+/* ===================== ESTUDOS: posições e regras (campo e quadra) ===================== */
+const ST = {
+  campo: {
+    nome: "Futebol de campo", curto: "Campo", cor: "#1f7a3a",
+    forms: {
+      "4-4-2": { d: "Equilibrada e fácil de entender: duas linhas de quatro e dois atacantes que jogam próximos.", p: [["GOL", 50, 91], ["LAT", 12, 70], ["ZAG", 37, 75], ["ZAG", 63, 75], ["LAT", 88, 70], ["MEI", 12, 47], ["VOL", 38, 55], ["VOL", 62, 55], ["MEI", 88, 47], ["ATA", 38, 22], ["ATA", 62, 22]] },
+      "4-3-3": { d: "Ofensiva: três atacantes (dois pontas e um centroavante) e um meio-campo de três para controlar a bola.", p: [["GOL", 50, 91], ["LAT", 12, 70], ["ZAG", 37, 75], ["ZAG", 63, 75], ["LAT", 88, 70], ["VOL", 50, 58], ["MEI", 29, 45], ["MEI", 71, 45], ["PON", 15, 22], ["ATA", 50, 17], ["PON", 85, 22]] },
+      "3-5-2": { d: "Três zagueiros, cinco no meio com alas que correm o lado todo e dois atacantes. Exige muito fôlego dos alas.", p: [["GOL", 50, 91], ["ZAG", 24, 76], ["ZAG", 50, 79], ["ZAG", 76, 76], ["ALA", 8, 50], ["VOL", 50, 58], ["MEI", 31, 44], ["MEI", 69, 44], ["ALA", 92, 50], ["ATA", 38, 20], ["ATA", 62, 20]] }
+    },
+    pos: {
+      GOL: { n: "Goleiro", r: "O último defensor e o primeiro atacante.", cor: "#facc15", f: ["Defender chutes, cabeceios e cruzamentos.", "Sair do gol para pegar bolas altas e cortar passes nas costas da defesa.", "Comandar a defesa: avisa quem marca quem e quando subir a linha.", "Repor a bola com as mãos ou com os pés para iniciar o ataque.", "Usar as mãos só dentro da própria área."], q: ["Reflexo e coragem", "Voz de comando", "Boa leitura do jogo", "Bom passe com os pés"], d: "Treine a queda para os dois lados e a saída rápida com os pés. Fale alto durante todo o jogo.", e: "Ficar parado na linha em cruzamentos e não falar com a defesa." },
+      ZAG: { n: "Zagueiro", r: "O muro do time: impede o gol e organiza a defesa.", cor: "#2563eb", f: ["Marcar o centroavante adversário.", "Fazer a cobertura quando um companheiro é driblado.", "Ganhar as bolas altas, de cabeça.", "Sair jogando com passes seguros.", "Manter a linha defensiva alinhada para o adversário ficar em impedimento."], q: ["Força e cabeceio", "Concentração", "Posicionamento", "Calma com a bola nos pés"], d: "Treine o desarme sem fazer falta e o passe longo para o lateral. Olhe sempre para a bola e para o adversário.", e: "Dar carrinho sem necessidade e perder a marcação quando a bola está longe." },
+      LAT: { n: "Lateral", r: "Defende pelo lado e apoia o ataque pelo corredor.", cor: "#2563eb", f: ["Marcar o ponta adversário.", "Subir pelo lado para ajudar no ataque.", "Cruzar a bola para a área.", "Voltar rápido quando o time perde a bola.", "Fazer o lateral (arremesso) e iniciar jogadas."], q: ["Fôlego e velocidade", "Bom cruzamento", "Marcação forte", "Vontade de correr"], d: "Treine o cruzamento com as duas pernas e os sprints de ida e volta. Suba só quando houver cobertura.", e: "Subir e não voltar a tempo, deixando espaço nas costas." },
+      VOL: { n: "Volante", r: "O protetor da defesa e o pulmão do time.", cor: "#dc2626", f: ["Roubar a bola no meio-campo.", "Proteger a zaga, ficando à frente dela.", "Fazer o primeiro passe para os meias.", "Ajudar na cobertura dos laterais.", "Chegar de surpresa para finalizar de fora."], q: ["Marcação e raça", "Passe curto preciso", "Visão de jogo", "Disciplina tática"], d: "Treine a marcação com o corpo e o passe de primeira. Escute o treinador: você é a ponte do time.", e: "Sair da posição para caçar a bola e abrir um buraco no meio." },
+      MEI: { n: "Meia", r: "O cérebro do time: liga a defesa ao ataque.", cor: "#dc2626", f: ["Receber a bola e distribuir para os atacantes.", "Criar jogadas com passes e dribles.", "Chutar de fora da área.", "Ajudar na marcação quando o time perde a bola.", "Aparecer na área para finalizar."], q: ["Criatividade", "Passe e visão", "Drible curto", "Chute de média distância"], d: "Treine receber de costas, girar e passar. Olhe o campo antes de receber a bola.", e: "Segurar a bola demais e atrasar a jogada." },
+      ALA: { n: "Ala", r: "Corre o lado todo: é lateral e ponta ao mesmo tempo.", cor: "#dc2626", f: ["Defender o corredor quando o time está sem a bola.", "Apoiar o ataque e cruzar a bola.", "Dar amplitude ao time, abrindo o campo.", "Voltar a cada perda de bola."], q: ["Muito fôlego", "Velocidade", "Cruzamento", "Força de vontade"], d: "Treine corridas longas e cruzamentos em velocidade. É a posição que mais corre no jogo.", e: "Cansar cedo por não dosar a energia." },
+      PON: { n: "Ponta", r: "O atacante dos lados: dribla, cruza e finaliza.", cor: "#111111", f: ["Driblar o lateral e chegar à linha de fundo.", "Cruzar para o centroavante ou cortar para dentro e chutar.", "Fazer gols chegando pelo lado.", "Voltar para ajudar o lateral na marcação."], q: ["Drible e velocidade", "Chute com as duas pernas", "Ousadia", "Compromisso de voltar"], d: "Treine o 1 contra 1 nos dois lados e o passe rasteiro para trás, que é o gol de muita gente.", e: "Driblar demais e esquecer o companheiro livre." },
+      ATA: { n: "Atacante / Centroavante", r: "O artilheiro: termina as jogadas e faz os gols.", cor: "#111111", f: ["Finalizar com precisão.", "Segurar a bola de costas e dar passe para quem chega.", "Pressionar os zagueiros para recuperar a bola.", "Movimentar-se para não ficar em impedimento.", "Aparecer na hora certa dentro da área."], q: ["Faro de gol", "Frieza na finalização", "Força para proteger a bola", "Movimentação inteligente"], d: "Treine finalizações de primeira e o movimento atrás da linha do último zagueiro, sempre acompanhando a linha do impedimento.", e: "Ficar parado esperando a bola e estar em impedimento." }
+    },
+    regras: [
+      ["Objetivo e duração", "Fazer mais gols que o adversário. No futebol adulto são 2 tempos de 45 minutos, com intervalo de até 15 minutos. Nas categorias de base o tempo é menor e definido no regulamento do campeonato."],
+      ["Quantos jogadores", "Cada time joga com 11 atletas, um deles é o goleiro. Para o jogo começar ou continuar, cada time precisa de, no mínimo, 7 jogadores. Nas categorias menores o número pode ser menor (campo reduzido)."],
+      ["Equipamento obrigatório", "Camisa, calção, meiões, caneleiras e chuteiras (ou calçado adequado). O goleiro usa uma cor diferente da dos outros jogadores e do árbitro. É proibido usar objetos perigosos, como correntes, anéis e relógios."],
+      ["Como vale o gol", "O gol vale quando a bola cruza TODA a linha de gol, entre as traves e sob a trave. Depois do gol, o time que sofreu faz a saída de bola no centro do campo."],
+      ["Bola fora de jogo", "Quando a bola cruza a linha lateral é lateral (arremesso com as mãos, com os dois pés no chão e a bola atrás da cabeça). Quando cruza a linha de fundo é tiro de meta (se foi o ataque que chutou) ou escanteio (se foi um defensor)."],
+      ["Impedimento", "O atacante está em impedimento se, no momento do passe, está mais perto da linha de fundo adversária do que a bola e do que o penúltimo adversário, na metade do campo do adversário. Só é punido se participar da jogada. Não existe impedimento em tiro de meta, escanteio e lateral."],
+      ["Faltas", "Chutar, dar rasteira, empurrar, segurar, dar carrinho imprudente ou tocar na bola com a mão de propósito é falta e gera tiro livre direto. Se acontecer dentro da grande área do próprio time, é pênalti. Jogo perigoso e obstrução geram tiro livre indireto (não pode chutar direto ao gol)."],
+      ["Cartões", "Amarelo: advertência. Vermelho: expulsão, e o time continua com um jogador a menos. Dois amarelos no mesmo jogo viram um vermelho."],
+      ["Pênalti", "É cobrado da marca a 11 metros do gol. Só o goleiro fica na defesa, com um pé na linha até a batida. Todos os outros jogadores ficam fora da grande área e atrás da marca."],
+      ["Regras do goleiro", "Só pode usar as mãos dentro da própria área. Não pode pegar com as mãos uma bola que um companheiro passou de propósito com o pé, nem o lateral recebido direto de um companheiro. Pode segurar a bola por no máximo 8 segundos."],
+      ["Substituições", "Feitas com a bola parada e com autorização do árbitro. O número de trocas é definido pelo regulamento da competição. Quem saiu pode ou não voltar, conforme essa mesma regra."],
+      ["Fair play", "Respeitar o árbitro, o adversário e os companheiros faz parte do jogo. Só o capitão conversa com o árbitro. No final, cumprimente todos. Jogar limpo é ser campeão também fora de campo."]
+    ],
+    quiz: [
+      { q: "Quantos jogadores um time tem em campo (contando o goleiro)?", o: ["9", "10", "11", "12"], a: 2, e: "São 11 por time, incluindo o goleiro." },
+      { q: "Qual é a distância da marca do pênalti até o gol?", o: ["9 metros", "11 metros", "16,5 metros", "5,5 metros"], a: 1, e: "O pênalti é cobrado a 11 metros do gol." },
+      { q: "Em qual situação NÃO existe impedimento?", o: ["Passe de trás para frente", "Tiro de meta", "Cruzamento da lateral", "Chute de fora da área"], a: 1, e: "Não há impedimento em tiro de meta, escanteio e lateral." },
+      { q: "O que acontece com quem leva dois cartões amarelos no mesmo jogo?", o: ["Nada", "É substituído", "É expulso (cartão vermelho)", "Fica 5 minutos fora"], a: 2, e: "Dois amarelos viram vermelho: o atleta é expulso." },
+      { q: "Qual jogador usa as mãos dentro da própria área?", o: ["Zagueiro", "Lateral", "Goleiro", "Volante"], a: 2, e: "Só o goleiro pode usar as mãos, e só dentro da própria área." },
+      { q: "Qual posição faz a proteção da zaga, à frente dela, e rouba bolas?", o: ["Ponta", "Volante", "Centroavante", "Goleiro"], a: 1, e: "O volante protege a defesa e faz o primeiro passe." },
+      { q: "A bola saiu pela linha lateral. Como se repõe?", o: ["Com os pés", "Com as mãos, com os dois pés no chão", "O goleiro reinicia", "Escanteio"], a: 1, e: "O lateral é cobrado com as mãos e os dois pés no chão." }
+    ],
+    medidas: [["1", "Gol", "7,32 m de largura por 2,44 m de altura"], ["2", "Pequena área", "5,5 m a partir de cada trave"], ["3", "Grande área", "16,5 m a partir de cada trave"], ["4", "Marca do pênalti", "11 m do gol"], ["5", "Círculo central", "raio de 9,15 m"], ["6", "Linha do meio", "divide o campo ao meio"], ["7", "Arco do escanteio", "raio de 1 m, em cada canto"], ["8", "Linhas laterais", "limitam o campo nos lados"], ["9", "Linhas de fundo", "ficam atrás de cada gol"]],
+    tam: "Campo: de 90 a 120 m de comprimento e de 45 a 90 m de largura (partidas internacionais: 100 a 110 m por 64 a 75 m). Nas categorias de base o campo é reduzido."
+  },
+  quadra: {
+    nome: "Futsal (quadra)", curto: "Quadra", cor: "#1d5fa8",
+    forms: {
+      "1-2-1": { d: "Losango: um fixo, dois alas e um pivô. É a mais usada, pois dá linhas de passe em todas as direções.", p: [["GOL", 50, 92], ["FIX", 50, 70], ["ALA", 16, 46], ["ALA", 84, 46], ["PIV", 50, 20]] },
+      "2-2": { d: "Quadrado: dois jogadores mais atrás e dois mais à frente. Boa para marcar e trocar de posição.", p: [["GOL", 50, 92], ["FIX", 28, 66], ["FIX", 72, 66], ["ALA", 28, 32], ["PIV", 72, 32]] },
+      "3-1": { d: "Três jogadores formam a base e um pivô fica na frente. Muito usada para sair jogando com segurança.", p: [["GOL", 50, 92], ["FIX", 50, 74], ["ALA", 18, 58], ["ALA", 82, 58], ["PIV", 50, 22]] },
+      "4-0": { d: "Sem pivô fixo: os quatro jogadores de linha giram e trocam de lugar o tempo todo. Exige muito entrosamento.", p: [["GOL", 50, 92], ["FIX", 22, 64], ["ALA", 40, 40], ["ALA", 60, 40], ["FIX", 78, 64]] }
+    },
+    pos: {
+      GOL: { n: "Goleiro", r: "Defende o gol pequeno e também joga com os pés.", cor: "#facc15", f: ["Defender chutes de perto e de longe.", "Fechar o ângulo e sair para cortar o ataque.", "Repor a bola com as mãos (tiro de meta) em até 4 segundos.", "Participar do jogo como jogador de linha quando o time precisa.", "Comandar a marcação e avisar a equipe."], q: ["Reflexo rápido", "Agilidade e explosão", "Bom passe com os pés", "Voz de comando"], d: "Treine quedas rápidas, saídas para fechar o ângulo e reposições curtas com a mão, rasteiras e certeiras.", e: "Demorar mais de 4 segundos para repor a bola." },
+      FIX: { n: "Fixo", r: "O último jogador de linha: organiza e protege a defesa.", cor: "#2563eb", f: ["Marcar o pivô adversário.", "Dar a cobertura quando os companheiros são driblados.", "Começar o jogo com o goleiro, com passes curtos.", "Fazer as faltas só quando necessário (cuidado com as faltas acumuladas).", "Orientar o posicionamento da equipe."], q: ["Concentração", "Marcação firme", "Boa saída de bola", "Liderança"], d: "Treine a marcação sem fazer falta e o passe para os alas. Fale sempre com o goleiro.", e: "Fazer falta no meio da quadra e estourar as 5 faltas do time." },
+      ALA: { n: "Ala", r: "Corre pelos lados: defende e ataca sem parar.", cor: "#dc2626", f: ["Marcar na defesa e voltar rápido.", "Fazer a bola chegar ao pivô e chutar de média distância.", "Cobrar laterais e escanteios.", "Trocar de lado com os companheiros para confundir a marcação.", "Fazer a jogada de 1 contra 1 e de parede."], q: ["Velocidade", "Passe curto e chute forte", "Drible no espaço curto", "Muito fôlego"], d: "Treine o passe e vá, os dribles curtos e o chute colocado com as duas pernas.", e: "Ficar parado depois de passar a bola." },
+      PIV: { n: "Pivô", r: "O ponta de lança da quadra: segura a bola e finaliza.", cor: "#111111", f: ["Receber de costas para o gol e proteger a bola.", "Fazer o pivô (parede) para os alas entrarem.", "Finalizar rápido, de primeira ou com giro.", "Pressionar o fixo adversário.", "Brigar pelo espaço no corpo a corpo."], q: ["Força e equilíbrio", "Domínio de bola", "Finalização rápida", "Coragem"], d: "Treine o domínio de costas, o giro e o chute em um toque. Use o corpo para proteger a bola.", e: "Ficar encostado na marcação sem se movimentar." }
+    },
+    regras: [
+      ["Objetivo e duração", "Fazer mais gols que o adversário. O jogo tem 2 tempos de 20 minutos, cronometrados (o relógio para quando a bola sai), com intervalo de 10 minutos. Nas categorias de base o tempo é definido no regulamento."],
+      ["Quantos jogadores", "Cada time tem 5 em quadra: 4 jogadores de linha e 1 goleiro. Um time precisa de pelo menos 3 jogadores para começar. As substituições são ilimitadas e podem ser feitas com a bola rolando, pela zona de substituição."],
+      ["Bola e quadra", "A bola de futsal é a número 4 e quica menos que a de campo. A quadra mede de 38 a 42 m de comprimento por 20 a 25 m de largura em jogos internacionais. O gol tem 3 m de largura por 2 m de altura."],
+      ["Não existe impedimento", "No futsal não há impedimento. O pivô pode ficar na frente da defesa o tempo todo. A bola vai e vem mais rápido, e a técnica conta mais que o espaço."],
+      ["Lateral com os pés", "Quando a bola sai pela lateral, o lateral é cobrado com os pés, com a bola parada em cima da linha. É preciso cobrar em até 4 segundos."],
+      ["Tiro de meta com as mãos", "Quando a bola sai pela linha de fundo depois de tocar no ataque, o goleiro repõe com as mãos, dentro da área, em até 4 segundos."],
+      ["Escanteio", "A bola é colocada no arco do canto e cobrada em até 4 segundos. O gol de escanteio vale diretamente."],
+      ["Regra dos 4 segundos", "Lateral, escanteio, tiro livre e tiro de meta precisam ser cobrados em até 4 segundos. Se passar, a bola vai para o adversário. O goleiro também tem 4 segundos com a bola nas mãos na própria metade."],
+      ["Faltas acumuladas", "Cada time pode fazer 5 faltas por tempo sem punição extra. A partir da 6ª falta, o adversário cobra tiro livre direto, da marca de 10 metros, sem barreira. Só o goleiro pode defender."],
+      ["Pênalti", "É cobrado da marca de 6 metros, com só o goleiro na defesa. Existe ainda a segunda marca de pênalti, a 10 metros, usada para faltas acumuladas e para certas infrações fora da área."],
+      ["Cartões", "Amarelo: advertência. Vermelho: expulsão; o time joga com um a menos por 2 minutos ou até sofrer um gol, e depois recompõe o time com outro jogador. Dois amarelos viram vermelho."],
+      ["Tempo técnico", "Cada time pode pedir 1 minuto de tempo por tempo de jogo, com a bola parada, para o técnico orientar a equipe."],
+      ["Regras do goleiro", "O goleiro pode jogar com os pés como jogador de linha. Não pode pegar com as mãos uma bola passada de propósito com o pé por um companheiro. Se sair do gol para atacar, vira jogador de linha."],
+      ["Fair play", "Futsal é um jogo de contato curto. Respeite o árbitro, o adversário e os companheiros. Ajudar quem caiu e cumprimentar no final mostra o caráter do atleta."]
+    ],
+    quiz: [
+      { q: "Quantos jogadores de um time ficam em quadra (contando o goleiro)?", o: ["4", "5", "6", "7"], a: 1, e: "São 5: quatro de linha e um goleiro." },
+      { q: "Existe impedimento no futsal?", o: ["Sim, igual ao campo", "Não", "Só no ataque", "Só no escanteio"], a: 1, e: "No futsal não existe impedimento." },
+      { q: "Em quanto tempo deve ser cobrado um lateral, escanteio ou tiro livre?", o: ["2 segundos", "4 segundos", "10 segundos", "Sem limite"], a: 1, e: "A regra dos 4 segundos vale para as reposições." },
+      { q: "A partir de qual falta do time, em cada tempo, o adversário bate tiro livre direto sem barreira?", o: ["3ª", "4ª", "5ª", "6ª"], a: 3, e: "Cada time pode fazer 5 faltas; a partir da 6ª o adversário cobra da marca de 10 m, sem barreira." },
+      { q: "Como o goleiro faz o tiro de meta?", o: ["Com os pés", "Com as mãos", "Com a cabeça", "Qualquer jeito"], a: 1, e: "No futsal, o tiro de meta é feito com as mãos." },
+      { q: "Qual posição fica de costas para o gol, segura a bola e finaliza?", o: ["Fixo", "Ala", "Pivô", "Goleiro"], a: 2, e: "O pivô é o ponta de lança da quadra." },
+      { q: "O lateral no futsal é cobrado como?", o: ["Com as mãos", "Com os pés, bola parada na linha", "Pelo goleiro", "De cabeça"], a: 1, e: "No futsal o lateral é cobrado com os pés." }
+    ],
+    medidas: [["1", "Gol", "3 m de largura por 2 m de altura"], ["2", "Área do goleiro", "arco de 6 m de raio a partir de cada trave"], ["3", "Marca do pênalti", "6 m do gol"], ["4", "Segunda marca", "10 m do gol (faltas acumuladas)"], ["5", "Círculo central", "raio de 3 m"], ["6", "Linha do meio", "divide a quadra ao meio"], ["7", "Arco do escanteio", "raio de 25 cm, em cada canto"], ["8", "Linhas laterais", "limitam a quadra nos lados"], ["9", "Linhas de fundo", "ficam atrás de cada gol"]],
+    tam: "Quadra: de 38 a 42 m de comprimento por 20 a 25 m de largura (partidas internacionais). Em jogos nacionais e na base, de 25 a 42 m por 16 a 25 m."
+  }
+};
+const ST_PDF = [
+  ["posicoes-campo", "campo", "pos", "Posições no campo", "O que cada posição faz, com formações e quiz."],
+  ["posicoes-quadra", "quadra", "pos", "Posições na quadra", "Goleiro, fixo, ala e pivô: funções e sistemas."],
+  ["regras-campo", "campo", "reg", "Regras do campo", "Medidas, impedimento, faltas, cartões e mais."],
+  ["regras-quadra", "quadra", "reg", "Regras da quadra", "Futsal: 4 segundos, faltas acumuladas e mais."]
+];
+const ST_COR = { GOL: "#facc15", ZAG: "#2563eb", LAT: "#2563eb", FIX: "#2563eb", VOL: "#dc2626", MEI: "#dc2626", ALA: "#dc2626", PON: "#111111", ATA: "#111111", PIV: "#111111" };
+
+/** Desenha campo ou quadra em SVG. o: {sel, markers, dots:false, quad:false} */
+function stPitch(mode, form, o) {
+  o = o || {}; const C = mode === "campo", X = (x) => (4 + x * 0.92).toFixed(1), Y = (y) => (4 + y * 1.32).toFixed(1);
+  const L = 'fill="none" stroke="rgba(255,255,255,.9)" stroke-width="0.7"';
+  let s = `<svg class="st-pitch" viewBox="0 0 100 140" role="img" aria-label="${C ? "Campo de futebol" : "Quadra de futsal"}"><rect width="100" height="140" rx="3" fill="${C ? "#1f7a3a" : "#1d5fa8"}"/>`;
+  if (C) for (let i = 0; i < 8; i++) if (i % 2 === 0) s += `<rect x="4" y="${(4 + i * 16.5).toFixed(1)}" width="92" height="16.5" fill="rgba(255,255,255,.06)"/>`;
+  s += `<rect x="4" y="4" width="92" height="132" ${L}/><line x1="4" y1="70" x2="96" y2="70" ${L}/><circle cx="50" cy="70" r="${C ? 12 : 8}" ${L}/><circle cx="50" cy="70" r="0.9" fill="#fff"/>`;
+  if (C) {
+    s += `<rect x="23" y="4" width="54" height="20.7" ${L}/><rect x="37.6" y="4" width="24.8" height="6.9" ${L}/><rect x="23" y="115.3" width="54" height="20.7" ${L}/><rect x="37.6" y="129.1" width="24.8" height="6.9" ${L}/>`;
+    s += `<path d="M39.8 24.7A12.3 12.3 0 0 0 60.2 24.7" ${L}/><path d="M39.8 115.3A12.3 12.3 0 0 1 60.2 115.3" ${L}/><circle cx="50" cy="17.8" r="0.9" fill="#fff"/><circle cx="50" cy="122.2" r="0.9" fill="#fff"/>`;
+    s += `<rect x="44" y="1.4" width="12" height="2.6" fill="none" stroke="#fff" stroke-width=".6"/><rect x="44" y="136" width="12" height="2.6" fill="none" stroke="#fff" stroke-width=".6"/>`;
+  } else {
+    s += `<path d="M18.5 4A24 20 0 0 0 42.5 24L57.5 24A24 20 0 0 0 81.5 4" ${L}/><path d="M18.5 136A24 20 0 0 1 42.5 116L57.5 116A24 20 0 0 1 81.5 136" ${L}/>`;
+    s += `<circle cx="50" cy="24" r="0.9" fill="#fff"/><circle cx="50" cy="116" r="0.9" fill="#fff"/><circle cx="50" cy="37" r="0.9" fill="#fff"/><circle cx="50" cy="103" r="0.9" fill="#fff"/>`;
+    s += `<rect x="42.5" y="1.6" width="15" height="2.4" fill="none" stroke="#fff" stroke-width=".6"/><rect x="42.5" y="136" width="15" height="2.4" fill="none" stroke="#fff" stroke-width=".6"/>`;
+  }
+  s += `<g fill="none" stroke="rgba(255,255,255,.6)" stroke-width=".5"><path d="M4 8A4 4 0 0 0 8 4"/><path d="M92 4A4 4 0 0 0 96 8"/><path d="M4 132A4 4 0 0 1 8 136"/><path d="M92 136A4 4 0 0 1 96 132"/></g>`;
+  if (o.dots !== false && ST[mode].forms[form]) ST[mode].forms[form].p.forEach(([k, x, y]) => {
+    const on = o.sel === k, cor = ST_COR[k] || "#fff", txt = k === "GOL" ? "#111" : "#fff";
+    s += `<g class="st-dot${on ? " on" : ""}" ${o.live === false ? "" : `data-action="studyPos" data-k="${k}" tabindex="0" role="button" aria-label="${esc(ST[mode].pos[k].n)}"`}><circle cx="${X(x)}" cy="${Y(y)}" r="${on ? 6.6 : 5.6}" fill="${cor}" stroke="${on ? "#f6d77a" : "#fff"}" stroke-width="${on ? 1.4 : .8}"/><text x="${X(x)}" y="${(Number(Y(y)) + 1.6).toFixed(1)}" text-anchor="middle" font-size="4.2" font-weight="700" fill="${k === "PON" || k === "ATA" || k === "PIV" ? "#f6d77a" : txt}">${k}</text></g>`;
+  });
+  (o.markers || []).forEach(([x, y, t]) => { s += `<g><circle cx="${x}" cy="${y}" r="4" fill="#facc15" stroke="#111" stroke-width=".5"/><text x="${x}" y="${Number(y) + 1.5}" text-anchor="middle" font-size="4.2" font-weight="800" fill="#111">${t}</text></g>`; });
+  return s + "</svg>";
+}
+function stMarkers(mode) {
+  return mode === "campo"
+    ? [[50, 8.5, "1"], [67, 8.5, "2"], [80, 25, "3"], [57, 17.8, "4"], [50, 70, "5"], [14, 70, "6"], [10, 12, "7"], [96, 100, "8"], [30, 136, "9"]]
+    : [[50, 8, "1"], [22, 22, "2"], [58, 24, "3"], [58, 37, "4"], [50, 70, "5"], [14, 70, "6"], [10, 12, "7"], [96, 100, "8"], [30, 136, "9"]];
+}
+
+/* ---------- interface (aba pública + painéis) ---------- */
+const stU = () => (ui.study = ui.study || { mode: "campo", tab: "pos", form: { campo: "4-4-2", quadra: "1-2-1" }, pos: { campo: "GOL", quadra: "GOL" }, qi: { campo: 0, quadra: 0 }, qs: { campo: 0, quadra: 0 }, qa: { campo: null, quadra: null } });
+function studyHTML() {
+  const u = stU(), m = u.mode, D = ST[m];
+  const tabs = [["pos", "Posições"], ["reg", "Regras"], ["quiz", "Quiz"], ["pdf", "PDFs"]];
+  let body = "";
+  if (u.tab === "pos") {
+    const f = u.form[m], k = u.pos[m], P = D.pos[k];
+    body = `<div class="st-row"><div class="st-pitchbox">${stPitch(m, f, { sel: k })}<p class="st-hint">Toque em um jogador para ver o que ele faz</p></div>
+      <div class="st-info"><div class="chips">${Object.keys(D.forms).map((x) => `<button class="chip ${x === f ? "on" : ""}" data-action="studyForm" data-v="${x}">${x}</button>`).join("")}</div>
+      <p class="st-formd"><b>${f}</b> · ${esc(D.forms[f].d)}</p>
+      <div class="st-card" style="--c:${P.cor}"><div class="st-cardhead"><span class="st-badge" style="background:${P.cor};color:${P.cor === "#111111" ? "#f6d77a" : P.cor === "#facc15" ? "#111" : "#fff"}">${k}</span><div><h3>${esc(P.n)}</h3><small>${esc(P.r)}</small></div></div>
+      <h4>O que faz</h4><ul>${P.f.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>
+      <h4>Qualidades</h4><div class="st-tags">${P.q.map((x) => `<span>${esc(x)}</span>`).join("")}</div>
+      <h4>Dica de treino</h4><p>${esc(P.d)}</p><h4>Erro comum</h4><p>${esc(P.e)}</p></div>
+      <div class="st-legend"><span><i style="background:#facc15"></i>Goleiro</span><span><i style="background:#2563eb"></i>Defesa</span><span><i style="background:#dc2626"></i>Meio</span><span><i style="background:#111;border:1px solid #f6d77a"></i>Ataque</span></div></div></div>`;
+  } else if (u.tab === "reg") {
+    body = `<div class="st-row"><div class="st-pitchbox">${stPitch(m, "", { dots: false, markers: stMarkers(m) })}<p class="st-hint">${m === "campo" ? "Linhas do campo" : "Linhas da quadra"}</p></div>
+      <div class="st-info"><div class="st-meas">${D.medidas.map(([n, t, d]) => `<div><b>${n}</b><span><strong>${esc(t)}</strong> · ${esc(d)}</span></div>`).join("")}</div><p class="small muted">${esc(D.tam)}</p></div></div>
+      <div class="st-rules">${D.regras.map(([t, x], i) => `<details><summary><b>${i + 1}</b>${esc(t)}</summary><p>${esc(x)}</p></details>`).join("")}</div>`;
+  } else if (u.tab === "quiz") {
+    const Q = D.quiz, i = u.qi[m], done = i >= Q.length;
+    if (done) body = `<div class="st-quiz"><h3>Fim do quiz</h3><p class="st-score">${u.qs[m]} / ${Q.length}</p><p>${u.qs[m] === Q.length ? "Perfeito! Você domina o assunto." : u.qs[m] >= Q.length * 0.6 ? "Muito bem! Revise as regras que errou." : "Vale a pena rever as posições e as regras e tentar de novo."}</p><button class="btn btn-gold" data-action="studyQuizReset">Refazer</button></div>`;
+    else { const q = Q[i], ans = u.qa[m]; body = `<div class="st-quiz"><small class="muted">Pergunta ${i + 1} de ${Q.length}</small><h3>${esc(q.q)}</h3><div class="st-opts">${q.o.map((o, j) => `<button class="st-opt ${ans === null ? "" : j === q.a ? "ok" : j === ans ? "bad" : ""}" data-action="studyAns" data-i="${j}" ${ans === null ? "" : "disabled"}>${esc(o)}</button>`).join("")}</div>${ans === null ? "" : `<p class="st-exp">${ans === q.a ? "Certo! " : "Quase. "}${esc(q.e)}</p><button class="btn btn-gold" data-action="studyNext">${i + 1 >= Q.length ? "Ver resultado" : "Próxima"}</button>`}</div>`; }
+  } else {
+    body = `<p class="muted" style="margin-bottom:14px">Materiais prontos para baixar, imprimir ou mandar no grupo do time.</p><div class="st-pdfs">${ST_PDF.map(([f, md, , t, d]) => `<a class="st-pdf" href="estudos/${f}.pdf" download="Chute de Ouro - ${esc(t)}.pdf" target="_blank" rel="noopener"><span class="st-pdfi" style="background:${ST[md].cor}">PDF</span><b>${esc(t)}</b><small>${esc(d)}</small><em>Baixar</em></a>`).join("")}</div>`;
+  }
+  return `<div class="st-wrap"><div class="st-top"><div class="chips">${["campo", "quadra"].map((x) => `<button class="chip big ${x === m ? "on" : ""}" data-action="studyMode" data-v="${x}">${ST[x].nome}</button>`).join("")}</div></div>
+    <div class="st-tabs">${tabs.map(([k, t]) => `<button class="${u.tab === k ? "on" : ""}" data-action="studyTab" data-v="${k}">${t}</button>`).join("")}</div>${body}</div>`;
+}
+function studyRedraw() { renderPubStudy(); const a = $("#app"); if (a && !a.hidden && ui.view === "study") renderView(); }
+function renderPubStudy() { const b = $("#pubStudy"); if (b) b.innerHTML = studyHTML(); }
+VIEWS.study = { render() { return `<div class="card">${studyHTML()}</div>`; } };
+Actions.studyMode = (el) => { stU().mode = el.dataset.v; studyRedraw(); };
+Actions.studyTab = (el) => { stU().tab = el.dataset.v; studyRedraw(); };
+Actions.studyForm = (el) => { const u = stU(); u.form[u.mode] = el.dataset.v; studyRedraw(); };
+Actions.studyPos = (el) => { const u = stU(); u.pos[u.mode] = el.dataset.k; studyRedraw(); };
+Actions.studyAns = (el) => { const u = stU(), m = u.mode; if (u.qa[m] !== null) return; const j = Number(el.dataset.i); u.qa[m] = j; if (j === ST[m].quiz[u.qi[m]].a) u.qs[m]++; studyRedraw(); };
+Actions.studyNext = () => { const u = stU(), m = u.mode; u.qi[m]++; u.qa[m] = null; studyRedraw(); };
+Actions.studyQuizReset = () => { const u = stU(), m = u.mode; u.qi[m] = 0; u.qs[m] = 0; u.qa[m] = null; studyRedraw(); };
+{ const _rp4 = renderPublic; renderPublic = function () { _rp4(); renderPubStudy(); }; }
+for (const r of ["diretoria", "comissao", "atleta", "responsavel"]) { const mn = MENUS[r]; if (mn && !mn.some((x) => x[0] === "study")) { const i = mn.findIndex((x) => x[0] === "profile"); mn.splice(i >= 0 ? i : mn.length, 0, ["study", "📚", "Estudos"]); } }
+for (const r of ["diretoria", "comissao", "responsavel"]) { const g = (MENU_GROUPS[r] || []).find((x) => x[0] === "treinos"); if (g && !g[2].includes("study")) g[2].push("study"); }
+
+/** Documento HTML completo (A4) para gerar os PDFs de estudo. kind: pos | reg */
+function studyDoc(mode, kind) {
+  const D = ST[mode], logo = window.STUDY_LOGO || "logo-dark.png", cor = D.cor;
+  const css = `@page{size:A4;margin:12mm}*{box-sizing:border-box}body{margin:0;font-family:Arial,Helvetica,sans-serif;color:#1b1b1b;font-size:11.5pt;line-height:1.45;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .cover{height:272mm;background:#0b0b0b;color:#fff;border-radius:6mm;padding:16mm;display:flex;flex-direction:column;justify-content:space-between;page-break-after:always;border-bottom:3mm solid #f6d77a}
+  .cover img.lg{width:38mm}.cover h1{font-size:34pt;line-height:1.05;margin:6mm 0 4mm;color:#f6d77a}.cover h2{font-size:15pt;font-weight:400;margin:0;color:#ddd}.cover .pit{width:92mm;align-self:center;filter:drop-shadow(0 6px 10px rgba(0,0,0,.5))}.cover small{color:#aaa;font-size:9.5pt}
+  h2.t{page-break-after:avoid;background:#0b0b0b;color:#f6d77a;padding:3.5mm 5mm;border-radius:3mm;font-size:16pt;margin:0 0 5mm;border-left:2.5mm solid ${cor}}h3{margin:0}.br{page-break-before:always}
+  .row{display:flex;gap:6mm;align-items:flex-start}.row .pit{flex:0 0 66mm}.row .pit svg{width:100%}.grow{flex:1}
+  .pc{border:1px solid #ddd;border-left:2.5mm solid var(--c);border-radius:3mm;padding:4mm 5mm;margin-bottom:5mm;page-break-inside:avoid;background:#fafafa}
+  .pc .h{display:flex;gap:4mm;align-items:center;margin-bottom:2mm}.badge{min-width:15mm;text-align:center;padding:2mm 0;border-radius:2mm;font-weight:700;font-size:11pt}
+  .pc h3{font-size:14pt}.pc .r{color:#555;font-size:10pt}.pc h4{margin:3mm 0 1mm;font-size:9.5pt;text-transform:uppercase;letter-spacing:.08em;color:#8a6d00}.pc ul{margin:0;padding-left:5mm}.pc p{margin:0}
+  .tags span{display:inline-block;background:#fff3c4;border:1px solid #e8cf73;border-radius:99px;padding:.7mm 3mm;margin:0 1.5mm 1.5mm 0;font-size:9.5pt}
+  .box{border:1px dashed #b8a24a;background:#fffbe9;border-radius:3mm;padding:4mm 5mm;margin:4mm 0;page-break-inside:avoid}.box b{color:#8a6d00}
+  .meas{display:grid;grid-template-columns:1fr;gap:2mm}.meas div{display:flex;gap:3mm;align-items:center;font-size:10.5pt}.meas i{flex:0 0 7mm;height:7mm;border-radius:50%;background:#facc15;border:1px solid #111;text-align:center;font-style:normal;font-weight:800;line-height:7mm;font-size:9.5pt}
+  .rule{display:flex;gap:4mm;margin-bottom:3.2mm;page-break-inside:avoid}.rule b.n{flex:0 0 9mm;height:9mm;border-radius:50%;background:#0b0b0b;color:#f6d77a;text-align:center;line-height:9mm;font-size:10.5pt}.rule h3{font-size:12pt;margin-bottom:.5mm}.rule p{margin:0;font-size:10.8pt}
+  .q{margin-bottom:1.8mm;page-break-inside:avoid}.q b{display:block;margin-bottom:1mm}.q span{display:block;margin-left:5mm;font-size:10.3pt;line-height:1.3}.ans{font-size:9pt;columns:2}.ans div{margin-bottom:1.2mm}
+  .card2{display:inline-block;width:14mm;height:20mm;border-radius:2mm;vertical-align:middle;margin-right:3mm;box-shadow:0 1px 3px rgba(0,0,0,.4)}
+  .foot{margin-top:1mm;color:#777;font-size:9pt;text-align:center}.chk li{list-style:none;margin-bottom:2mm}.chk li:before{content:"\\2610  ";font-size:13pt}.chk{padding-left:0}
+  .fm{display:flex;gap:4mm}.fm div{flex:1;text-align:center;font-size:9.5pt}.fm svg{width:100%}`;
+  const head = (t, s) => `<div class="cover"><div><img class="lg" src="${logo}" alt=""><h1>${t}</h1><h2>${s}</h2></div>${stPitch(mode, kind === "pos" ? Object.keys(D.forms)[0] : "", { dots: kind === "pos", live: false }).replace('class="st-pitch"', 'class="pit"')}<small>Material de estudo do Chute de Ouro FC · Formando atletas, construindo sonhos!</small></div>`;
+  const foot = '<div class="foot">Chute de Ouro FC · Material educativo gratuito · As regras podem variar conforme o regulamento de cada competição e categoria.</div>';
+  const quiz = (n) => `<h2 class="t">Teste seus conhecimentos</h2>${D.quiz.map((q, i) => `<div class="q"><b>${i + 1}. ${esc(q.q)}</b>${q.o.map((o, j) => `<span>(&nbsp;&nbsp;) ${"abcd"[j]}) ${esc(o)}</span>`).join("")}</div>`).join("")}<div class="box"><b>Gabarito:</b><div class="ans">${D.quiz.map((q, i) => `<div><b>${i + 1}. ${"abcd"[q.a]})</b> ${esc(q.e)}</div>`).join("")}</div></div>${foot}`;
+  let h = `<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><title>${D.nome}</title><style>${css}</style></head><body>`;
+  if (kind === "pos") {
+    h += head("Posições " + (mode === "campo" ? "no campo" : "na quadra"), "Guia visual: o que cada jogador faz em " + (mode === "campo" ? "campo (11 contra 11)" : "quadra (5 contra 5)"));
+    h += `<div><h2 class="t">Como o time se organiza</h2><p>${mode === "campo" ? "No futebol de campo cada time tem 11 jogadores: 1 goleiro e 10 de linha. Eles se organizam em setores: <b>defesa</b>, <b>meio-campo</b> e <b>ataque</b>. A forma como o time se espalha é a <b>formação</b>, escrita em números (da defesa para o ataque)." : "No futsal cada time tem 5 jogadores: 1 goleiro e 4 de linha. Como a quadra é pequena, todo mundo defende e todo mundo ataca. A forma como o time se espalha é o <b>sistema tático</b>, escrito em números."}</p>
+      <div class="row" style="margin-top:5mm"><div class="pit">${stPitch(mode, Object.keys(D.forms)[0], { live: false })}</div><div class="grow"><div class="box"><b>Como ler o desenho</b><br>Cada círculo é um jogador, com a abreviação da posição. <b>Amarelo</b>: goleiro · <b>Azul</b>: defesa · <b>Vermelho</b>: meio · <b>Preto e dourado</b>: ataque.</div><div class="box"><b>Atenção!</b><br>Posição não é prisão. O bom jogador entende a função, mas se mexe, troca de lugar e ajuda o companheiro.</div></div></div></div>`;
+    h += `<div><h2 class="t">Funções de cada posição</h2>${Object.keys(D.pos).map((k) => { const P = D.pos[k]; return `<div class="pc" style="--c:${P.cor}"><div class="h"><span class="badge" style="background:${P.cor};color:${P.cor === "#111111" ? "#f6d77a" : P.cor === "#facc15" ? "#111" : "#fff"}">${k}</span><div><h3>${esc(P.n)}</h3><div class="r">${esc(P.r)}</div></div></div><h4>O que faz</h4><ul>${P.f.map((x) => `<li>${esc(x)}</li>`).join("")}</ul><h4>Qualidades</h4><div class="tags">${P.q.map((x) => `<span>${esc(x)}</span>`).join("")}</div><h4>Dica de treino</h4><p>${esc(P.d)}</p><h4>Erro comum</h4><p>${esc(P.e)}</p></div>`; }).join("")}</div>`;
+    h += `<div><h2 class="t">Formações e sistemas</h2><div class="fm">${Object.keys(D.forms).map((f) => `<div>${stPitch(mode, f, { live: false })}<b style="font-size:13pt">${f}</b><br>${esc(D.forms[f].d)}</div>`).join("")}</div>
+      <div class="box"><b>Dica do treinador:</b> não existe formação certa para todos. Escolha a que combina com o grupo de atletas e ensine bem as funções.</div>
+      <h2 class="t" style="margin-top:6mm">Checklist do atleta</h2><ul class="chk"><li>Sei qual é a minha posição e a função dela.</li><li>Falo com meus companheiros durante o jogo.</li><li>Volto para marcar quando o time perde a bola.</li><li>Respeito o árbitro e o adversário.</li><li>Levo chuteira, caneleira e garrafa d'água.</li></ul></div>`;
+    h += `<div class="br">${quiz()}</div>`;
+  } else {
+    h += head("Regras " + (mode === "campo" ? "do campo" : "da quadra (futsal)"), "Guia visual das regras principais, em linguagem simples");
+    h += `<div><h2 class="t">As linhas e as medidas</h2><div class="row"><div class="pit">${stPitch(mode, "", { dots: false, markers: stMarkers(mode), live: false })}</div><div class="grow"><div class="meas">${D.medidas.map(([n, t, d]) => `<div><i>${n}</i><span><b>${esc(t)}</b>: ${esc(d)}</span></div>`).join("")}</div><div class="box">${esc(D.tam)}</div></div></div>
+      <h2 class="t" style="margin-top:5mm">Cartões do árbitro</h2><p><span class="card2" style="background:#facc15"></span><b>Amarelo:</b> advertência. <br><span class="card2" style="background:#dc2626;margin-top:3mm"></span><b>Vermelho:</b> expulsão. Dois amarelos no mesmo jogo viram um vermelho.</p></div>`;
+    const half = Math.ceil(D.regras.length / 2);
+    const rl = (arr, off) => arr.map(([t, x], i) => `<div class="rule"><b class="n">${i + off + 1}</b><div><h3>${esc(t)}</h3><p>${esc(x)}</p></div></div>`).join("");
+    h += `<div><h2 class="t">Regras essenciais</h2>${rl(D.regras, 0)}<div class="box"><b>Lembre-se:</b> a regra mais importante é jogar limpo e respeitar todo mundo.</div></div>`;
+    h += `<div class="br">${quiz()}</div>`;
+  }
+  return h + "</body></html>";
+}
 
 /* ---------- nossos números (público) ---------- */
 async function loadNums() {
