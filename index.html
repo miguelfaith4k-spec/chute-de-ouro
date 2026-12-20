@@ -7528,22 +7528,22 @@ function tnMatch(t, m, admin) {
   const done = m.sa !== null && m.sa !== undefined && m.sb !== null && m.sb !== undefined, W = tnWinner(m), A = m.a ? tnName(t, m.a) : (m.r > 0 ? "A definir" : "Folga"), B = m.b ? tnName(t, m.b) : (m.r > 0 ? "A definir" : "Folga");
   const cls = (id) => (done && W === id ? "win" : "");
   if (m.r === 0 && t.format === "mata" && (!m.a || !m.b)) { const who = m.a || m.b; return `<div class="tn-m bye"><span class="tn-t win">${esc(who ? tnName(t, who) : "—")}</span><small class="tn-d" style="grid-column:auto">avança direto</small></div>`; }
-  return `<div class="tn-m ${m.live ? "live" : ""}"><span class="tn-t ${cls(m.a)}">${esc(A)}</span><b class="tn-s">${done ? `${m.sa} <i>x</i> ${m.sb}` : "x"}</b><span class="tn-t r ${cls(m.b)}">${esc(B)}</span>${m.live ? '<em class="tn-live">AO VIVO</em>' : ""}${m.date ? `<small class="tn-d">${fmtDate(m.date)}</small>` : ""}${done && (m.ya || m.yb || m.ra || m.rb) ? `<small class="tn-d"><i class="tn-cy"></i>${m.ya || 0} x ${m.yb || 0} · <i class="tn-cr"></i>${m.ra || 0} x ${m.rb || 0}</small>` : ""}${done && m.sa === m.sb && W ? `<small class="tn-d">Pênaltis: ${esc(tnName(t, W))}</small>` : ""}${admin && m.a && m.b ? `<button class="btn btn-xs" data-action="tnScore" data-t="${t.id}" data-m="${m.id}">Placar</button>` : ""}</div>`;
+  return `<div class="tn-m ${m.live ? "live" : ""}"><span class="tn-t ${cls(m.a)}">${esc(A)}</span><b class="tn-s">${done ? `${m.sa} <i>x</i> ${m.sb}` : "x"}</b><span class="tn-t r ${cls(m.b)}">${esc(B)}</span>${m.live ? '<em class="tn-live">AO VIVO</em>' : ""}${m.date ? `<small class="tn-d">${fmtDate(m.date)}</small>` : ""}${done && (m.ya || m.yb || m.ra || m.rb) ? `<small class="tn-d"><i class="tn-cy"></i>${m.ya || 0} x ${m.yb || 0} · <i class="tn-cr"></i>${m.ra || 0} x ${m.rb || 0}</small>` : ""}${done && m.sa === m.sb && W ? `<small class="tn-d">Pênaltis: ${esc(tnName(t, W))}</small>` : ""}${admin && m.a && m.b ? `<button class="btn btn-xs" data-action="tnScore" data-t="${t.id}" data-m="${m.id}">Placar</button>` : ""}${admin && t.format === "liga" ? `<button class="btn btn-xs" title="Editar confronto" data-action="tnGame" data-t="${t.id}" data-m="${m.id}">✏️</button>` : ""}</div>`;
 }
 function tnHTML(t, admin) {
   if (t.format === "mata") {
     const ms = tnResolve(t), R = Math.max(...ms.map((m) => m.r)) + 1;
     return `<div class="tn-bracket">${Array.from({ length: R }, (_, r) => `<div class="tn-col"><h4>${tnRoundName(t, r)}</h4>${ms.filter((m) => m.r === r).sort((a, b) => a.i - b.i).map((m) => tnMatch(t, m, admin)).join("")}</div>`).join("")}</div><h4 class="tn-rh">Classificação</h4>${tnTableHTML(t)}`;
   }
-  const rounds = [...new Set(t.fx.map((m) => m.r))].sort((a, b) => a - b);
-  return `<div class="tn-wrap"><div>${tnTableHTML(t)}</div><div class="tn-games">${rounds.map((r) => `<h4>${r + 1}ª rodada</h4>${t.fx.filter((m) => m.r === r).map((m) => tnMatch(t, m, admin)).join("")}`).join("")}</div></div>`;
+  const mx = Math.max(-1, ...t.fx.map((m) => m.r)), rounds = Array.from({ length: Math.max(mx + 1, t.rounds || 0) }, (_, i) => i);
+  return `<div class="tn-wrap"><div>${tnTableHTML(t)}</div><div class="tn-games">${rounds.map((r) => `<h4>${r + 1}ª rodada</h4>${t.fx.filter((m) => m.r === r).map((m) => tnMatch(t, m, admin)).join("") || '<p class="muted small">Jogos ainda não definidos.</p>'}`).join("")}</div></div>`;
 }
 function tnChampion(t) {
   if (t.format === "mata") { const ms = tnResolve(t), f = ms.find((m) => m.r === Math.max(...ms.map((x) => x.r))); const w = f && tnWinner(f); return w ? tnName(t, w) : null; }
   const all = t.fx.length && t.fx.every((m) => m.sa !== null && m.sa !== undefined && m.sb !== null && m.sb !== undefined); return all ? tnTable(t)[0].n : null;
 }
 function renderPubTn() {
-  const sec = $("#torneios"), box = $("#pubTn"), nav = $("#navTn"); if (!sec || !box) return; const l = tnList();
+  const sec = $("#torneios"), box = $("#pubTn"), nav = $("#navTn"); if (!sec || !box) return; const l = tnList().filter((x) => x.open !== false);
   sec.hidden = !l.length; if (nav) nav.hidden = !l.length; if (!l.length) return;
   if (!l.some((t) => t.id === ui.tnSel)) ui.tnSel = l[l.length - 1].id; const t = l.find((x) => x.id === ui.tnSel), ch = tnChampion(t);
   box.innerHTML = `${l.length > 1 ? `<div class="chips tn-chips">${[...l].reverse().map((x) => `<button class="chip ${x.id === t.id ? "on" : ""}" data-action="tnPick" data-t="${x.id}">${esc(x.name)}${x.x1 ? " · X1" : ""}</button>`).join("")}</div>` : ""}<h3 class="tn-title">${esc(t.name)}</h3>${ch ? `<div class="tn-champ">Campeão: <b>${esc(ch)}</b></div>` : ""}${tnHTML(t, false)}`;
@@ -7554,22 +7554,30 @@ VIEWS.tournaments = {
   render() {
     const l = tnList(), dir = Auth.isDir();
     return `<div class="toolbar"><span class="grow muted small">Torneios internos aparecem no site para todo mundo acompanhar. Só a diretoria lança placares.</span>${dir ? '<button class="btn btn-gold" data-action="tnNew">+ Novo torneio</button><button class="btn" data-action="x1New">⚔️ Novo X1</button>' : ""}</div>
-    ${[...l].reverse().map((t) => `<div class="card" style="margin-bottom:18px"><div class="toolbar"><h3 class="grow" style="margin:0">${esc(t.name)} <span class="tag">${t.x1 ? "X1 · " : ""}${t.format === "mata" ? "Mata-mata" : "Pontos corridos"}</span></h3>${dir ? `<button class="btn btn-xs" data-action="tnCfg" data-t="${t.id}">⚙️ Pontuação</button><button class="btn btn-xs btn-danger" data-action="tnDel" data-t="${t.id}">Excluir</button>` : ""}</div>${tnChampion(t) ? `<div class="tn-champ">Campeão: <b>${esc(tnChampion(t))}</b></div>` : ""}${tnHTML(t, dir)}</div>`).join("") || '<div class="empty">Nenhum torneio criado.</div>'}`;
+    ${[...l].reverse().map((t) => `<div class="card" style="margin-bottom:18px"><div class="toolbar"><h3 class="grow" style="margin:0">${esc(t.name)} <span class="tag">${t.open === false ? "RASCUNHO · " : ""}${t.x1 ? "X1 · " : ""}${t.format === "mata" ? "Mata-mata" : "Pontos corridos"}</span></h3>${dir ? `<button class="btn btn-xs ${t.open === false ? "btn-gold" : ""}" data-action="tnOpen" data-t="${t.id}">${t.open === false ? "🔓 Abrir campeonato" : "🔒 Ocultar do público"}</button>${t.format === "liga" ? `<button class="btn btn-xs" data-action="tnSort" data-t="${t.id}">🎲 Rodadas/sorteio</button><button class="btn btn-xs" data-action="tnGame" data-t="${t.id}">+ Jogo</button>` : ""}<button class="btn btn-xs" data-action="tnCfg" data-t="${t.id}">⚙️ Pontuação</button><button class="btn btn-xs btn-danger" data-action="tnDel" data-t="${t.id}">Excluir</button>` : ""}</div>${tnChampion(t) ? `<div class="tn-champ">Campeão: <b>${esc(tnChampion(t))}</b></div>` : ""}${tnHTML(t, dir)}</div>`).join("") || '<div class="empty">Nenhum torneio criado.</div>'}`;
   },
 };
+function tnLigaFx(ids, rounds, mode) {
+  if (mode === "manual") return [];
+  const o = mode === "sorteio" ? [...ids].sort(() => Math.random() - 0.5) : ids, base = tnRoundRobin(o), br = Math.max(...base.map((m) => m.r)) + 1, total = rounds || br, out = [];
+  for (let r = 0; r < total; r++) base.filter((m) => m.r === r % br).forEach((m, i) => { const sw = Math.floor(r / br) % 2; out.push({ id: r + "-" + i, r, a: sw ? m.b : m.a, b: sw ? m.a : m.b, sa: null, sb: null }); });
+  return out;
+}
 Actions.tnNew = () => {
   needDir(); const TL = tkList();
   openForm({ title: "Novo torneio interno", fields: [
     { name: "name", label: "Nome do torneio", required: true, value: "", full: true, placeholder: "Ex.: Copa Chute de Ouro 2027" },
     { name: "format", label: "Formato", type: "select", options: [["liga", "Pontos corridos (todos contra todos)"], ["mata", "Mata-mata (chaves)"]], value: "liga" },
     ...(TL.length ? [{ name: "tsel", label: "Times já criados (com jogadores e capitão)", type: "checks", options: TL.map((t) => [t.id, `${t.name} · ${t.players.length} jogadores`]), value: [], full: true }] : []),
+    { name: "rounds", label: "Total de rodadas (pontos corridos; vazio = todos contra todos 1 vez)", type: "number", value: "" },
+    { name: "mode", label: "Confrontos (pontos corridos)", type: "select", options: [["sorteio", "🎲 Sortear quem enfrenta quem"], ["ordem", "Na ordem da lista"], ["manual", "✍️ Manual (eu monto os jogos depois)"]], value: "sorteio" },
     { name: "teams", label: "Outros times, só pelo nome (um por linha)", type: "textarea", required: !TL.length, value: "", full: true, placeholder: "Sub-11 Areninha\nSub-11 Estádio\nSub-13 Areninha" }],
   async onSubmit(v) {
     const picked = TL.filter((t) => (v.tsel || []).includes(t.id)).map((t) => ({ name: t.name, tid: t.id }));
     const extra = [...new Set(String(v.teams || "").split("\n").map((x) => x.trim()).filter(Boolean))].filter((n) => !picked.some((p) => p.name === n)).map((n) => ({ name: n }));
     const all = [...picked, ...extra]; if (all.length < 3 || all.length > 16) throw new Error("Informe de 3 a 16 times (escolhidos mais digitados).");
     const teams = all.map((x, i) => Object.assign({ id: "t" + (i + 1) }, x)), ids = teams.map((x) => x.id);
-    await tnSave([...tnList(), { id: "tn_" + Date.now().toString(36), name: v.name.trim(), format: v.format, teams, fx: v.format === "mata" ? tnKnockout(ids) : tnRoundRobin(ids), created: todayISO() }]); closeModal(); toast("Torneio criado e já aparece no site.", "ok"); renderView();
+    await tnSave([...tnList(), { id: "tn_" + Date.now().toString(36), name: v.name.trim(), format: v.format, teams, rounds: v.format === "mata" ? undefined : (Math.round(Number(v.rounds)) || undefined), open: false, fx: v.format === "mata" ? tnKnockout(ids) : tnLigaFx(ids, Math.min(60, Math.round(Number(v.rounds)) || 0), v.mode), created: todayISO() }]); closeModal(); toast("Torneio criado como rascunho. Toque em “Abrir campeonato” para o público ver.", "ok"); renderView();
   } });
 };
 
@@ -7650,7 +7658,7 @@ Actions.x1New = () => {
     }
     const teams = ids.map((x, i) => ({ id: "t" + (i + 1), name: pubName(Store.get("athletes", x)), aid: x })), tids = teams.map((t) => t.id), fmt = v.format === "liga" ? "liga" : "mata";
     const nm = v.format === "duelo" && v.name.trim() === "X1" ? `X1: ${teams[0].name} x ${teams[1].name}` : v.name.trim();
-    await tnSave([...tnList(), { id: "tn_" + Date.now().toString(36), name: nm, format: fmt, x1: true, teams, fx: fmt === "mata" ? tnKnockout(tids) : tnRoundRobin(tids), created: todayISO() }]); closeModal(); toast("X1 criado e já aparece no site.", "ok"); renderView();
+    await tnSave([...tnList(), { id: "tn_" + Date.now().toString(36), name: nm, format: fmt, x1: true, open: false, teams, fx: fmt === "mata" ? tnKnockout(tids) : tnRoundRobin(tids), created: todayISO() }]); closeModal(); toast("X1 criado e já aparece no site.", "ok"); renderView();
   } });
 };
 { const _tv = VIEWS.tournaments.render; VIEWS.tournaments.render = function () { return tkSection(Auth.isDir()) + _tv.apply(this, arguments); }; }
@@ -7668,6 +7676,36 @@ Actions.tnCfg = (el) => {
   async onSubmit(v) {
     const n = {}; for (const k of ["win", "draw", "loss", "goal", "yellow", "red"]) { const x = Number(String(v[k]).replace(",", ".")); if (!isFinite(x) || Math.abs(x) > 99) throw new Error("Use números entre -99 e 99."); n[k] = x; }
     await tnSave(tnList().map((x) => (x.id === t.id ? Object.assign({}, x, { cfg: n }) : x))); closeModal(); toast("Pontuação atualizada. A tabela já foi recalculada.", "ok"); renderView();
+  } });
+};
+Actions.tnOpen = async (el) => {
+  needDir(); const t = tnList().find((x) => x.id === el.dataset.t); if (!t) return; const open = t.open === false;
+  await tnSave(tnList().map((x) => (x.id === t.id ? Object.assign({}, x, { open }) : x))); toast(open ? "Campeonato aberto: o público já vê a tabela." : "Campeonato oculto do público.", "ok"); renderView();
+};
+Actions.tnSort = (el) => {
+  needDir(); const t = tnList().find((x) => x.id === el.dataset.t); if (!t) return;
+  openForm({ title: "Rodadas e sorteio", fields: [
+    { name: "rounds", label: "Total de rodadas", type: "number", value: t.rounds || Math.max(0, ...t.fx.map((m) => m.r + 1)), hint: "Mais rodadas que o turno único repetem os confrontos (ida e volta)." },
+    { name: "mode", label: "O que fazer com os jogos", type: "select", options: [["keep", "Só ajustar o total de rodadas (manter jogos)"], ["sorteio", "🎲 Refazer sorteando (apaga placares)"], ["ordem", "Refazer na ordem da lista (apaga placares)"], ["manual", "Apagar jogos e montar à mão (apaga placares)"]], value: "keep", full: true }],
+  async onSubmit(v) {
+    const R = Math.round(Number(v.rounds)); if (!(R >= 1 && R <= 60)) throw new Error("Informe de 1 a 60 rodadas.");
+    let fx = t.fx;
+    if (v.mode !== "keep") { if (t.fx.some((m) => m.sa !== null && m.sa !== undefined) && !(await confirmDialog("Isso apaga os placares já lançados. Continuar?"))) return; fx = tnLigaFx(t.teams.map((x) => x.id), R, v.mode); }
+    else fx = t.fx.filter((m) => m.r < R);
+    await tnSave(tnList().map((x) => (x.id === t.id ? Object.assign({}, x, { rounds: R, fx }) : x))); closeModal(); toast("Rodadas atualizadas.", "ok"); renderView();
+  } });
+};
+Actions.tnGame = (el) => {
+  needDir(); const t = tnList().find((x) => x.id === el.dataset.t); if (!t) return; const m = el.dataset.m ? t.fx.find((x) => x.id === el.dataset.m) : null; if (el.dataset.m && !m) return;
+  const opts = t.teams.map((x) => [x.id, x.name]);
+  openForm({ title: m ? "Editar confronto" : "Novo jogo", fields: [
+    { name: "r", label: "Rodada", type: "number", value: m ? m.r + 1 : 1 }, { name: "a", label: "Time A", type: "select", options: opts, value: m ? m.a : t.teams[0].id }, { name: "b", label: "Time B", type: "select", options: opts, value: m ? m.b : t.teams[1].id },
+    ...(m ? [{ name: "del", label: "Excluir este jogo", type: "checkbox", value: false, full: true }] : [])],
+  async onSubmit(v) {
+    if (v.del) { await tnSave(tnList().map((x) => (x.id === t.id ? Object.assign({}, x, { fx: x.fx.filter((g) => g.id !== m.id) }) : x))); closeModal(); toast("Jogo excluído.", "ok"); renderView(); return; }
+    const r = Math.round(Number(v.r)) - 1; if (!(r >= 0 && r < 60)) throw new Error("Rodada inválida."); if (v.a === v.b) throw new Error("Escolha dois times diferentes.");
+    const fx = m ? t.fx.map((g) => (g.id === m.id ? Object.assign({}, g, { r, a: v.a, b: v.b }) : g)) : [...t.fx, { id: "g" + Date.now().toString(36), r, a: v.a, b: v.b, sa: null, sb: null }];
+    await tnSave(tnList().map((x) => (x.id === t.id ? Object.assign({}, x, { fx, rounds: Math.max(x.rounds || 0, r + 1) }) : x))); closeModal(); toast("Jogo salvo.", "ok"); renderView();
   } });
 };
 Actions.tnDel = async (el) => { needDir(); if (!(await confirmDialog("Excluir este torneio e todos os placares?"))) return; await tnSave(tnList().filter((t) => t.id !== el.dataset.t)); renderView(); toast("Torneio excluído.", "ok"); };
