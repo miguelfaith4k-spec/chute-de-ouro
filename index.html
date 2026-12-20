@@ -466,7 +466,7 @@ button.bd-row{cursor:pointer}
 </style>
 <style>html.cdo-wait body>*:not(#app):not(script):not(style):not(#toasts){visibility:hidden}html.cdo-wait body{background:#0a0a0a}</style>
 <script>try{if(!location.hash&&localStorage.getItem("cdo-auth")){document.documentElement.classList.add("cdo-wait");setTimeout(function(){document.documentElement.classList.remove("cdo-wait")},7000)}}catch(e){}</script>
-<style>/* site público enxuto: seções ocultas (dados e painéis continuam) */#comunicados,#resultados,#calendario,#elenco,#equipe{display:none!important}</style>
+<style>/* site público enxuto: seções ocultas (dados e painéis continuam) */#comunicados,#resultados,#calendario,#elenco{display:none!important}</style>
 </head>
 <body>
 <a class="sr-only" href="#inicio">Pular para o conteúdo</a>
@@ -483,6 +483,7 @@ button.bd-row{cursor:pointer}
       <a href="#historia">História</a>
       <a href="#bases">Bases</a>
       <a href="#loja">Uniforme</a>
+      <a href="#equipe">Equipe</a>
       <a href="#caixa">Caixa</a>
       <a href="#patrocinadores">Patrocinadores</a>
     </nav>
@@ -5618,9 +5619,9 @@ function renderPublicTeam() {
 }
 VIEWS.team = {
   render() {
-    needDir(); const ppl = [...state.team].sort((a, b) => (Number(a.order) || 99) - (Number(b.order) || 99));
-    return `<div class="toolbar"><span class="grow muted small">Quem aparece na seção “Nossa equipe” do site.</span><button class="btn btn-gold" data-action="tmAdd">+ Adicionar pessoa</button></div>
-    ${TEAM_GROUPS.map((g) => `<h4 style="margin:14px 0 8px">${g}</h4><div class="list">${ppl.filter((p) => (p.group || "Diretoria") === g).map((p) => `<div class="item">${avatar(p.name, p.photo, 44)}<div style="flex:1"><b>${esc(p.name)}</b><div class="small muted">${esc(p.role || "")}${p.order ? " · ordem " + esc(p.order) : ""}</div></div><button class="btn btn-xs" data-action="tmEdit" data-id="${p.id}">Editar</button><button class="btn btn-xs btn-danger" data-action="tmDel" data-id="${p.id}">✕</button></div>`).join("") || '<div class="muted small">Ninguém cadastrado.</div>'}</div>`).join("")}`;
+    const dir = Auth.isDir(); const ppl = [...state.team].sort((a, b) => (Number(a.order) || 99) - (Number(b.order) || 99));
+    return `<div class="toolbar"><span class="grow muted small">${dir ? "Quem aparece na seção “Nossa equipe” do site." : "Nossa equipe. Só a diretoria pode alterar."}</span>${dir ? '<button class="btn btn-gold" data-action="tmAdd">+ Adicionar pessoa</button>' : ""}</div>
+    ${TEAM_GROUPS.map((g) => `<h4 style="margin:14px 0 8px">${g}</h4><div class="list">${ppl.filter((p) => (p.group || "Diretoria") === g).map((p) => `<div class="item">${avatar(p.name, p.photo, 44)}<div style="flex:1"><b>${esc(p.name)}</b><div class="small muted">${esc(p.role || "")}${p.order ? " · ordem " + esc(p.order) : ""}</div></div>${dir ? `<button class="btn btn-xs" data-action="tmEdit" data-id="${p.id}">Editar</button><button class="btn btn-xs btn-danger" data-action="tmDel" data-id="${p.id}">✕</button>` : ""}</div>`).join("") || '<div class="muted small">Ninguém cadastrado.</div>'}</div>`).join("")}`;
   },
 };
 const tmFields = (p = {}) => [{ name: "name", label: "Nome", required: true, value: p.name || "" }, { name: "role", label: "Cargo / função", required: true, value: p.role || "", placeholder: "Ex.: Presidente · Treinador Sub-14" },
@@ -6173,6 +6174,8 @@ Actions.uoUse = async (el) => {
   await Store.save("uniforms", Object.assign({}, o, { inUse, inUseAt: nowISO() }), { silent: true });
   await shopLoadTaken(); toast(inUse ? `Camisa ${o.number} marcada como em uso. O número fica ocupado.` : `Camisa ${o.number} marcada como não usada. O número foi liberado.`, "ok"); renderView();
 };
+
+{ for (const [r, after] of [["comissao", "uniCatalog"], ["atleta", "uniCatalog"], ["responsavel", "uniCatalog"]]) { const m = MENUS[r]; if (m && !m.some((x) => x[0] === "team")) { const i = m.findIndex((x) => x[0] === after); m.splice(i >= 0 ? i + 1 : m.length, 0, ["team", "🧑‍💼", "Equipe"]); } } }
 
 /* =====================================================================
    EVENTOS GLOBAIS E BOOT
