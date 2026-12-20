@@ -6004,6 +6004,15 @@ Actions.sgWa = (el) => { needDir(); const s = Store.get("signups", el.dataset.id
   if (!c) return toast("Acesso não encontrado em Credenciais & Acessos.", "err"); Actions.credWa({ dataset: { id: c.id } }); };
 Actions.sgCard = (el) => { const s = Store.get("signups", el.dataset.id); const a = s && Store.get("athletes", s.athleteId); if (a) Actions.idCard({ dataset: { id: a.id } }); else toast("Atleta não encontrado.", "err"); };
 
+/* ---------------- Carteirinha em destaque no painel do atleta e do responsável ---------------- */
+VIEWS.mycard = {
+  render() {
+    const list = visibleAthletes(); if (!list.length) return '<div class="empty">Nenhum atleta vinculado ainda.</div>';
+    return `<div class="alert info small" style="margin-bottom:14px">🪪 Esta é a carteirinha com QR Code. Mostre o QR ao treinador na chegada para registrar a presença. Ele é só deste atleta e nunca muda.</div>` + list.map(qrCard).join("");
+  },
+};
+{ for (const [r, after] of [["atleta", "profile"], ["responsavel", "myathletes"]]) { const m = MENUS[r]; if (m && !m.some((x) => x[0] === "mycard")) { const i = m.findIndex((x) => x[0] === after); m.splice(i >= 0 ? i + 1 : 0, 0, ["mycard", "🪪", "Minha Carteirinha"]); } } }
+
 /* =====================================================================
    EVENTOS GLOBAIS E BOOT
    ===================================================================== */
