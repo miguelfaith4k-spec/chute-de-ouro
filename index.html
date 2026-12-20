@@ -5559,6 +5559,7 @@ const cashSum = (t) => state.treasury.filter((e) => e.type === t).reduce((s, e) 
 function renderPublicCash() {
   const list = $("#pubCashList"); if (!list) return; const inn = cashSum("entrada"), out = cashSum("saida"); const rows = state.treasury.filter((e) => e.public !== false).sort((a, b) => String(b.date).localeCompare(String(a.date))).slice(0, 15);
   list.innerHTML = `<div class="kpis"><div class="kpi"><small>Saldo atual</small><b>${brl(inn - out)}</b></div><div class="kpi"><small>Entradas</small><b>${brl(inn)}</b></div><div class="kpi"><small>Saídas</small><b>${brl(out)}</b></div></div>
+    ${salesCardHTML()}
     <h4 style="margin:16px 0 8px">Últimas movimentações</h4><div class="list">${rows.map((e) => `<div class="item"><div><b>${e.type === "entrada" ? "➕" : "➖"} ${esc(e.desc)}</b><div class="small muted">${fmtDate(e.date)}${e.category ? " · " + esc(e.category) : ""}</div></div><b style="color:${e.type === "entrada" ? "#22c55e" : "#ef4444"}">${e.type === "entrada" ? "+" : "−"} ${brl(e.amount)}</b></div>`).join("") || '<div class="empty">Ainda não há movimentações.</div>'}</div>
     <p class="small muted" style="margin-top:10px">Valores lançados pela diretoria depois de conferir no banco. Transparência com quem apoia o projeto.</p>`;
   const d = $("#pubCashDonate"); if (d && !d.dataset.ready) { d.dataset.ready = "1"; d.innerHTML = `<div class="card gold" style="text-align:center"><h3>💛 Ajude o Chute de Ouro</h3><p class="small muted" style="margin:8px 0 16px">Sua contribuição ajuda a manter o projeto e vai direto para o caixa do time, que você acompanha aqui ao lado.</p><button class="btn btn-gold btn-lg" data-action="contribOpen">Contribua</button></div>`; }
@@ -5573,6 +5574,7 @@ VIEWS.treasury = {
     needDir(); const inn = cashSum("entrada"), out = cashSum("saida"); const rows = [...state.treasury].sort((a, b) => String(b.date).localeCompare(String(a.date)) || String(b.createdAt || "").localeCompare(String(a.createdAt || "")));
     return `<div class="toolbar"><span class="grow muted small">O saldo aparece no site, na seção “Caixa do time”. Vendas de uniforme marcadas como pagas entram sozinhas.</span><button class="btn btn-gold" data-action="tsAdd">+ Lançamento</button></div>
     <div class="kpis"><div class="kpi"><small>Saldo</small><b>${brl(inn - out)}</b></div><div class="kpi"><small>Entradas</small><b>${brl(inn)}</b></div><div class="kpi"><small>Saídas</small><b>${brl(out)}</b></div></div>
+    ${salesCardHTML()}
     <div class="list" style="margin-top:14px">${rows.map((e) => `<div class="item"><div style="flex:1"><b>${e.type === "entrada" ? "➕" : "➖"} ${esc(e.desc)}</b> ${e.public === false ? '<span class="tag">Privado</span>' : ""}<div class="small muted">${fmtDate(e.date)}${e.category ? " · " + esc(e.category) : ""}</div></div><b style="color:${e.type === "entrada" ? "#22c55e" : "#ef4444"}">${e.type === "entrada" ? "+" : "−"} ${brl(e.amount)}</b><button class="btn btn-xs btn-danger" data-action="tsDel" data-id="${e.id}">✕</button></div>`).join("") || '<div class="empty">Nenhum lançamento.</div>'}</div>`;
   },
 };
@@ -6177,24 +6179,24 @@ Actions.uoUse = async (el) => {
 
 { for (const [r, after] of [["comissao", "uniCatalog"], ["atleta", "uniCatalog"], ["responsavel", "uniCatalog"]]) { const m = MENUS[r]; if (m && !m.some((x) => x[0] === "team")) { const i = m.findIndex((x) => x[0] === after); m.splice(i >= 0 ? i + 1 : m.length, 0, ["team", "🧑‍💼", "Equipe"]); } } }
 
-/** Quadro de números das camisas: verde = livre, vermelho = ocupado. A diretoria também toca num número livre para reservá-lo (e de novo para liberar). */
-function uniNumGrid() {
-  if (!ui.numLoaded) { ui.numLoaded = true; shopLoadTaken(); }
-  const dir = Auth.isDir(), blocked = (shopCfg().blocked || []).map(Number), taken = uniTaken(); let free = 0;
-  const cells = Array.from({ length: 99 }, (_, i) => i + 1).map((n) => {
-    const b = blocked.includes(n), t = taken.includes(n); if (!t) free++;
-    const st = b ? "background:#7a5a00;color:#fff;border-color:#c9a227" : t ? "background:#5c1a1a;color:#ffb4b4;border-color:#a33" : "background:#12351f;color:#9be3b0;border-color:#2e7d4f";
-    return `<button type="button" ${dir ? `data-action="numToggle" data-n="${n}"` : "disabled"} title="${b ? "Reservado pela diretoria" : t ? "Ocupado" : "Livre"}" style="${st};border:1px solid;border-radius:8px;min-width:42px;padding:6px 0;font-weight:800;${t && !dir ? "opacity:.85" : ""}">${n}</button>`;
-  }).join("");
-  return `<div class="card" style="margin-top:14px"><h4 style="margin:0 0 4px">🔢 Números das camisas</h4><p class="small muted" style="margin:0 0 10px">${free} livres de 99. <span style="color:#9be3b0">■ livre</span> · <span style="color:#ffb4b4">■ ocupado</span>${dir ? ' · <span style="color:#e0b840">■ reservado por você</span>. Toque num número livre para reservar, ou num reservado para liberar. Número de pedido pago se libera em Loja de Uniformes → "Esta camisa está sendo usada?" → Não.' : ""}</p><div style="display:flex;flex-wrap:wrap;gap:6px">${cells}</div></div>`;
+/** "VENDAS DE CAMISA": só conta pedidos que a diretoria marcou como pagos (cada um vira uma entrada "uni_<id>" no caixa). */
+function shirtSales() {
+  const paid = state.treasury.filter((e) => e.type === "entrada" && String(e.id || "").startsWith("uni_"));
+  return { n: paid.length, total: paid.reduce((s, e) => s + Number(e.amount || 0), 0) };
 }
-Actions.numToggle = async (el) => {
-  needDir(); const n = Number(el.dataset.n), blocked = (shopCfg().blocked || []).map(Number);
-  if (!blocked.includes(n) && uniTaken().includes(n)) return toast(`O número ${n} já está em um pedido. Para liberar, use Loja de Uniformes → "Esta camisa está sendo usada?" → Não.`, "err");
-  const list = blocked.includes(n) ? blocked.filter((x) => x !== n) : [...blocked, n].sort((a, b) => a - b);
-  await Store.save("settings", { shop: Object.assign({}, S().shop || {}, { blocked: list }) }); await shopLoadTaken(); toast(blocked.includes(n) ? `Número ${n} liberado.` : `Número ${n} reservado.`, "ok"); renderView();
+function salesCardHTML() {
+  const s = shirtSales();
+  return `<div class="card gold" style="margin:16px 0 4px"><h4 style="margin:0 0 8px">👕 VENDAS DE CAMISA</h4><div class="kpis" style="margin:0"><div class="kpi"><small>Valor vendido</small><b>${brl(s.total)}</b></div><div class="kpi"><small>Camisas pagas</small><b>${s.n}</b></div></div><p class="small muted" style="margin:10px 0 0">Só entra aqui o que a diretoria confirmou como pago. O valor atualiza sozinho quando um pedido é marcado ou desmarcado como pago.</p></div>`;
+}
+VIEWS.cashInfo = {
+  render() {
+    const rows = state.treasury.filter((e) => e.public !== false).sort((a, b) => String(b.date).localeCompare(String(a.date))).slice(0, 15);
+    const inn = state.treasury.filter((e) => e.public !== false && e.type === "entrada").reduce((s, e) => s + Number(e.amount || 0), 0), out = state.treasury.filter((e) => e.public !== false && e.type === "saida").reduce((s, e) => s + Number(e.amount || 0), 0);
+    return `<div class="kpis"><div class="kpi"><small>Saldo atual</small><b>${brl(inn - out)}</b></div><div class="kpi"><small>Entradas</small><b>${brl(inn)}</b></div><div class="kpi"><small>Saídas</small><b>${brl(out)}</b></div></div>${salesCardHTML()}
+    <h4 style="margin:16px 0 8px">Últimas movimentações</h4><div class="list">${rows.map((e) => `<div class="item"><div><b>${e.type === "entrada" ? "➕" : "➖"} ${esc(e.desc)}</b><div class="small muted">${fmtDate(e.date)}${e.category ? " · " + esc(e.category) : ""}</div></div><b style="color:${e.type === "entrada" ? "#22c55e" : "#ef4444"}">${brl(e.amount)}</b></div>`).join("") || '<div class="muted small">Sem movimentações.</div>'}</div>`;
+  },
 };
-{ const _r = VIEWS.uniCatalog.render.bind(VIEWS.uniCatalog); VIEWS.uniCatalog.render = () => { const h = _r(), k = '<div class="grid g2" style="margin-top:14px">'; const i = h.indexOf(k); return i < 0 ? h : h.slice(0, i) + uniNumGrid() + h.slice(i); }; }
+{ for (const r of ["comissao", "atleta", "responsavel"]) { const m = MENUS[r]; if (m && !m.some((x) => x[0] === "cashInfo")) { const i = m.findIndex((x) => x[0] === "team"); m.splice(i >= 0 ? i + 1 : m.length, 0, ["cashInfo", "💰", "Caixa do time"]); } } }
 
 /* =====================================================================
    EVENTOS GLOBAIS E BOOT
