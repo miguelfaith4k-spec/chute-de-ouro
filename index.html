@@ -575,7 +575,15 @@ section.block .icon-badge{display:none}
 .side-nav button.nav-group-h.has-active:not(.open){color:var(--gold)}
 .side-nav .chev{width:8px;height:8px;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:rotate(45deg);transition:transform .15s;margin-right:4px;opacity:.7}
 .side-nav .nav-group-h.open .chev{transform:rotate(-135deg)}
-.side-nav .nav-sub{margin:2px 0 6px 14px;padding-left:8px;border-left:1px solid var(--line);display:grid;gap:1px}
+.side-nav .nav-sub-wrap{display:grid;grid-template-rows:0fr;opacity:0;transition:grid-template-rows .24s ease,opacity .2s ease}
+.side-nav .nav-sub-wrap.open{grid-template-rows:1fr;opacity:1;padding:2px 0 6px}
+.side-nav .nav-sub-wrap:not(.open) .nav-sub{visibility:hidden;transition:visibility 0s .24s}
+.side-nav .nav-sub{min-height:0;overflow:hidden;margin:0 0 0 14px;padding-left:8px;border-left:1px solid var(--line);display:grid;gap:1px;align-content:start}
+.side-nav button{transition:background .15s,color .15s,transform .1s}
+.side-nav button:active{transform:scale(.97)}
+.side-nav .nav-group-h .chev{transition:transform .24s ease}
+@keyframes viewIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+#view.fx{animation:viewIn .26s ease-out}
 .side-nav .nav-sub button.sub{font-size:13.5px;font-weight:500;padding:8px 10px}
 
 .group-photo{margin:0 0 22px;border-radius:10px;overflow:hidden;border:1px solid var(--line);background:#111}
@@ -4017,7 +4025,7 @@ function closeApp() { $("#app").hidden = true; document.body.style.overflow = ""
 Actions.openApp = () => openApp();
 Actions.backToSite = () => closeApp();
 Actions.toggleSide = () => { $("#side").classList.toggle("open"); $("#app").classList.toggle("menu-open", $("#side").classList.contains("open")); };
-Actions.nav = (el) => { ui.view = el.dataset.view; ui.navOpen = null; $("#side").classList.remove("open"); $("#app").classList.remove("menu-open"); renderApp(); $("#view").scrollTop = 0; };
+Actions.nav = (el) => { ui.view = el.dataset.view; ui.navOpen = null; { const v = $("#view"); v.classList.remove("fx"); void v.offsetWidth; v.classList.add("fx"); } $("#side").classList.remove("open"); $("#app").classList.remove("menu-open"); renderApp(); $("#view").scrollTop = 0; };
 /* Menu lateral agrupado por tema (hoje só a diretoria; os outros perfis seguem com a lista simples). */
 const MENU_GROUPS = { diretoria: [
   ["__", null, ["overview"]],
@@ -4027,6 +4035,21 @@ const MENU_GROUPS = { diretoria: [
   ["comunicacao", "💬 Comunicação", ["contacts", "bulletins", "notices"]],
   ["loja", "🛍️ Loja e dinheiro", ["shop", "uniCatalog", "stock", "treasury", "raffles"]],
   ["site", "🖼️ Site e relatórios", ["content", "team", "impact", "backup"]],
+  ["__", null, ["profile"]],
+], comissao: [
+  ["__", null, ["coachHome"]],
+  ["pessoas", "👥 Pessoas", ["athletes", "signups", "contacts"]],
+  ["treinos", "⚽ Treinos e jogos", ["schedule", "attendance", "qrcall", "lineups", "matches", "stats"]],
+  ["atleta", "📈 Acompanhamento", ["points", "evaluations", "evolution", "achievements", "highlights", "health", "injuries", "retention", "reports"]],
+  ["comunicacao", "💬 Comunicação", ["bulletins", "notices"]],
+  ["loja", "🛍️ Loja e clube", ["uniCatalog", "shop", "raffles", "team", "cashInfo"]],
+  ["__", null, ["profile"]],
+], responsavel: [
+  ["__", null, ["myathletes", "mycard"]],
+  ["treinos", "⚽ Treinos e jogos", ["schedule", "attendance", "lineups", "matches"]],
+  ["atleta", "📈 Acompanhamento", ["mypoints", "evolution", "achievements", "highlights", "reports", "schoolcards", "consents"]],
+  ["comunicacao", "💬 Comunicação", ["bulletins", "news"]],
+  ["loja", "🛍️ Loja e clube", ["uniCatalog", "team", "cashInfo"]],
   ["__", null, ["profile"]],
 ] };
 function renderSideNav() {
@@ -4043,10 +4066,14 @@ function renderSideNav() {
   $("#sideNav").innerHTML = gs.filter(([, , l]) => l.length).map(([id, title, l]) => {
     if (!title) return l.map((m) => btn(m)).join("");
     const isOpen = open === id, act = l.some((m) => m[0] === ui.view);
-    return `<button class="nav-group-h ${isOpen ? "open" : ""} ${act ? "has-active" : ""}" data-action="navGroup" data-g="${id}" aria-expanded="${isOpen}"><span>${title}</span><i class="chev"></i></button>${isOpen ? `<div class="nav-sub">${l.map((m) => btn(m, true)).join("")}</div>` : ""}`;
+    return `<button class="nav-group-h ${isOpen ? "open" : ""} ${act ? "has-active" : ""}" data-action="navGroup" data-g="${id}" aria-expanded="${isOpen}"><span>${title}</span><i class="chev"></i></button><div class="nav-sub-wrap ${isOpen ? "open" : ""}" data-for="${id}"><div class="nav-sub">${l.map((m) => btn(m, true)).join("")}</div></div>`;
   }).join("");
 }
-Actions.navGroup = (el) => { const g = el.dataset.g; ui.navOpen = ui.navShown === g ? "" : g; renderSideNav(); };
+Actions.navGroup = (el) => {
+  const g = el.dataset.g, was = el.classList.contains("open"); ui.navShown = was ? "" : g; ui.navOpen = ui.navShown;
+  $$("#sideNav .nav-group-h").forEach((b) => { const on = !was && b.dataset.g === g; b.classList.toggle("open", on); b.setAttribute("aria-expanded", on); });
+  $$("#sideNav .nav-sub-wrap").forEach((w) => w.classList.toggle("open", !was && w.dataset.for === g));
+};
 function renderApp() {
   const me = Auth.me(); if (!me) return closeApp();
   $("#sideRole").textContent = ROLE_LABEL[me.role];
