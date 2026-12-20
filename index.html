@@ -646,6 +646,15 @@ body:has(#app:not([hidden])) .snow,body:has(#app:not([hidden])) #xmasLights{disp
 .cc .st{display:grid;grid-template-columns:1fr 1fr;gap:3px 16px;font-size:.85rem;padding:0 8px}.cc .st b{font-size:1.05rem;margin-right:3px}
 .cc .ft{display:flex;justify-content:space-between;font-size:.66rem;letter-spacing:.1em;text-transform:uppercase;opacity:.8;margin-top:auto}.cc .ft .up{color:#15803d;font-weight:800}.cc .ft .dn{color:#b91c1c;font-weight:800}.cc.especial .ft .up{color:#4ade80}
 .cc-edit{position:absolute;right:10px;top:10px;z-index:2;opacity:.9}
+
+/* eleição */
+.el-t{margin:0 0 10px;font-size:1.25rem}
+.el-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px}
+.el-c{position:relative;text-align:center;padding:16px 10px 14px;border:1px solid var(--line);border-radius:16px;background:rgba(255,255,255,.03);display:flex;flex-direction:column;align-items:center;gap:6px}
+.el-ph{width:84px;height:84px;border-radius:50%;overflow:hidden;background:#1b1b1b;border:2px solid rgba(246,215,122,.5);display:grid;place-items:center;font-weight:700;color:var(--gold);font-size:1.4rem}.el-ph img{width:100%;height:100%;object-fit:cover}
+.el-c b{font-size:.92rem;line-height:1.25}.el-c.mine{border-color:#22c55e;background:rgba(34,197,94,.08)}.el-c.win{border-color:var(--gold);background:linear-gradient(160deg,rgba(246,215,122,.18),rgba(246,215,122,.03));box-shadow:0 0 24px rgba(246,215,122,.2)}
+.el-bar{width:100%;height:6px;border-radius:99px;background:rgba(255,255,255,.1);overflow:hidden}.el-bar i{display:block;height:100%;background:var(--gold)}
+.el-tag{font-size:.68rem;font-weight:700;padding:2px 9px;border-radius:99px;background:#22c55e;color:#06260f}.el-tag.gold{background:var(--gold);color:#111}
 /* torneios */
 .tn-chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}.tn-chips .chip{padding:8px 16px;border-radius:99px;border:1px solid var(--line);background:rgba(255,255,255,.04);color:inherit;font:inherit;font-size:.88rem;cursor:pointer}.tn-chips .chip.on{background:var(--gold);color:#111;border-color:var(--gold);font-weight:700}.tn-m.bye{grid-template-columns:1fr auto;opacity:.75}.tn-title{margin:0 0 10px;font-size:1.3rem}
 .tn-champ{display:inline-block;margin:0 0 14px;padding:8px 16px;border-radius:99px;background:linear-gradient(90deg,#f6d77a,#c9a227);color:#111;font-weight:600}
@@ -945,6 +954,14 @@ if(c.state==="running")start();else if(c.resume){c.resume().then(start).catch(fu
       <div class="sec-head"><span class="eyebrow">Os craques</span><h2>Nosso elenco</h2><p>Escolha a base para ver os atletas, em ordem alfabética.</p></div>
       <div class="toolbar" style="justify-content:center;margin-bottom:18px"><label for="rosterBase" class="muted small">Escolha a base</label><select id="rosterBase" data-change="rosterBase" aria-label="Escolha a base"></select></div>
       <div id="pubRoster"></div>
+    </div>
+  </section>
+
+  <!-- CRAQUE DO MÊS -->
+  <section class="block alt" id="craque" hidden>
+    <div class="container">
+      <div class="sec-head"><span class="eyebrow">Eleição</span><h2>Craque do mês</h2><p>Os responsáveis escolhem, a diretoria divulga o resultado aqui.</p></div>
+      <div id="pubEl"></div>
     </div>
   </section>
 
@@ -7504,6 +7521,77 @@ Actions.tnScore = (el) => {
   } });
 };
 { const mn = MENUS.diretoria; if (mn && !mn.some((x) => x[0] === "tournaments")) { const i = mn.findIndex((x) => x[0] === "matches"); mn.splice(i >= 0 ? i + 1 : mn.length, 0, ["tournaments", "🏆", "Torneios internos"]); } const g = MENU_GROUPS.diretoria.find((x) => x[0] === "treinos"); if (g && !g[2].includes("tournaments")) g[2].push("tournaments"); }
+
+
+/* ===================== ELEIÇÃO: CRAQUE DO MÊS ===================== */
+const elCfg = () => S().election || null;
+function elCand(c, o) {
+  o = o || {};
+  return `<article class="el-c ${o.mine ? "mine" : ""} ${o.win ? "win" : ""}"><div class="el-ph">${c.p ? `<img src="${esc(c.p)}" alt="" loading="lazy" data-fallback="hide">` : esc(initials(c.n))}</div><b>${esc(c.n)}</b>${o.bar !== undefined ? `<div class="el-bar"><i style="width:${o.bar}%"></i></div><small>${o.votes} voto(s) · ${o.bar}%</small>` : ""}${o.btn || ""}${o.mine ? '<span class="el-tag">Seu voto</span>' : ""}${o.win ? '<span class="el-tag gold">Craque do mês</span>' : ""}</article>`;
+}
+function electionHTML(mode) {
+  const e = elCfg(); if (!e || !e.candidates || !e.candidates.length) return "";
+  const me = Auth.me(), resp = me && me.role === "responsavel";
+  if (e.open) {
+    if (resp && (ui.myVote === undefined || ui.myVoteEl !== e.id)) loadMyVote(e.id);
+    const cta = resp ? `<p class="muted small" style="margin:0 0 14px">Toque em "Votar" no seu candidato. Você pode mudar o voto até a votação fechar. Só quem é responsável vota, uma vez por conta.</p>`
+      : me ? '<p class="muted small" style="margin:0 0 14px">A votação é feita pelas contas de responsáveis.</p>'
+      : '<p style="margin:0 0 14px"><button class="btn btn-gold" data-action="loginChoose">Entrar como responsável para votar</button></p>';
+    return `<h3 class="el-t">${esc(e.title)} <span class="tag ok">Votação aberta</span></h3>${cta}<div class="el-grid">${e.candidates.map((c) => elCand(c, { mine: ui.myVote === c.id, btn: resp ? `<button class="btn btn-gold btn-xs" data-action="elVote" data-id="${c.id}">${ui.myVote === c.id ? "Votado" : "Votar"}</button>` : "" })).join("")}</div>`;
+  }
+  const res = e.res || {}, total = Object.values(res).reduce((s, n) => s + n, 0), w = e.winner;
+  if (!w) return "";
+  return `<h3 class="el-t">${esc(e.title)} <span class="tag">Resultado</span></h3><div class="el-grid">${[...e.candidates].sort((a, b) => (res[b.id] || 0) - (res[a.id] || 0)).map((c) => elCand(c, { win: c.id === w.id, votes: res[c.id] || 0, bar: total ? Math.round(((res[c.id] || 0) / total) * 100) : 0 })).join("")}</div><p class="muted small" style="margin-top:12px">${total} voto(s) no total.</p>`;
+}
+async function loadMyVote(id) {
+  ui.myVote = null; ui.myVoteEl = id; try { if (Cloud.ready && Cloud.sb) { const { data } = await Cloud.sb.rpc("my_vote", { p_election: id }); ui.myVote = data || null; if (ui.view === "vote") renderView(); } } catch (e) { /* silencioso */ }
+}
+Actions.elVote = async (el) => {
+  const e = elCfg(); if (!e || !e.open) return toast("Votação encerrada.", "err");
+  if (!(Cloud.ready && Cloud.sb && navigator.onLine)) return toast("Sem conexão com a internet. Tente de novo.", "err");
+  const { error } = await Cloud.sb.rpc("cast_vote", { p_election: e.id, p_candidate: el.dataset.id });
+  if (error) return toast(error.message.replace(/^.*?: /, ""), "err");
+  ui.myVote = el.dataset.id; toast("Voto registrado. Obrigado!", "ok"); renderView();
+};
+VIEWS.vote = { render() { const h = electionHTML(); return `<div class="card">${h || '<div class="empty">Nenhuma votação aberta no momento.</div>'}</div>`; } };
+function renderPubEl() { const sec = $("#craque"), box = $("#pubEl"); if (!sec || !box) return; const h = electionHTML(); sec.hidden = !h; box.innerHTML = h; }
+{ const _rp6 = renderPublic; renderPublic = function () { _rp6(); renderPubEl(); }; }
+VIEWS.election = {
+  render() {
+    const e = elCfg(), dir = Auth.isDir();
+    return `<div class="toolbar"><span class="grow muted small">Eleição aberta aos responsáveis. O voto é secreto e só a diretoria vê a apuração.</span>${dir ? '<button class="btn btn-gold" data-action="elNew">+ Nova eleição</button>' : ""}</div>
+    ${e ? `<div class="card"><div class="toolbar"><h3 class="grow" style="margin:0">${esc(e.title)} ${e.open ? '<span class="tag ok">Aberta</span>' : '<span class="tag">Encerrada</span>'}</h3>${dir && e.open ? '<button class="btn btn-xs" data-action="elTotals">Ver apuração</button><button class="btn btn-xs btn-gold" data-action="elClose">Encerrar e divulgar</button>' : ""}${dir ? '<button class="btn btn-xs btn-danger" data-action="elDel">Excluir</button>' : ""}</div>${electionHTML()}</div>` : '<div class="empty">Nenhuma eleição criada.</div>'}`;
+  },
+};
+Actions.elNew = () => {
+  needDir(); const ok = state.athletes.filter((a) => /^(sim|autoriz)/i.test(String(a.imageConsent || "")) || imageOk(a));
+  if (ok.length < 2) return toast("É preciso ter ao menos 2 atletas com autorização de imagem.", "err");
+  const mes = new Date().toLocaleDateString("pt-BR", { month: "long", year: "numeric" });
+  openForm({ title: "Nova eleição: craque do mês", fields: [
+    { name: "title", label: "Título", value: "Craque do mês · " + mes, required: true, full: true },
+    { name: "cands", label: "Candidatos (só atletas com autorização de imagem)", type: "checks", options: ok.map((a) => [a.id, a.name]), value: [], full: true }],
+  async onSubmit(v) {
+    const ids = v.cands || []; if (ids.length < 2) throw new Error("Escolha ao menos 2 candidatos.");
+    const cands = ids.map((id) => { const a = Store.get("athletes", id); return { id, n: a.name, p: a.photo && !/^data:/.test(a.photo) ? a.photo : "" }; });
+    await Store.save("settings", { election: { id: "el_" + Date.now().toString(36), title: v.title.trim(), open: true, candidates: cands } }); ui.myVote = undefined; closeModal(); toast("Votação aberta. Os responsáveis já podem votar.", "ok"); renderView();
+  } });
+};
+async function elRpcTotals() { if (!(Cloud.ready && Cloud.sb)) throw new Error("Sem conexão com o servidor."); const { data, error } = await Cloud.sb.rpc("election_totals", { p_election: elCfg().id }); if (error) throw new Error(error.message); return data || {}; }
+Actions.elTotals = async () => {
+  needDir(); try { const t = await elRpcTotals(), e = elCfg(), tot = Object.values(t).reduce((s, n) => s + n, 0); openModal(`<div class="modal-head"><h3>Apuração parcial</h3></div><div class="list">${[...e.candidates].sort((a, b) => (t[b.id] || 0) - (t[a.id] || 0)).map((c) => `<div class="item"><b>${esc(c.n)}</b><span class="tag">${t[c.id] || 0} voto(s)</span></div>`).join("")}</div><p class="muted small" style="margin-top:10px">${tot} voto(s) até agora. Esta tela é só da diretoria.</p>`); } catch (e) { toast(e.message, "err"); }
+};
+Actions.elClose = async () => {
+  needDir(); const e = elCfg(); if (!e) return;
+  try {
+    const t = await elRpcTotals(), tot = Object.values(t).reduce((s, n) => s + n, 0); if (!tot) return toast("Ainda não há votos para encerrar.", "err");
+    const top = [...e.candidates].sort((a, b) => (t[b.id] || 0) - (t[a.id] || 0)); if ((t[top[0].id] || 0) === (t[top[1].id] || 0) && !(await confirmDialog("Há empate no primeiro lugar. Encerrar mesmo assim? O primeiro da lista será divulgado como craque.", { ok: "Encerrar", danger: false }))) return;
+    if (!(await confirmDialog(`Encerrar a votação e divulgar ${top[0].n} como craque do mês?`, { ok: "Encerrar", danger: false }))) return;
+    await Store.save("settings", { election: Object.assign({}, e, { open: false, res: t, winner: { id: top[0].id, n: top[0].n, p: top[0].p } }) }); toast("Resultado divulgado no site.", "ok"); renderView();
+  } catch (er) { toast(er.message, "err"); }
+};
+Actions.elDel = async () => { needDir(); if (!(await confirmDialog("Excluir esta eleição? O resultado some do site."))) return; await Store.save("settings", { election: null }); ui.myVote = undefined; renderView(); toast("Eleição excluída.", "ok"); };
+{ const mn = MENUS.diretoria; if (mn && !mn.some((x) => x[0] === "election")) { const i = mn.findIndex((x) => x[0] === "tournaments"); mn.splice(i >= 0 ? i + 1 : mn.length, 0, ["election", "🗳️", "Craque do mês"]); } const g = MENU_GROUPS.diretoria.find((x) => x[0] === "atleta"); if (g && !g[2].includes("election")) g[2].push("election"); }
+{ const mn = MENUS.responsavel; if (mn && !mn.some((x) => x[0] === "vote")) { const i = mn.findIndex((x) => x[0] === "cards"); mn.splice(i >= 0 ? i + 1 : mn.length, 0, ["vote", "🗳️", "Craque do mês"]); } const g = MENU_GROUPS.responsavel.find((x) => x[0] === "atleta"); if (g && !g[2].includes("vote")) g[2].push("vote"); }
 
 /* ---------- nossos números (público) ---------- */
 async function loadNums() {
