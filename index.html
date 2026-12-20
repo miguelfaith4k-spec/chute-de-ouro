@@ -7076,15 +7076,18 @@ function renderPubBday() {
 /* ---------- nossos números (público) ---------- */
 function renderPubNum() {
   const box = $("#pubNum"), sec = $("#numeros"); if (!box || !sec) return; const n = S().numbers || {};
-  const cards = [[n.atl, "Atletas atendidos"], [n.trn, "Treinos realizados"], [n.pres, "Presenças registradas"], [state.matches.length, "Jogos disputados"], [state.bases.length, "Bases de treino"]].filter(([v]) => Number(v) > 0).slice(0, 4);
+  const cards = [[2026, "Ano de fundação", 1], [n.atl, "Atletas atendidos"], [n.trn, "Treinos realizados"], [n.pres, "Presenças registradas"], [state.matches.length, "Jogos disputados"], [state.bases.length, "Bases de treino"]].filter(([v]) => Number(v) > 0).slice(0, 4);
   sec.hidden = !(Number(n.atl) > 0); if (sec.hidden) return;
-  box.innerHTML = cards.map(([v, l]) => `<div class="num-card"><b data-to="${Number(v)}">${Number(v)}</b><span>${l}</span></div>`).join("");
+  box.innerHTML = cards.map(([v, l, c]) => `<div class="num-card"><b data-to="${Number(v)}" ${c ? 'data-plain="1"' : ""}>${Number(v)}</b><span>${l}</span></div>`).join("");
   if (!("IntersectionObserver" in window) || matchMedia("(prefers-reduced-motion:reduce)").matches) return;
-  const io = new IntersectionObserver((es) => es.forEach((e) => { if (!e.isIntersecting) return; io.unobserve(e.target); const el = e.target, to = Number(el.dataset.to), t0 = performance.now(); (function f(t) { const k = Math.min(1, (t - t0) / 1400); el.textContent = Math.round(to * (1 - Math.pow(1 - k, 3))).toLocaleString("pt-BR"); if (k < 1) requestAnimationFrame(f); })(t0); }), { threshold: 0.4 });
+  const io = new IntersectionObserver((es) => es.forEach((e) => { if (!e.isIntersecting) return; io.unobserve(e.target); const el = e.target, to = Number(el.dataset.to), t0 = performance.now(); (function f(t) { const k = Math.min(1, (t - t0) / 1400); const q = Math.round(to * (1 - Math.pow(1 - k, 3))); el.textContent = el.dataset.plain ? String(q) : q.toLocaleString("pt-BR"); if (k < 1) requestAnimationFrame(f); })(t0); }), { threshold: 0.4 });
   box.querySelectorAll("b").forEach((b) => { b.textContent = "0"; io.observe(b); });
 }
 { const _rp3 = renderPublic; renderPublic = function () { _rp3(); renderPubNum(); }; }
 { const _oa2 = openApp; openApp = function (v) { _oa2(v); setTimeout(bdaySync, 5000); }; }
+{ let _bt = null; const kick = () => { clearTimeout(_bt); _bt = setTimeout(() => bdaySync(), 4000); };
+  for (const m of ["save", "remove"]) { const o = Store[m]; Store[m] = function (col) { const r = o.apply(this, arguments); if (Auth.isDir() && ["athletes", "trainings", "attendance"].includes(col)) Promise.resolve(r).then(kick, () => {}); return r; }; }
+  setInterval(() => { if (!document.hidden && Auth.isDir()) bdaySync(); }, 60000); }
 
 
 /* ---- painel: regras, dias sem treino, geração ---- */
