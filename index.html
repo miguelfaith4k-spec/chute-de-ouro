@@ -5960,22 +5960,45 @@ VIEWS.signups = {
     needStaff(); const tab = ui.sub.signups || "pendente"; const all = sgList().sort((a, b) => String(b.createdAt || "").localeCompare(String(a.createdAt || "")));
     const list = all.filter((x) => (tab === "todos" ? true : x.status === tab));
     const tabs = [["pendente", "Pendentes"], ["aprovado", "Aprovadas"], ["descartado", "Descartadas"], ["todos", "Todas"]];
-    return `<div class="alert info small" style="margin-bottom:14px">📝 As inscrições do formulário chegam aqui como <b>pendentes</b>. Confira os dados e clique em <b>Aprovar</b> para criar o atleta, ou em <b>Descartar</b>. Nada entra no elenco sem a diretoria aprovar. CPF e RG ficam só na planilha.</div>
+    return `<div class="alert info small" style="margin-bottom:14px">📝 As inscrições do formulário chegam aqui como <b>pendentes</b>. Com a diretoria logada, elas são <b>aprovadas automaticamente</b>: o atleta entra no elenco (Sub pela data de nascimento), com acesso por senha e carteirinha com QR Code. Quem ficar pendente por erro pode ser aprovado à mão. CPF e RG ficam só na planilha.</div>
     <div class="toolbar"><div class="subtabs" style="margin:0">${tabs.map(([s, l]) => `<button class="tab ${tab === s ? "active" : ""}" data-action="subtab" data-v="signups" data-s="${s}">${l}${s === "pendente" ? ` (${sgPending().length})` : ""}</button>`).join("")}</div></div>
     <div class="list">${list.map((x) => { const k = sgKnown(x); return `<div class="item" style="align-items:flex-start"><div style="flex:1;min-width:230px"><b>${esc(x.name)}</b> <span class="tag ${x.status === "aprovado" ? "ok" : x.status === "descartado" ? "" : "warn"}">${x.status === "pendente" ? "Pendente" : x.status === "aprovado" ? "Aprovada" : "Descartada"}</span>${k ? ' <span class="tag bad">Já está no elenco</span>' : ""}
       <div class="small muted">${x.birth ? fmtDate(x.birth) + " · " + esc(categoryOf(x.birth)) : "sem nascimento"} · ${esc(x.guardianName || x.motherName || x.fatherName || "sem responsável")}${x.guardianPhone ? " · " + esc(x.guardianPhone) : ""}</div>
       ${x.health || x.healthNotes ? `<div class="small" style="color:#fbbf24">⚕️ ${esc([x.health, x.healthNotes].filter(Boolean).join(" — "))}</div>` : ""}<div class="small muted">Formulário de ${esc(x.ts || "")}${x.trainingPlace ? " · local: " + esc(x.trainingPlace) : ""}</div></div>
-      <div class="row-actions">${x.status === "pendente" ? `${k ? "" : `<button class="btn btn-xs btn-gold" data-action="sgOk" data-id="${x.id}">✅ Aprovar</button>`}<button class="btn btn-xs btn-danger" data-action="sgNo" data-id="${x.id}">${k ? "Descartar (duplicado)" : "Descartar"}</button>` : `<button class="btn btn-xs" data-action="sgBack" data-id="${x.id}">Voltar a pendente</button>`}</div></div>`; }).join("") || '<div class="empty">Nenhuma inscrição aqui.</div>'}</div>`;
+      <div class="row-actions">${x.status === "pendente" ? `${k ? "" : `<button class="btn btn-xs btn-gold" data-action="sgOk" data-id="${x.id}">✅ Aprovar</button>`}<button class="btn btn-xs btn-danger" data-action="sgNo" data-id="${x.id}">${k ? "Descartar (duplicado)" : "Descartar"}</button>` : `${x.status === "aprovado" && x.athleteId ? `<button class="btn btn-xs btn-gold" data-action="sgCard" data-id="${x.id}">🪪 Carteirinha</button>` : ""}<button class="btn btn-xs" data-action="sgBack" data-id="${x.id}">Voltar a pendente</button>`}</div></div>`; }).join("") || '<div class="empty">Nenhuma inscrição aqui.</div>'}</div>`;
   },
 };
 Actions.sgOk = (el) => {
-  needStaff(); const s = Store.get("signups", el.dataset.id); if (!s) return; const pre = { name: s.name, birth: s.birth, base: s.base || "", gender: s.gender || "", school: s.school, grade: s.grade, guardianName: s.guardianName || s.motherName || s.fatherName || "", motherName: s.motherName, fatherName: s.fatherName, guardianPhone: s.guardianPhone, guardianPhone2: s.guardianPhone2, guardianEmail: s.guardianEmail, address: s.address, district: s.district, city: s.city, cep: s.cep, health: s.health, healthNotes: s.healthNotes, healthPlan: s.healthPlan };
+  needStaff(); const s = Store.get("signups", el.dataset.id); if (!s) return; const pre = { name: s.name, birth: s.birth, base: "", gender: s.gender || "", school: s.school, grade: s.grade, guardianName: s.guardianName || s.motherName || s.fatherName || "", motherName: s.motherName, fatherName: s.fatherName, guardianPhone: s.guardianPhone, guardianPhone2: s.guardianPhone2, guardianEmail: s.guardianEmail, address: s.address, district: s.district, city: s.city, cep: s.cep, health: s.health, healthNotes: s.healthNotes, healthPlan: s.healthPlan };
   openForm({ title: "Aprovar inscrição — escolha a base", intro: '<p class="small muted" style="margin-bottom:8px">Confira os dados, escolha a <b>base</b> e salve. A diretoria também cria os acessos do atleta e do responsável nesta etapa.</p>', fields: athleteFields(pre), size: "wide",
     async onSubmit(v) { if (sgKnown({ name: v.name, birth: v.birth })) throw new Error("Já existe um atleta com este nome e nascimento."); await saveAthleteForm(v, null); await Store.save("signups", Object.assign({}, s, { status: "aprovado", decidedAt: nowISO() }), { silent: true }); closeModal(); scheduleRender(); } });
 };
 Actions.sgNo = async (el) => { needStaff(); const s = Store.get("signups", el.dataset.id); if (!(await confirmDialog(`Descartar a inscrição de <b>${esc(s.name)}</b>?`, { ok: "Descartar" }))) return; await Store.save("signups", Object.assign({}, s, { status: "descartado", decidedAt: nowISO() }), { silent: true }); };
 Actions.sgBack = async (el) => { needStaff(); const s = Store.get("signups", el.dataset.id); await Store.save("signups", Object.assign({}, s, { status: "pendente", decidedAt: "" }), { silent: true }); };
 { for (const r of ["diretoria", "comissao"]) { const m = MENUS[r], i = m.findIndex((x) => x[0] === "athletes"); if (!m.some((x) => x[0] === "signups")) m.splice(i >= 0 ? i + 1 : 1, 0, ["signups", "📝", "Novas inscrições"]); } }
+
+/* ---------------- Aprovação automática (diretoria logada) ---------------- */
+let sgBusy = false;
+async function sgAuto() {
+  if (sgBusy || !Auth.me() || !Auth.isDir()) return; const todo = sgPending(); if (!todo.length) return; sgBusy = true; let ok = 0, dup = 0, fail = 0;
+  try {
+    for (const s of todo) {
+      try {
+        if (sgKnown(s)) { await Store.save("signups", Object.assign({}, s, { status: "descartado", note: "já estava no elenco", decidedAt: nowISO() }), { silent: true }); dup++; continue; }
+        const base = s.base && state.bases.some((b) => b.id === s.base) ? s.base : (state.bases.some((b) => b.id === "gererau") ? "gererau" : (sortedBases()[0] || {}).id) || "";
+        const rec = { points: 100, name: s.name, birth: s.birth, base, school: s.school || "", grade: s.grade || "", guardianName: s.guardianName || s.motherName || s.fatherName || "", motherName: s.motherName || "", fatherName: s.fatherName || "", guardianPhone: s.guardianPhone || "", guardianPhone2: s.guardianPhone2 || "", guardianEmail: norm(s.guardianEmail), address: s.address || "", district: s.district || "", city: s.city || "", cep: s.cep || "", health: s.health || "", healthNotes: s.healthNotes || "", healthPlan: s.healthPlan || "", guardianIds: [], userId: null };
+        const saved = await Store.save("athletes", rec, { silent: true });
+        await provisionLogins(saved);
+        await Store.save("signups", Object.assign({}, s, { status: "aprovado", auto: true, athleteId: saved.id, decidedAt: nowISO() }), { silent: true }); ok++;
+      } catch (e) { console.error(e); fail++; }
+    }
+  } finally { sgBusy = false; }
+  if (ok || dup || fail) { toast(`Inscrições: ${ok} atleta(s) criado(s) com acesso e carteirinha${dup ? `, ${dup} repetida(s) descartada(s)` : ""}${fail ? `, ${fail} com erro (ficaram pendentes)` : ""}.`, fail ? "err" : "ok"); scheduleRender(); }
+}
+Actions.sgAll = () => { needStaff(); sgAuto(); };
+{ const r0 = VIEWS.signups.render; VIEWS.signups.render = function () { setTimeout(sgAuto, 50); return r0.apply(this, arguments); }; }
+setInterval(() => { try { sgAuto(); } catch (e) {} }, 30000);
+Actions.sgCard = (el) => { const s = Store.get("signups", el.dataset.id); const a = s && Store.get("athletes", s.athleteId); if (a) Actions.idCard({ dataset: { id: a.id } }); else toast("Atleta não encontrado.", "err"); };
 
 /* =====================================================================
    EVENTOS GLOBAIS E BOOT
