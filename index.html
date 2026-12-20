@@ -559,6 +559,23 @@ section.block.alt{background:var(--bg2)}
 .tab{border-radius:6px;font-weight:600}
 .modal-box{border-radius:14px;border-color:var(--line)}
 section.block .icon-badge{display:none}
+/* como participar */
+.steps{list-style:none;display:grid;gap:12px;grid-template-columns:1fr;margin-bottom:14px}
+@media (min-width:800px){.steps{grid-template-columns:repeat(3,1fr)}}
+.steps li{display:flex;gap:14px;align-items:flex-start;padding:18px;border:1px solid var(--line);border-radius:10px;background:var(--card)}
+.steps li>b{flex:0 0 auto;width:28px;height:28px;border-radius:50%;border:1px solid var(--gold);color:var(--gold);display:grid;place-items:center;font-size:13px;font-weight:600}
+.steps h3{font-size:16px;font-weight:600;margin-bottom:4px}
+.steps p{color:var(--muted);font-size:14px}
+.take ul{list-style:none;display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.take li{padding:7px 14px;border:1px solid var(--line);border-radius:6px;color:var(--muted);font-size:14px}
+.faq{margin-top:30px;display:grid;gap:8px;max-width:760px}
+.faq details{border:1px solid var(--line);border-radius:10px;padding:0 16px;background:var(--card)}
+.faq summary{cursor:pointer;list-style:none;padding:14px 0;font-weight:600;display:flex;justify-content:space-between;gap:10px}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"+";color:var(--gold);font-size:20px;font-weight:400}
+.faq details[open] summary::after{content:"\2212"}
+.faq p{color:var(--muted);font-size:14.5px;padding-bottom:14px}
+
 /* loja compacta (2 colunas) */
 .uni-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 @media (min-width:900px){.uni-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}}
@@ -602,6 +619,7 @@ section.block .card.gold:hover{border-color:rgba(212,175,55,.4)}
     </a>
     <nav class="nav" id="nav" aria-label="Navegação principal">
       <a href="#inicio">Início</a>
+      <a href="#participar">Participe</a>
       <a href="#historia">História</a>
       <a href="#bases">Bases</a>
       <a href="#loja">Uniforme</a>
@@ -628,6 +646,26 @@ section.block .card.gold:hover{border-color:rgba(212,175,55,.4)}
       <div class="hero-cta">
         <a class="btn btn-outline" href="#bases">Conheça nossas bases</a>
         <button class="btn" id="installBtn" hidden>Instalar app</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- COMO PARTICIPAR -->
+  <section class="block" id="participar">
+    <div class="container">
+      <div class="sec-head"><span class="eyebrow">Como participar</span><h2>Futebol gratuito para formar atletas</h2><p>A participação no Chute de Ouro FC é gratuita. A única coisa paga é o uniforme.</p></div>
+      <ol class="steps">
+        <li><b>1</b><div><h3>Inscrição online</h3><p>Preencha o formulário de inscrição do atleta. É rápido e feito pelo celular.</p></div></li>
+        <li><b>2</b><div><h3>Treinos gratuitos</h3><p>Depois de aprovada a inscrição, o atleta passa a treinar na base definida pela diretoria.</p></div></li>
+        <li><b>3</b><div><h3>Uniforme</h3><p>É o único item pago. Escolha a camisa na seção de uniformes e pague por Pix.</p></div></li>
+      </ol>
+      <div class="take card"><h3>O que levar aos treinos</h3><ul><li>Chuteira</li><li>Caneleira</li><li>Garrafa d’água</li></ul></div>
+      <div class="hero-cta" style="justify-content:flex-start;margin-top:22px"><a class="btn btn-gold" id="formBtn" href="#participar" target="_blank" rel="noopener" hidden>Fazer inscrição</a><a class="btn" href="https://www.instagram.com/chute.deouroofc" target="_blank" rel="noopener">Siga no Instagram</a></div>
+      <div class="faq">
+        <details><summary>É gratuito?</summary><p>Sim. Participar e treinar é grátis. Só o uniforme é pago.</p></details>
+        <details><summary>Como faço a inscrição?</summary><p>A inscrição é feita online, pelo formulário de inscrição do atleta.</p></details>
+        <details><summary>O que o atleta precisa levar?</summary><p>Chuteira, caneleira e garrafa d’água.</p></details>
+        <details><summary>Onde são os treinos?</summary><p>Em duas bases em Itaitinga/CE: a Areninha Pedras e o Estádio Municipal Francisco Pereira da Silva (Gereraú). Veja os mapas na seção Bases.</p></details>
       </div>
     </div>
   </section>
@@ -733,6 +771,7 @@ section.block .card.gold:hover{border-color:rgba(212,175,55,.4)}
       <div>
         <h4>Acesso</h4>
         <ul>
+          <li><a href="https://www.instagram.com/chute.deouroofc" target="_blank" rel="noopener">Instagram</a></li>
           <li><button class="linkish" data-action="loginChoose">Entrar</button></li>
         </ul>
       </div>
@@ -3756,6 +3795,9 @@ function applyIdentity() {
 }
 
 /* ---------------- área pública ---------------- */
+const SITE_LINKS = { instagram: "https://www.instagram.com/chute.deouroofc", formUrl: "" /* link do formulário de inscrição online: cole aqui */ };
+const BASE_MAPS = [[/areninha/i, "https://maps.app.goo.gl/tujrWvagrXcLYQNE7"], [/est[aá]dio/i, "https://maps.app.goo.gl/jxLL2ZjYyXfS9ZGh9"]];
+const mapsFor = (b) => b.mapsUrl || ((BASE_MAPS.find(([re]) => re.test(b.name || "")) || [])[1] || "");
 function renderPublic() {
   const s = S();
   $("#aboutCards").innerHTML = `
@@ -3766,8 +3808,9 @@ function renderPublic() {
     <article class="card gold base-card"><span class="base-code">${esc(b.code || "")}</span><h3>${esc(b.name)}</h3>
       <div class="pin">${esc(b.place || "")}</div><p>${esc(b.description || "")}</p>
       ${b.schedule ? `<p class="small muted" style="margin-top:10px">🕒 ${esc(b.schedule)}</p>` : ""}
-      ${b.mapsUrl ? `<a class="btn btn-sm btn-outline" style="margin-top:14px" href="${esc(b.mapsUrl)}" target="_blank" rel="noopener">Ver no mapa</a>` : ""}
+      ${mapsFor(b) ? `<a class="btn btn-sm btn-outline" style="margin-top:14px" href="${esc(mapsFor(b))}" target="_blank" rel="noopener">Abrir no Maps</a>` : ""}
     </article>`).join("");
+  { const fb = $("#formBtn"); if (fb) { fb.hidden = !SITE_LINKS.formUrl; if (SITE_LINKS.formUrl) fb.href = SITE_LINKS.formUrl; } }
   $("#footBases").innerHTML = sortedBases().map((b) => `<li>${esc(b.code)} — ${esc(b.name)} (${esc(b.place)})</li>`).join("");
   const news = [...state.announcements].sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0) || String(b.date).localeCompare(String(a.date)));
   $("#pubNews").innerHTML = news.length ? news.map((n) => `
