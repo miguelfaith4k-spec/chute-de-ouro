@@ -6085,6 +6085,7 @@ async function bootApp() {
       await Auth.restore();
     }
     renderAll();
+    if (Auth.me() && (!location.hash || location.hash === "#")) openApp();   // já logado: abre direto no painel do perfil
   } catch (e) {
     console.error("Falha no boot", e);
     try { if (!sessionStorage.getItem("cdo_boot_retry")) { sessionStorage.setItem("cdo_boot_retry", "1"); localStorage.removeItem(LS_STATE); location.reload(); return; } } catch (_) { }
