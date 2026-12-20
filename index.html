@@ -464,7 +464,7 @@ button.bd-row{cursor:pointer}
 .team-photo{width:104px;height:104px;border-radius:50%;overflow:hidden;border:3px solid var(--gold);display:grid;place-items:center;font-weight:900;font-size:30px;background:#111;margin-bottom:6px}.team-photo img{width:100%;height:100%;object-fit:cover}
 .team-card .role{color:var(--gold);font-size:13px;font-weight:700}.team-card small{color:#a1a1aa}
 </style>
-<style>html.cdo-wait body>*:not(#app):not(script):not(style):not(#toasts){visibility:hidden}html.cdo-wait body{background:#0a0a0a}</style>
+<style>html.cdo-wait body>*:not(#app):not(script):not(style):not(#toasts):not(#cdoSplash):not(#cdoBar){visibility:hidden}html.cdo-wait body{background:#0a0a0a}</style>
 <script>try{if(!location.hash&&localStorage.getItem("cdo-auth")){document.documentElement.classList.add("cdo-wait");setTimeout(function(){document.documentElement.classList.remove("cdo-wait")},7000)}}catch(e){}</script>
 <style>/* animações só no site público (#site/#topbar); o painel (#app) não é afetado */
 #site .card,#site .team-card,#topbar .btn,#site .btn{transition:transform .25s ease,box-shadow .25s ease,border-color .25s ease}
@@ -475,10 +475,31 @@ button.bd-row{cursor:pointer}
 @media (hover:hover){#site .card:hover,#site .team-card:hover{transform:translateY(-6px);box-shadow:0 14px 30px rgba(212,175,55,.2);border-color:var(--gold)}#site .btn:hover,#topbar .btn:hover{transform:translateY(-2px);box-shadow:0 6px 16px rgba(212,175,55,.28)}}
 @media (hover:none){#site .card:active,#site .team-card:active{transform:translateY(-4px);box-shadow:0 10px 22px rgba(212,175,55,.2);border-color:var(--gold)}#site .btn:active,#topbar .btn:active{transform:translateY(-2px)}}
 </style>
+<style>/* tela de abertura, barra de progresso e esqueletos de carregamento */
+#cdoSplash{position:fixed;inset:0;z-index:99999;background:#09090b;display:grid;place-items:center;transition:opacity .4s ease;animation:cdoSplashSafe 0s 9s forwards}
+#cdoSplash.out{opacity:0;pointer-events:none}
+#cdoSplash .sp{display:grid;justify-items:center;gap:18px}
+#cdoSplash img{width:128px;height:128px;object-fit:contain;filter:drop-shadow(0 0 30px rgba(212,175,55,.4));animation:cdoPulse 1.6s ease-in-out infinite}
+#cdoSplash .ln{width:150px;height:3px;border-radius:3px;background:rgba(212,175,55,.18);overflow:hidden;position:relative}
+#cdoSplash .ln::after{content:"";position:absolute;inset:0;width:45%;background:linear-gradient(90deg,transparent,#d4af37,transparent);animation:cdoSlide 1.2s ease-in-out infinite}
+@keyframes cdoPulse{0%,100%{transform:scale(1);opacity:.92}50%{transform:scale(1.06);opacity:1}}
+@keyframes cdoSlide{from{transform:translateX(-110%)}to{transform:translateX(260%)}}
+@keyframes cdoSplashSafe{to{opacity:0;visibility:hidden;pointer-events:none}}
+#cdoBar{position:fixed;top:0;left:0;height:3px;width:0;background:linear-gradient(90deg,#b8860b,#f5d76e,#d4af37);box-shadow:0 0 10px rgba(212,175,55,.7);z-index:99998;opacity:0;pointer-events:none}
+#cdoBar.go{opacity:1;width:82%;transition:width .5s cubic-bezier(.1,.8,.2,1)}
+#cdoBar.slow{opacity:1;width:92%;transition:width 8s cubic-bezier(.1,.8,.2,1)}
+#cdoBar.done{opacity:0;width:100%;transition:width .2s ease,opacity .4s ease .2s}
+.sk{position:relative;overflow:hidden;background:#17171a;border-radius:12px}
+.sk::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(212,175,55,.14),transparent);transform:translateX(-100%);animation:cdoSk 1.3s infinite}
+@keyframes cdoSk{to{transform:translateX(100%)}}
+.sk-wrap{display:grid;gap:12px}.sk-h{height:44px}.sk-l{height:64px}.sk-c{height:150px}
+.sk-g{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+</style>
 <style>img[src$="logo-dark.png"],img[src$="logo-light.png"],img[data-logo]{border-radius:0!important;object-fit:contain!important;border:0!important;box-shadow:none!important}</style>
 <style>/* site público enxuto: seções ocultas (dados e painéis continuam) */#comunicados,#resultados,#calendario,#elenco{display:none!important}</style>
 </head>
 <body>
+<div id="cdoSplash" aria-hidden="true"><div class="sp"><img src="logo-dark.png" alt=""><div class="ln"></div></div></div><div id="cdoBar"></div>
 <a class="sr-only" href="#inicio">Pular para o conteúdo</a>
 
 <!-- ================= CABEÇALHO ================= -->
@@ -6289,6 +6310,25 @@ function cdoReveal() {
 }
 [400, 1800, 4500].forEach((t) => setTimeout(cdoReveal, t));
 
+/* ---- Carregamento: barra dourada ao trocar de categoria, esqueleto na primeira sincronização e tela de abertura ---- */
+function cdoBar(mode) {
+  const b = document.getElementById("cdoBar"); if (!b) return; clearTimeout(cdoBar.t);
+  if (mode === "done") { b.classList.remove("go", "slow"); b.classList.add("done"); return; }
+  b.classList.remove("done", "go", "slow"); void b.offsetWidth; b.classList.add(mode === "slow" ? "slow" : "go");
+  if (mode !== "slow") cdoBar.t = setTimeout(() => cdoBar("done"), 450);
+}
+function cdoSplashHide() { const s = document.getElementById("cdoSplash"); if (!s) return; s.classList.add("out"); setTimeout(() => s.remove(), 500); }
+const skeletonHTML = () => `<div class="sk-wrap"><div class="sk sk-h"></div><div class="sk-g"><div class="sk sk-c"></div><div class="sk sk-c"></div><div class="sk sk-c"></div></div><div class="sk sk-l"></div><div class="sk sk-l"></div><div class="sk sk-l"></div><div class="sk sk-l"></div></div>`;
+{ const _pull = Cloud.pull.bind(Cloud);
+  Cloud.pull = async function (cols) {
+    const big = Array.isArray(cols) && cols.length > 10 && !ui.firstSyncDone; let t;
+    if (big) { cdoBar("slow"); t = setTimeout(() => { if (!ui.firstSyncDone) { ui.skel = true; if (!$("#app").hidden) renderView(); } }, 250); }
+    try { return await _pull(cols); }
+    finally { if (big) { clearTimeout(t); ui.firstSyncDone = true; ui.skel = false; cdoBar("done"); scheduleRender(); } }
+  }; }
+{ const _nav = Actions.nav; Actions.nav = function (el) { cdoBar("go"); return _nav.apply(this, arguments); }; }
+{ const _rv = renderView; renderView = function () { if (ui.skel && !ui.firstSyncDone) { $("#view").innerHTML = skeletonHTML(); return; } return _rv.apply(this, arguments); }; }
+
 /* =====================================================================
    EVENTOS GLOBAIS E BOOT
    ===================================================================== */
@@ -6372,9 +6412,9 @@ async function bootApp() {
     }
     renderAll();
     if (Auth.me() && (!location.hash || location.hash === "#")) openApp();   // já logado: abre direto no painel do perfil
-    document.documentElement.classList.remove("cdo-wait");
+    document.documentElement.classList.remove("cdo-wait"); cdoSplashHide();
   } catch (e) {
-    document.documentElement.classList.remove("cdo-wait");
+    document.documentElement.classList.remove("cdo-wait"); cdoSplashHide();
     console.error("Falha no boot", e);
     try { if (!sessionStorage.getItem("cdo_boot_retry")) { sessionStorage.setItem("cdo_boot_retry", "1"); localStorage.removeItem(LS_STATE); location.reload(); return; } } catch (_) { }
     document.body.insertAdjacentHTML("afterbegin", `<div class="card boot-error"><img src="${FALLBACK_LOGO}" alt="" style="width:90px;margin:0 auto 14px"><h3>Não foi possível iniciar o portal</h3><p class="muted small" style="margin:8px 0 16px">${esc(e.message || e)}</p><button class="btn btn-gold" onclick="try{localStorage.removeItem('${LS_STATE}')}catch(e){};location.reload()">Restaurar e recarregar</button></div>`);
