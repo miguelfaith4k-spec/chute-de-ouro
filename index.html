@@ -6,6 +6,7 @@
 <title>Chute de Ouro FC — Formando atletas, construindo sonhos!</title>
 <meta name="claude:search" content="Portal de uma escola de futebol de base com área pública e painéis restritos. Visitantes veem história, bases de treino, comunicados, galeria, calendário e apoiadores; a equipe faz login para gerir atletas, frequência, escalações em campo, boletins e mensagens às famílias. Visual preto e dourado, instalável como app.">
 <meta name="description" content="Portal oficial do Chute de Ouro FC — escola de futebol em Itaitinga/CE. Bases na Areninha Pedras e no Estádio Municipal do Gereraú.">
+<script>(function(){var d=new Date(),m=d.getMonth(),n=d.getDate();if(m===11||(m===0&&n<=6)){document.documentElement.classList.add("xmas");window.CDO_XMAS=true}})()</script>
 <meta name="theme-color" content="#09090b">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Chute de Ouro FC">
@@ -570,6 +571,27 @@ section.block.alt{background:var(--bg2)}
 .tab{border-radius:6px;font-weight:600}
 .modal-box{border-radius:14px;border-color:var(--line)}
 section.block .icon-badge{display:none}
+/* ===== tema de Natal (1 dez a 6 jan; sai sozinho) ===== */
+.snow,#xmasLights{display:none;pointer-events:none}
+html.xmas .snow{display:block;position:fixed;inset:0;overflow:hidden;z-index:700}
+html.xmas #cdoSplash .snow{position:absolute;z-index:0}
+html.xmas #cdoSplash .sp{position:relative;z-index:1}
+.snow::before,.snow::after{content:"";position:absolute;left:0;right:0;top:-400px;bottom:0;background-repeat:repeat}
+.snow::before{background-image:radial-gradient(circle at 40px 60px,rgba(255,255,255,.95) 0,rgba(255,255,255,.95) 1.5px,rgba(255,255,255,0) 3.3px),radial-gradient(circle at 170px 140px,rgba(255,255,255,.9) 0,rgba(255,255,255,.9) 1.2px,rgba(255,255,255,0) 2.8px),radial-gradient(circle at 260px 30px,rgba(255,255,255,.95) 0,rgba(255,255,255,.95) 1.8px,rgba(255,255,255,0) 3.8px),radial-gradient(circle at 110px 240px,rgba(255,255,255,.85) 0,rgba(255,255,255,.85) 1.2px,rgba(255,255,255,0) 2.8px);background-size:300px 300px;animation:snowFall 16s linear infinite,snowSway 5s ease-in-out infinite alternate}
+.snow::after{background-image:radial-gradient(circle at 90px 110px,rgba(255,255,255,.7) 0,rgba(255,255,255,.7) 2.4px,rgba(255,255,255,0) 4.8px),radial-gradient(circle at 300px 260px,rgba(255,255,255,.65) 0,rgba(255,255,255,.65) 1.8px,rgba(255,255,255,0) 3.8px),radial-gradient(circle at 210px 40px,rgba(255,255,255,.7) 0,rgba(255,255,255,.7) 2.1px,rgba(255,255,255,0) 4.3px);background-size:400px 400px;animation:snowFall2 26s linear infinite,snowSway 7s ease-in-out infinite alternate-reverse;filter:blur(.6px)}
+@keyframes snowFall{to{background-position:0 300px}}
+@keyframes snowFall2{to{background-position:0 400px}}
+@keyframes snowSway{from{transform:translateX(-14px)}to{transform:translateX(14px)}}
+html.xmas #xmasLights{display:block;position:fixed;left:0;right:0;top:var(--top-h);height:16px;z-index:899}
+#xmasLights::before,#xmasLights::after{content:"";position:absolute;inset:0;background-repeat:repeat-x;background-size:120px 16px}
+#xmasLights::before{background-image:radial-gradient(circle at 10px 9px,#ef4444 0 2.5px,rgba(239,68,68,.35) 3px,transparent 7px),radial-gradient(circle at 50px 9px,#22c55e 0 2.5px,rgba(34,197,94,.35) 3px,transparent 7px),radial-gradient(circle at 90px 9px,#f6d77a 0 2.5px,rgba(246,215,122,.35) 3px,transparent 7px),linear-gradient(rgba(255,255,255,.12),rgba(255,255,255,.12));background-position:0 0,0 0,0 0,0 2px;background-size:120px 16px,120px 16px,120px 16px,120px 1px;animation:xTwinkle 1.5s ease-in-out infinite alternate}
+#xmasLights::after{background-image:radial-gradient(circle at 30px 9px,#f6d77a 0 2.5px,rgba(246,215,122,.35) 3px,transparent 7px),radial-gradient(circle at 70px 9px,#ef4444 0 2.5px,rgba(239,68,68,.35) 3px,transparent 7px),radial-gradient(circle at 110px 9px,#22c55e 0 2.5px,rgba(34,197,94,.35) 3px,transparent 7px);animation:xTwinkle 1.5s ease-in-out .75s infinite alternate}
+@keyframes xTwinkle{from{opacity:.25}to{opacity:1}}
+html.xmas .hero-logo{animation:xSway 5s ease-in-out infinite;transform-origin:50% 6%;width:clamp(110px,18vw,160px)}
+@keyframes xSway{0%,100%{transform:rotate(-2deg)}50%{transform:rotate(2deg)}}
+body:has(#app:not([hidden])) .snow,body:has(#app:not([hidden])) #xmasLights{display:none!important}
+@media (prefers-reduced-motion:reduce){.snow,#xmasLights{display:none!important}}
+
 /* menu da diretoria em grupos */
 .side-nav button.nav-group-h{margin-top:6px;justify-content:space-between;color:var(--txt);font-weight:600;font-size:14px}
 .side-nav button.nav-group-h.has-active:not(.open){color:var(--gold)}
@@ -637,7 +659,9 @@ section.block .card.gold:hover{border-color:rgba(212,175,55,.4)}
 </style>
 </head>
 <body>
-<div id="cdoSplash" aria-hidden="true"><div class="sp"><img src="logo-dark.png" alt=""><div class="ln"></div></div></div><div id="cdoBar"></div>
+<div id="cdoSplash" aria-hidden="true"><div class="snow"></div><div class="sp"><img src="logo-dark.png" alt=""><div class="ln"></div></div></div><div id="cdoBar"></div>
+<script>if(window.CDO_XMAS){document.querySelector("#cdoSplash img").src="logo-natal.png"}</script>
+<div class="snow" aria-hidden="true"></div><div id="xmasLights" aria-hidden="true"></div>
 <a class="sr-only" href="#inicio">Pular para o conteúdo</a>
 
 <!-- ================= CABEÇALHO ================= -->
@@ -3816,7 +3840,7 @@ async function publicImage(v, folder) { return v && v.startsWith("data:") ? Clou
 /* ---------------- identidade visual ---------------- */
 function applyIdentity() {
   const s = S();
-  $$("img[data-logo]").forEach((img) => { const want = img.dataset.logo === "light" ? logoLight() : logoDark(); if (img.getAttribute("src") !== want) img.src = want; });
+  $$("img[data-logo]").forEach((img) => { const want = img.dataset.logo === "light" ? logoLight() : (window.CDO_XMAS && img.classList.contains("hero-logo") ? "logo-natal.png" : logoDark()); if (img.getAttribute("src") !== want) img.src = want; });
   $("#heroBg").style.backgroundImage = s.coverUrl ? `url("${String(s.coverUrl).replace(/"/g, "%22")}")` : "";
   $("#heroDim").style.setProperty("--dim", String(Math.min(0.95, Math.max(0, Number(s.coverDim ?? 0.65)))));
   $("#heroSlogan").textContent = s.slogan || DEFAULT_SETTINGS.slogan;
