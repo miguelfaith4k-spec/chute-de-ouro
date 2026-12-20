@@ -5447,7 +5447,7 @@ function shopRefresh() {
   const box = $("#pubShop"); if (!box || !box.dataset.ready) return; const sh = ui.shop, cfg = shopCfg(), n = sh.number === "" ? null : Number(sh.number);
   const sel = $("#shopItem"); if (sel) sel.innerHTML = ["completo", "camisa"].map((k) => `<option value="${k}" ${sh.item === k ? "selected" : ""} ${itemPrice(k) > 0 ? "" : "disabled"}>${ITEM_LABEL[k]} — ${itemPrice(k) > 0 ? brl(itemPrice(k)) : "em breve"}</option>`).join("");
   const tot = $("#shopTotal"); if (tot) tot.textContent = itemPrice(sh.item) > 0 ? brl(itemPrice(sh.item)) : "—";
-  const msg = $("#shopNumMsg"); if (msg) { if (n === null) { msg.textContent = "Escolha o número da camisa (opcional)."; msg.style.color = ""; } else if (ui.shop.taken.includes(n)) { msg.textContent = "❌ O número que você escolheu, já está ocupado."; msg.style.color = "#ef4444"; } else { msg.textContent = `✅ O número ${n} está disponível.`; msg.style.color = "#22c55e"; } }
+  const msg = $("#shopNumMsg"); if (msg) { if (n === null) { msg.textContent = "Escolha o número da camisa (opcional)."; msg.style.color = ""; } else if (ui.shop.taken.includes(n)) { msg.textContent = "❌ Esse número já está sendo usado."; msg.style.color = "#ef4444"; } else { msg.textContent = `✅ O número ${n} está disponível.`; msg.style.color = "#22c55e"; } }
   $$("#shopGrid button").forEach((b) => { const k = Number(b.dataset.n); b.classList.toggle("taken", ui.shop.taken.includes(k)); b.classList.toggle("sel", n === k); });
   const open = $("#shopClosed"); if (open) open.hidden = cfg.open !== false; const form = $("#shopForm"); if (form) form.style.opacity = cfg.open === false ? ".4" : "";
 }
@@ -5472,17 +5472,17 @@ function renderPublicShop() {
 }
 Inputs.shopField = (el) => { ui.shop[el.dataset.k] = el.value; if (el.dataset.k === "number") shopRefresh(); };
 Changes.shopSel = (el) => { ui.shop[el.dataset.k] = el.value; shopRefresh(); };
-Actions.shopPickNum = (el) => { const n = Number(el.dataset.n); if (ui.shop.taken.includes(n)) return toast("O número que você escolheu, já está ocupado.", "err"); ui.shop.number = String(n); const i = $("#shopNum"); if (i) i.value = n; shopRefresh(); };
+Actions.shopPickNum = (el) => { const n = Number(el.dataset.n); if (ui.shop.taken.includes(n)) return toast("Esse número já está sendo usado.", "err"); ui.shop.number = String(n); const i = $("#shopNum"); if (i) i.value = n; shopRefresh(); };
 
 /* ---------- criar pedido (visitante → função segura no banco; modo local → armazenamento local) ---------- */
 async function createUniformOrder(p) {
   if (Cloud.ready) {
     if (!navigator.onLine || !Cloud.sb) throw new Error("Sem internet. Tente de novo quando estiver conectado.");
     const { data, error } = await Cloud.sb.rpc("uniform_order_create", { p });
-    if (error) { if (/NUMERO_OCUPADO/.test(error.message)) { await shopLoadTaken(); throw new Error("O número que você escolheu, já está ocupado."); } throw new Error(error.message); }
+    if (error) { if (/NUMERO_OCUPADO/.test(error.message)) { await shopLoadTaken(); throw new Error("Esse número já está sendo usado."); } throw new Error(error.message); }
     if (Auth.isStaff()) Cloud.pull(["uniforms"]); return data;
   }
-  if (p.number !== "" && state.uniforms.some((o) => o.status !== "cancelado" && String(o.number) === String(p.number))) throw new Error("O número que você escolheu, já está ocupado.");
+  if (p.number !== "" && state.uniforms.some((o) => o.status !== "cancelado" && String(o.number) === String(p.number))) throw new Error("Esse número já está sendo usado.");
   const rec = Object.assign({ id: uid(), seq: state.uniforms.length + 1, status: "novo", paid: false, delivered: false, qty: 1, createdAt: nowISO() }, p); await Store.save("uniforms", rec, { silent: true }); return { id: rec.id, seq: rec.seq };
 }
 const uniPayload = (o) => pixPayload({ key: PIX_DEFAULT.key, amount: Number(o.price) * Number(o.qty || 1), txid: "CDOU" + o.seq });
@@ -5500,7 +5500,7 @@ Actions.shopBuy = async () => {
   const sh = ui.shop, cfg = shopCfg(); if (cfg.open === false) return toast("As encomendas estão fechadas no momento.", "err");
   const price = itemPrice(sh.item); if (!(price > 0)) return toast("Esse item ainda não está disponível.", "err");
   if (!sh.size) return toast("Escolha o tamanho.", "err"); if (sh.name.trim().length < 3) return toast("Informe seu nome completo.", "err"); if (onlyDigits(sh.phone).length < 10) return toast("Informe o WhatsApp com DDD.", "err");
-  if (sh.number !== "") { const n = Number(sh.number); if (!(n >= 0 && n <= 99) || !Number.isInteger(n)) return toast("Número inválido (0 a 99).", "err"); if (sh.taken.includes(n)) return toast("O número que você escolheu, já está ocupado.", "err"); }
+  if (sh.number !== "") { const n = Number(sh.number); if (!(n >= 0 && n <= 99) || !Number.isInteger(n)) return toast("Número inválido (0 a 99).", "err"); if (sh.taken.includes(n)) return toast("Esse número já está sendo usado.", "err"); }
   const p = { buyerType: sh.buyerType, name: sh.name.trim(), phone: sh.phone.trim(), item: sh.item, color: sh.color, size: sh.size, number: sh.number === "" ? "" : String(Number(sh.number)), printName: sh.printName.trim().toUpperCase(), price, note: sh.note.trim() };
   const r = await createUniformOrder(p); shopPixModal(Object.assign({}, p, { seq: r.seq, qty: 1 }), false); ui.shop.number = ""; const i = $("#shopNum"); if (i) i.value = ""; shopLoadTaken();
 };
@@ -6075,7 +6075,7 @@ function ucForm() {
   openModal(`<div class="modal-head"><div><h3>Escolha sua camisa</h3><small class="muted">${esc(u.name)} · ${brl(uniPrice(u))}</small></div></div>
     <img src="${esc(u.photo)}" alt="" style="width:100%;border-radius:12px;margin:10px 0">
     <div class="form"><div class="field full"><label>Nome na camisa (nome social)</label><input type="text" maxlength="14" placeholder="Ex.: JOÃO" value="${esc(c.printName)}" data-input="ucField" data-k="printName"></div>
-    <div class="field"><label>Número</label><select data-change="ucSel" data-k="number"><option value="">Sem número</option>${Array.from({ length: 99 }, (_, i) => i + 1).map((n) => { const busy = taken.includes(n) || inCart.includes(n); return `<option value="${n}" ${busy ? "disabled" : ""} ${String(c.number) === String(n) ? "selected" : ""}>${n}${taken.includes(n) ? " — esse número está ocupado" : inCart.includes(n) ? " — já está no seu carrinho" : ""}</option>`; }).join("")}</select></div>
+    <div class="field"><label>Número</label><select data-change="ucSel" data-k="number"><option value="">Sem número</option>${Array.from({ length: 99 }, (_, i) => i + 1).map((n) => { const busy = taken.includes(n) || inCart.includes(n); return `<option value="${n}" ${busy ? "disabled" : ""} ${String(c.number) === String(n) ? "selected" : ""}>${n}${taken.includes(n) ? " — esse número já está sendo usado" : inCart.includes(n) ? " — já está no seu carrinho" : ""}</option>`; }).join("")}</select></div>
     <div class="field"><label>Tamanho</label><select data-change="ucSel" data-k="size"><option value="">Selecione</option>${UC_SIZES.map((s) => `<option ${c.size === s ? "selected" : ""}>${s}</option>`).join("")}</select></div>
     <div class="field full"><label>Seu nome completo (comprador)</label><input type="text" autocomplete="name" value="${esc(c.name)}" data-input="ucField" data-k="name"></div></div>
     <div class="alert info small" style="margin-top:12px">📌 Não se esqueça de salvar seu comprovante para provar sua compra!</div>
@@ -6086,7 +6086,7 @@ Changes.ucSel = (el) => { ui.uc[el.dataset.k] = el.value; };
 function ucCheck() {
   const c = ui.uc, u = uniCatalog().find((x) => x.id === c.id); if (!u) return null;
   if (!c.size) { toast("Escolha o tamanho.", "err"); return null; }
-  if (c.number !== "" && uniTaken().includes(Number(c.number))) { toast("Esse número está ocupado. Escolha outro.", "err"); return null; }
+  if (c.number !== "" && uniTaken().includes(Number(c.number))) { toast("Esse número já está sendo usado. Escolha outro.", "err"); return null; }
   if (c.number !== "" && cartNums().includes(Number(c.number))) { toast("Esse número já está no seu carrinho.", "err"); return null; }
   return { cid: uid(), uid: u.id, label: uniLabel(u), uniName: u.name, price: uniPrice(u), printName: c.printName.trim().toUpperCase(), number: c.number, size: c.size, name: c.name.trim(), phone: (c.phone || "").trim(), color: uniColorKey(u), photo: u.photo };
 }
