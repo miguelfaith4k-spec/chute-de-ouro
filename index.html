@@ -5750,12 +5750,44 @@ VIEWS.backup = {
   render() { needDir(); return `<div class="card"><h3>💾 Backup dos dados</h3><p class="small muted" style="margin:8px 0 14px">Baixa uma cópia de tudo o que está no portal para o seu computador. Faça isso de vez em quando e guarde em um lugar seguro (pen drive ou nuvem pessoal).</p>
     <label class="check"><input type="checkbox" id="bkPhotos" checked> <span>Incluir fotos dos atletas (arquivo maior)</span></label>
     <div class="pill-row" style="margin-top:14px"><button class="btn btn-gold" data-action="bkJson">⬇️ Baixar backup completo (.json)</button><button class="btn" data-action="bkCsv">📊 Baixar lista de atletas (.csv, abre no Excel)</button></div>
-    <div class="card" style="margin-top:16px"><h3>🗂️ Backup — dados dos atletas</h3><p class="small muted" style="margin:8px 0 12px">Planilha com os dados de cada atleta: nome, nascimento, categoria, base, CPF, RG, escola, série, saúde/deficiência, plano de saúde, endereço e usuário de acesso. Sempre gerada com os dados atuais.</p><button class="btn btn-gold" data-action="bkAthletes">⬇️ Baixar backup dados atletas (.csv)</button></div>
-    <div class="card" style="margin-top:16px"><h3>👪 Backup — dados dos responsáveis</h3><p class="small muted" style="margin:8px 0 12px">Planilha com os dados dos responsáveis de cada atleta: nome do responsável, mãe, pai, telefones, e-mails e atleta vinculado. Sempre gerada com os dados atuais.</p><button class="btn btn-gold" data-action="bkGuardians">⬇️ Baixar backup dados responsáveis (.csv)</button></div>
+    <div class="card" style="margin-top:16px"><h3>🗂️ Backup — dados dos atletas</h3><p class="small muted" style="margin:8px 0 12px">Planilha com os dados de cada atleta: nome, nascimento, categoria, base, CPF, RG, escola, série, saúde/deficiência, plano de saúde, endereço e usuário de acesso. Sempre gerada com os dados atuais.</p><div class="pill-row"><button class="btn btn-gold" data-action="bkAthletesPdf">📄 Baixar / imprimir em PDF</button><button class="btn" data-action="bkAthletes">📊 Planilha (.csv)</button></div></div>
+    <div class="card" style="margin-top:16px"><h3>👪 Backup — dados dos responsáveis</h3><p class="small muted" style="margin:8px 0 12px">Planilha com os dados dos responsáveis de cada atleta: nome do responsável, mãe, pai, telefones, e-mails e atleta vinculado. Sempre gerada com os dados atuais.</p><div class="pill-row"><button class="btn btn-gold" data-action="bkGuardiansPdf">📄 Baixar / imprimir em PDF</button><button class="btn" data-action="bkGuardians">📊 Planilha (.csv)</button></div></div>
     <div class="alert warn small" style="margin-top:14px">O backup contém dados pessoais de crianças e responsáveis (LGPD). Não envie por grupos nem guarde em locais públicos. As senhas dos acessos <b>não</b> entram no backup.</div></div>`; },
 };
 Actions.bkJson = () => { needDir(); const photos = $("#bkPhotos") ? $("#bkPhotos").checked : true; const out = { app: "Chute de Ouro FC", geradoEm: nowISO(), versao: 1 }; BACKUP_COLS.forEach((c) => { const v = state[c]; out[c] = photos || c !== "athletes" ? v : v.map((a) => Object.assign({}, a, { photo: "" })); });
   download(`backup-chute-de-ouro-${todayISO()}.json`, JSON.stringify(out), "application/json"); toast("Backup baixado.", "ok"); };
+/** Abre um relatório limpo (fundo branco, tabela legível) numa janela própria; o navegador oferece "Salvar como PDF". */
+function printReport(title, subtitle, head, rows, opts = {}) {
+  const hl = opts.highlight; // índice da coluna a destacar quando preenchida de forma relevante
+  const none = /^(n[ãa]o( possui)?\.?|nada|nenhum[a]?|—|-|)$/i;
+  const th = head.map((h) => `<th>${esc(h)}</th>`).join("");
+  const tr = rows.map((r, i) => `<tr><td class="n">${i + 1}</td>${r.map((c, j) => { const v = String(c ?? "").trim(); const mark = hl === j && v && !none.test(v) ? ' class="hl"' : ""; return `<td${mark}>${v ? esc(v) : "—"}</td>`; }).join("")}</tr>`).join("");
+  const w = window.open("", "_blank"); if (!w) return toast("Permita pop-ups para abrir o PDF.", "err");
+  w.document.write(`<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><title>${esc(title)}</title><style>
+    *{box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+    body{font-family:Arial,Helvetica,sans-serif;color:#111;margin:0;padding:18px;background:#fff}
+    .top{display:flex;align-items:center;gap:14px;border-bottom:3px solid #d4af37;padding-bottom:10px;margin-bottom:14px}
+    .top img{width:60px;height:60px;object-fit:contain}.top h1{font-size:20px;margin:0}.top p{margin:3px 0 0;font-size:12px;color:#555}
+    table{width:100%;border-collapse:collapse;font-size:11px}
+    th{background:#1c1c22;color:#f5d36b;text-align:left;padding:7px 6px;font-size:10.5px}
+    td{padding:6px;border-bottom:1px solid #ddd;vertical-align:top;word-break:break-word}
+    tr:nth-child(even) td{background:#f6f6f8}td.n{color:#888;width:26px}
+    td.hl{background:#fff3cd!important;font-weight:700}
+    thead{display:table-header-group}tr{page-break-inside:avoid}
+    .foot{margin-top:14px;font-size:10px;color:#777;border-top:1px solid #ddd;padding-top:8px}
+    @page{size:A4 landscape;margin:10mm}</style></head><body>
+    <div class="top"><img src="${esc(new URL(logoLight(), location.href).href)}" alt=""><div><h1>${esc(title)}</h1><p>${esc(subtitle)} · Gerado em ${esc(fmtDate(todayISO()))} · ${rows.length} registro(s)</p></div></div>
+    <table><thead><tr><th>#</th>${th}</tr></thead><tbody>${tr}</tbody></table>
+    <div class="foot">Documento confidencial — contém dados pessoais de crianças e responsáveis (LGPD, Lei nº 13.709/2018). Uso exclusivo da diretoria do Chute de Ouro FC. Não compartilhar em grupos.</div>
+    <script>addEventListener("load",()=>setTimeout(()=>print(),600))<\/script></body></html>`);
+  w.document.close();
+}
+Actions.bkAthletesPdf = () => { needDir();
+  const rows = [...state.athletes].sort((a, b) => String(a.name).localeCompare(String(b.name), "pt-BR")).map((a) => [a.name, fmtDate(a.birth), categoryOf(a.birth), baseShort(a.base), a.cpf, a.school ? a.school + (a.grade ? " — " + a.grade : "") : "", a.health ? a.health + (a.healthNotes ? " (" + a.healthNotes + ")" : "") : "", a.username]);
+  printReport("Dados dos atletas", "Chute de Ouro FC", ["Atleta", "Nascimento", "Categoria", "Base", "CPF", "Escola / série", "Saúde / deficiência", "Usuário de acesso"], rows, { highlight: 6 }); };
+Actions.bkGuardiansPdf = () => { needDir();
+  const rows = [...state.athletes].sort((a, b) => String(a.name).localeCompare(String(b.name), "pt-BR")).map((a) => [a.name, a.guardianName, a.motherName, a.fatherName, [a.guardianPhone, a.guardianPhone2].filter(Boolean).map(fmtPhone).join(" / "), a.guardianEmail]);
+  printReport("Dados dos responsáveis", "Chute de Ouro FC", ["Atleta", "Responsável", "Mãe", "Pai", "Telefone(s)", "E-mail do responsável"], rows); };
 function csvDownload(name, head, rows) { const q = (v) => `"${String(v ?? "").replace(/"/g, '""')}"`; download(name, "\ufeff" + [head, ...rows].map((r) => r.map(q).join(";")).join("\r\n"), "text/csv;charset=utf-8"); }
 Actions.bkAthletes = () => { needDir();
   const head = ["Nome", "Nascimento", "Categoria", "Base", "CPF", "RG", "Escola", "Série", "Condição de saúde / deficiência", "Observações de saúde", "Plano de saúde", "Endereço", "Bairro", "Cidade", "CEP", "Usuário de acesso", "E-mail do atleta", "Atestado até", "Autoriza uso de imagem"];
