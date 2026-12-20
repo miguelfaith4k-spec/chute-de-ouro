@@ -570,6 +570,14 @@ section.block.alt{background:var(--bg2)}
 .tab{border-radius:6px;font-weight:600}
 .modal-box{border-radius:14px;border-color:var(--line)}
 section.block .icon-badge{display:none}
+/* menu da diretoria em grupos */
+.side-nav button.nav-group-h{margin-top:6px;justify-content:space-between;color:var(--txt);font-weight:600;font-size:14px}
+.side-nav button.nav-group-h.has-active:not(.open){color:var(--gold)}
+.side-nav .chev{width:8px;height:8px;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:rotate(45deg);transition:transform .15s;margin-right:4px;opacity:.7}
+.side-nav .nav-group-h.open .chev{transform:rotate(-135deg)}
+.side-nav .nav-sub{margin:2px 0 6px 14px;padding-left:8px;border-left:1px solid var(--line);display:grid;gap:1px}
+.side-nav .nav-sub button.sub{font-size:13.5px;font-weight:500;padding:8px 10px}
+
 .group-photo{margin:0 0 22px;border-radius:10px;overflow:hidden;border:1px solid var(--line);background:#111}
 .group-photo img{width:100%;height:auto;max-height:680px;object-fit:cover;object-position:center 75%;display:block}
 /* como participar */
@@ -4009,11 +4017,40 @@ function closeApp() { $("#app").hidden = true; document.body.style.overflow = ""
 Actions.openApp = () => openApp();
 Actions.backToSite = () => closeApp();
 Actions.toggleSide = () => { $("#side").classList.toggle("open"); $("#app").classList.toggle("menu-open", $("#side").classList.contains("open")); };
-Actions.nav = (el) => { ui.view = el.dataset.view; $("#side").classList.remove("open"); $("#app").classList.remove("menu-open"); renderApp(); $("#view").scrollTop = 0; };
+Actions.nav = (el) => { ui.view = el.dataset.view; ui.navOpen = null; $("#side").classList.remove("open"); $("#app").classList.remove("menu-open"); renderApp(); $("#view").scrollTop = 0; };
+/* Menu lateral agrupado por tema (hoje só a diretoria; os outros perfis seguem com a lista simples). */
+const MENU_GROUPS = { diretoria: [
+  ["__", null, ["overview"]],
+  ["pessoas", "👥 Pessoas", ["credentials", "users", "athletes", "signups"]],
+  ["treinos", "⚽ Treinos e jogos", ["bases", "schedule", "attendance", "qrcall", "lineups", "matches", "stats"]],
+  ["atleta", "📈 Acompanhamento", ["points", "evaluations", "evolution", "achievements", "highlights", "health", "injuries", "retention", "schoolcards", "reports"]],
+  ["comunicacao", "💬 Comunicação", ["contacts", "bulletins", "notices"]],
+  ["loja", "🛍️ Loja e dinheiro", ["shop", "uniCatalog", "stock", "treasury", "raffles"]],
+  ["site", "🖼️ Site e relatórios", ["content", "team", "impact", "backup"]],
+  ["__", null, ["profile"]],
+] };
+function renderSideNav() {
+  const items = menuOf(), role = Auth.role(), groups = MENU_GROUPS[role];
+  const btn = ([k, i, l], sub) => `<button data-action="nav" data-view="${k}" class="${ui.view === k ? "active" : ""}${sub ? " sub" : ""}"><span class="ico">${i}</span>${l}</button>`;
+  if (!groups) { $("#sideNav").innerHTML = items.map((m) => btn(m)).join(""); return; }
+  const byKey = Object.fromEntries(items.map((m) => [m[0], m])), used = new Set();
+  const gs = groups.map(([id, title, keys]) => [id, title, keys.filter((k) => byKey[k]).map((k) => (used.add(k), byKey[k]))]);
+  const rest = items.filter((m) => !used.has(m[0])); if (rest.length) gs.splice(gs.length - 1, 0, ["outros", "📂 Outros", rest]);
+  const groupOf = (v) => (gs.find(([, t, l]) => t && l.some((m) => m[0] === v)) || [])[0] || "";
+  if (ui.navView !== ui.view) { ui.navView = ui.view; ui.navOpen = null; }
+  const open = ui.navOpen === null || ui.navOpen === undefined ? groupOf(ui.view) : ui.navOpen;
+  ui.navShown = open;
+  $("#sideNav").innerHTML = gs.filter(([, , l]) => l.length).map(([id, title, l]) => {
+    if (!title) return l.map((m) => btn(m)).join("");
+    const isOpen = open === id, act = l.some((m) => m[0] === ui.view);
+    return `<button class="nav-group-h ${isOpen ? "open" : ""} ${act ? "has-active" : ""}" data-action="navGroup" data-g="${id}" aria-expanded="${isOpen}"><span>${title}</span><i class="chev"></i></button>${isOpen ? `<div class="nav-sub">${l.map((m) => btn(m, true)).join("")}</div>` : ""}`;
+  }).join("");
+}
+Actions.navGroup = (el) => { const g = el.dataset.g; ui.navOpen = ui.navShown === g ? "" : g; renderSideNav(); };
 function renderApp() {
   const me = Auth.me(); if (!me) return closeApp();
   $("#sideRole").textContent = ROLE_LABEL[me.role];
-  $("#sideNav").innerHTML = menuOf().map(([k, i, l]) => `<button data-action="nav" data-view="${k}" class="${ui.view === k ? "active" : ""}"><span class="ico">${i}</span>${l}</button>`).join("");
+  renderSideNav();
   const mode = Auth.mode(); const pill = $("#modePill");
   pill.textContent = mode === "cloud" ? "● Sincronizado (Supabase)" : mode === "cloud-offline" ? "● Offline — cache local" : "● Modo local (este dispositivo)";
   pill.classList.toggle("on", mode === "cloud");
