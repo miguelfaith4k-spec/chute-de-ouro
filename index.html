@@ -6025,7 +6025,7 @@ const uniSave = (list) => Store.save("settings", { uniforms: list });
 VIEWS.uniCatalog = {
   render() {
     const dir = Auth.isDir(); const list = uniCatalog();
-    return `<div class="toolbar"><div class="alert info small" style="flex:1;margin:0">👕 Uniformes oficiais do Chute de Ouro FC.${dir ? " Você é da diretoria: o que mudar aqui aparece na hora para atletas, responsáveis e comissão." : " As informações são atualizadas pela diretoria."}</div>${dir ? '<button class="btn" data-action="uniBlocked">🔢 Números ocupados</button><button class="btn btn-gold" data-action="uniAdd">+ Novo uniforme</button>' : ""}</div>
+    return `<div class="toolbar"><div class="alert info small" style="flex:1;margin:0">👕 Uniformes oficiais do Chute de Ouro FC.${dir ? " Você é da diretoria: o que mudar aqui aparece na hora para atletas, responsáveis e comissão." : " As informações são atualizadas pela diretoria."}</div><button class="btn" data-action="ucCartShow">🛒 Carrinho (${(ui.cart || []).length})</button>${dir ? '<button class="btn" data-action="uniBlocked">🔢 Números ocupados</button><button class="btn btn-gold" data-action="uniAdd">+ Novo uniforme</button>' : ""}</div>
     <div class="grid g2" style="margin-top:14px">${list.map((u) => `<div class="card" style="padding:0;overflow:hidden"><img src="${esc(u.photo)}" alt="${esc(u.name)}" loading="lazy" style="width:100%;display:block;background:#111"><div style="padding:14px"><h3 style="margin:0 0 4px">${esc(u.name)}</h3><p class="small muted" style="margin:0">${esc(u.desc)}</p><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:10px"><b style="color:var(--gold)">${brl(uniPrice(u))}</b><button class="btn btn-sm btn-gold" data-action="ucChoose" data-id="${esc(u.id)}">🛒 Escolher esta camisa</button></div>${dir ? `<div class="row-actions" style="margin-top:10px"><button class="btn btn-xs btn-gold" data-action="uniEdit" data-id="${esc(u.id)}">Editar</button><button class="btn btn-xs btn-danger" data-action="uniDel" data-id="${esc(u.id)}">Remover</button></div>` : ""}</div></div>`).join("")}</div>`;
   },
 };
@@ -6042,7 +6042,7 @@ Actions.uniAdd = () => { needDir(); const list = uniCatalog().map((x) => ({ ...x
 Actions.uniDel = async (el) => { needDir(); const list = uniCatalog(); const u = list.find((x) => x.id === el.dataset.id); if (!u || !(await confirmDialog(`Remover <b>${esc(u.name)}</b> do catálogo?`, { ok: "Remover" }))) return; await uniSave(list.filter((x) => x.id !== u.id)); toast("Uniforme removido.", "ok"); };
 { for (const [r, after, label] of [["atleta", "mycard", "Uniformes"], ["responsavel", "mycard", "Uniformes"], ["comissao", "athletes", "Uniformes"], ["diretoria", "shop", "Catálogo de uniformes"]]) { const m = MENUS[r]; if (m && !m.some((x) => x[0] === "uniCatalog")) { const i = m.findIndex((x) => x[0] === after); m.splice(i >= 0 ? i + 1 : m.length, 0, ["uniCatalog", "👕", label]); } } }
 
-/* ---------------- "Escolha sua camisa": personalização, carrinho e compra por Pix (painel) ---------------- */
+/* ---------------- "Escolha sua camisa": personalização, carrinho (várias camisas) e compra por Pix ---------------- */
 Object.assign(COLOR_LABEL, { amarelo: "Amarelo (apoiador / torcida)", goleiro: "Goleiro" });
 const UNI_WA_DEFAULT = "5585996820890";
 const UC_SIZES = ["P", "M", "G", "GG"];
@@ -6050,70 +6050,99 @@ const uniPrice = (u) => (Number(u.price) > 0 ? Number(u.price) : itemPrice("comp
 const uniTaken = () => [...new Set([...(ui.shop.taken || []), ...((shopCfg().blocked || []).map(Number))])];
 const uniLabel = (u) => ({ branco: "camisa titular", preto: "camisa reserva", amarelo: "camisa de apoiador", goleiro: "camisa goleiro" }[u.id] || "camisa " + String(u.name || "").toLowerCase());
 const uniColorKey = (u) => (["branco", "preto", "amarelo", "goleiro"].includes(u.id) ? u.id : "branco");
-ui.uc = { id: "", printName: "", number: "", size: "", name: "", phone: "", cart: null };
+const ucWaNumber = () => (shopCfg().whatsapp ? onlyDigits(shopCfg().whatsapp) : UNI_WA_DEFAULT);
+ui.uc = { id: "", printName: "", number: "", size: "", name: "", phone: "", paying: false };
+ui.cart = (() => { try { const c = JSON.parse(localStorage.getItem("cdo_cart") || "[]"); return Array.isArray(c) ? c : []; } catch (e) { return []; } })();
+const cartSave = () => { try { localStorage.setItem("cdo_cart", JSON.stringify(ui.cart)); } catch (e) { } };
+const cartNums = () => ui.cart.filter((k) => k.number !== "").map((k) => Number(k.number));
+const cartTotal = () => ui.cart.reduce((s, k) => s + Number(k.price), 0);
+
+/** Texto do WhatsApp. 1 camisa: formato simples. 2 ou mais: lista por camisa, como no carrinho. */
+function ucMsg(items, bought, seqs) {
+  const line = (k) => `Nome: ${k.printName || "—"}\nNúmero: ${k.number === "" ? "sem número" : k.number}\nTamanho: ${k.size}`;
+  const head = `Olá, ${bought ? "acabei de comprar" : "quero pedir"} (${items.map((k) => k.label).join("), (")}) com as seguintes escolhas:`;
+  const body = items.length === 1 ? line(items[0]) : items.map((k) => `${k.label}:\n${line(k)}`).join("\n\n");
+  const ped = bought && seqs && seqs.length ? `\n\n${seqs.length > 1 ? "Pedidos" : "Pedido"} ${seqs.map((n) => "#" + n).join(", ")}.` : "";
+  return `${head}\n${items.length === 1 ? "" : "\n"}${body}${ped}\n\nSegue o comprovante do Pix${items.length === 1 ? "." : "!!"}`;
+}
 
 Actions.ucChoose = async (el) => {
   const u = uniCatalog().find((x) => x.id === el.dataset.id); if (!u) return;
   const me = Auth.me() || {}; const a = visibleAthletes()[0] || {};
-  ui.uc = { id: u.id, printName: "", number: "", size: "", name: me.name || "", phone: a.guardianPhone || "", cart: null };
+  ui.uc = { id: u.id, printName: "", number: "", size: "", name: ui.uc.name || me.name || "", phone: a.guardianPhone || "", paying: false };
   await shopLoadTaken(); ucForm();
 };
 function ucForm() {
-  const u = uniCatalog().find((x) => x.id === ui.uc.id); if (!u) return; const taken = uniTaken(), c = ui.uc;
+  const u = uniCatalog().find((x) => x.id === ui.uc.id); if (!u) return; const taken = uniTaken(), inCart = cartNums(), c = ui.uc;
   openModal(`<div class="modal-head"><div><h3>Escolha sua camisa</h3><small class="muted">${esc(u.name)} · ${brl(uniPrice(u))}</small></div></div>
     <img src="${esc(u.photo)}" alt="" style="width:100%;border-radius:12px;margin:10px 0">
     <div class="form"><div class="field full"><label>Nome na camisa (nome social)</label><input type="text" maxlength="14" placeholder="Ex.: JOÃO" value="${esc(c.printName)}" data-input="ucField" data-k="printName"></div>
-    <div class="field"><label>Número</label><select data-change="ucSel" data-k="number"><option value="">Sem número</option>${Array.from({ length: 99 }, (_, i) => i + 1).map((n) => `<option value="${n}" ${taken.includes(n) ? "disabled" : ""} ${String(c.number) === String(n) ? "selected" : ""}>${n}${taken.includes(n) ? " — esse número está ocupado" : ""}</option>`).join("")}</select></div>
+    <div class="field"><label>Número</label><select data-change="ucSel" data-k="number"><option value="">Sem número</option>${Array.from({ length: 99 }, (_, i) => i + 1).map((n) => { const busy = taken.includes(n) || inCart.includes(n); return `<option value="${n}" ${busy ? "disabled" : ""} ${String(c.number) === String(n) ? "selected" : ""}>${n}${taken.includes(n) ? " — esse número está ocupado" : inCart.includes(n) ? " — já está no seu carrinho" : ""}</option>`; }).join("")}</select></div>
     <div class="field"><label>Tamanho</label><select data-change="ucSel" data-k="size"><option value="">Selecione</option>${UC_SIZES.map((s) => `<option ${c.size === s ? "selected" : ""}>${s}</option>`).join("")}</select></div>
-    <div class="field"><label>Seu nome completo (comprador)</label><input type="text" autocomplete="name" value="${esc(c.name)}" data-input="ucField" data-k="name"></div>
-  </div>
+    <div class="field full"><label>Seu nome completo (comprador)</label><input type="text" autocomplete="name" value="${esc(c.name)}" data-input="ucField" data-k="name"></div></div>
     <div class="alert info small" style="margin-top:12px">📌 Não se esqueça de salvar seu comprovante para provar sua compra!</div>
     <div class="form-actions"><button class="btn" data-action="closeModal">Cancelar</button><button class="btn btn-gold" data-action="ucCart">🛒 Adicionar ao carrinho</button></div>
     <button class="btn" style="width:100%;margin-top:10px" data-action="ucWa">💬 Peça já pelo WhatsApp</button>`, "");
 }
 Inputs.ucField = (el) => { ui.uc[el.dataset.k] = el.value; };
 Changes.ucSel = (el) => { ui.uc[el.dataset.k] = el.value; };
+function ucCheck() {
+  const c = ui.uc, u = uniCatalog().find((x) => x.id === c.id); if (!u) return null;
+  if (!c.size) { toast("Escolha o tamanho.", "err"); return null; }
+  if (c.number !== "" && uniTaken().includes(Number(c.number))) { toast("Esse número está ocupado. Escolha outro.", "err"); return null; }
+  if (c.number !== "" && cartNums().includes(Number(c.number))) { toast("Esse número já está no seu carrinho.", "err"); return null; }
+  return { cid: uid(), uid: u.id, label: uniLabel(u), uniName: u.name, price: uniPrice(u), printName: c.printName.trim().toUpperCase(), number: c.number, size: c.size, name: c.name.trim(), phone: (c.phone || "").trim(), color: uniColorKey(u), photo: u.photo };
+}
 Actions.ucCart = () => {
-  const c = ui.uc, u = uniCatalog().find((x) => x.id === c.id); if (!u) return;
-  if (!c.size) return toast("Escolha o tamanho.", "err"); if (c.name.trim().length < 3) return toast("Informe o nome completo do comprador.", "err");
-  if (c.number !== "" && uniTaken().includes(Number(c.number))) return toast("Esse número está ocupado. Escolha outro.", "err");
-  c.cart = { uid: u.id, label: uniLabel(u), uniName: u.name, price: uniPrice(u), printName: c.printName.trim().toUpperCase(), number: c.number, size: c.size, name: c.name.trim(), phone: c.phone.trim(), color: uniColorKey(u), photo: u.photo };
-  const k = c.cart;
-  openModal(`<div class="modal-head"><div><h3>🛒 Seu carrinho</h3><small class="muted">Confira antes de pagar</small></div></div>
-    <div class="item" style="gap:12px;align-items:center"><img src="${esc(k.photo)}" alt="" style="width:92px;border-radius:10px"><div style="flex:1"><b>${esc(k.uniName)}</b><div class="small muted">Nome: ${esc(k.printName || "—")}<br>Número: ${k.number === "" ? "sem número" : esc(k.number)}<br>Tamanho: ${esc(k.size)}</div></div><b style="color:var(--gold)">${brl(k.price)}</b></div>
-    <div style="display:flex;justify-content:space-between;margin:14px 0;font-size:20px"><span>Total</span><b style="color:var(--gold)">${brl(k.price)}</b></div>
+  if (ui.uc.name.trim().length < 3) return toast("Informe o nome completo do comprador.", "err");
+  const k = ucCheck(); if (!k) return; ui.cart.push(k); cartSave(); ucCartOpen();
+};
+Actions.ucWa = () => { const k = ucCheck(); if (!k) return; ucOpenWa([k], false, []); };
+function ucOpenWa(items, bought, seqs) {
+  const href = `https://wa.me/${ucWaNumber()}?text=${encodeURIComponent(ucMsg(items, bought, seqs))}`; const w = window.open(href, "_blank"); if (!w) location.href = href;
+}
+/** Carrinho no estilo de loja: itens, preço, apagar, adicionar mais, total e pagamento por Pix. */
+function ucCartOpen() {
+  if (!ui.cart.length) return openModal(`<div class="modal-head"><div><h3>🛒 Seu carrinho</h3></div></div><div class="empty">Seu carrinho está vazio.</div><div class="form-actions"><button class="btn btn-gold" data-action="closeModal">Escolher camisa</button></div>`, "");
+  const n = ui.cart.length;
+  openModal(`<div class="modal-head"><div><h3>🛒 Seu carrinho</h3><small class="muted">${n} ${n > 1 ? "itens" : "item"}</small></div></div>
+    <div class="list">${ui.cart.map((k) => `<div class="item" style="gap:12px;align-items:center"><img src="${esc(k.photo)}" alt="" style="width:84px;border-radius:10px"><div style="flex:1;min-width:0"><b>${esc(k.uniName)}</b><div class="small muted">Nome: ${esc(k.printName || "—")} · Nº ${k.number === "" ? "—" : esc(k.number)} · Tam. ${esc(k.size)}</div><button class="btn btn-xs btn-danger" style="margin-top:6px" data-action="ucRemove" data-id="${esc(k.cid)}">Apagar</button></div><b style="color:var(--gold);white-space:nowrap">${brl(k.price)}</b></div>`).join("")}</div>
+    <button class="btn" style="width:100%;margin-top:10px" data-action="ucMore">＋ Adicionar mais camisas</button>
+    <div style="display:flex;justify-content:space-between;align-items:center;margin:16px 0 6px;font-size:20px"><span>Total (${n} ${n > 1 ? "itens" : "item"})</span><b style="color:var(--gold);font-size:26px">${brl(cartTotal())}</b></div>
+    <div class="card" style="padding:12px;margin-bottom:10px"><small class="muted">Opção de pagamento</small><div><b>💠 Pix</b> — QR Code e copia e cola</div></div>
     <div class="alert info small">📌 Não se esqueça de salvar seu comprovante para provar sua compra!</div>
-    <div class="form-actions"><button class="btn" data-action="ucBack">← Editar</button><button class="btn btn-gold" data-action="ucPay">💳 Comprar com Pix</button></div>`, "");
-};
-const ucWaNumber = () => (shopCfg().whatsapp ? onlyDigits(shopCfg().whatsapp) : UNI_WA_DEFAULT);
-const ucMsg = (k, bought) => `Olá, ${bought ? "acabei de comprar" : "quero pedir"} (${k.label}) com as seguintes escolhas:\nNome: ${k.printName || "—"}\nNúmero: ${k.number === "" ? "sem número" : k.number}\nTamanho: ${k.size}` + (bought ? "" : "\n\nSegue o comprovante do Pix.");
-Actions.ucWa = () => {
-  const c = ui.uc, u = uniCatalog().find((x) => x.id === c.id); if (!u) return;
-  if (!c.size) return toast("Escolha o tamanho.", "err"); if (c.number !== "" && uniTaken().includes(Number(c.number))) return toast("Esse número está ocupado. Escolha outro.", "err");
-  const k = { label: uniLabel(u), printName: c.printName.trim().toUpperCase(), number: c.number, size: c.size };
-  const href = `https://wa.me/${ucWaNumber()}?text=${encodeURIComponent(ucMsg(k, false))}`; const w = window.open(href, "_blank"); if (!w) location.href = href;
-};
-Actions.ucBack = () => ucForm();
+    <div class="form-actions"><button class="btn btn-gold" data-action="ucPay">FAZER PEDIDO</button></div>
+    <button class="btn" style="width:100%;margin-top:10px" data-action="ucWaCart">💬 Peça já pelo WhatsApp</button>`, "");
+}
+Actions.ucCartShow = () => ucCartOpen();
+Actions.ucRemove = (el) => { ui.cart = ui.cart.filter((k) => k.cid !== el.dataset.id); cartSave(); ucCartOpen(); scheduleRender(); };
+Actions.ucMore = () => { closeModal(); toast("Escolha a próxima camisa.", "ok"); scheduleRender(); };
+Actions.ucWaCart = () => { if (ui.cart.length) ucOpenWa(ui.cart, false, []); };
 Actions.ucPay = async () => {
-  const k = ui.uc.cart; if (!k) return; if (ui.uc.paying) return; ui.uc.paying = true;
+  if (!ui.cart.length || ui.uc.paying) return; ui.uc.paying = true;
   try {
-    const p = { buyerType: Auth.role() === "atleta" ? "atleta" : Auth.role() === "responsavel" ? "atleta" : "atleta", name: k.name, phone: k.phone, item: "completo", color: k.color, size: k.size, number: k.number === "" ? "" : String(Number(k.number)), printName: k.printName, price: k.price, note: "Painel · " + k.uniName };
-    const r = await createUniformOrder(p); const o = Object.assign({}, p, { seq: r.seq, qty: 1 }); ui.uc.done = { o, k };
-    ucPixModal(o, k); shopLoadTaken();
+    for (const k of ui.cart) {
+      if (k.seq) continue;
+      const p = { buyerType: "atleta", name: k.name, phone: k.phone, item: "completo", color: k.color, size: k.size, number: k.number === "" ? "" : String(Number(k.number)), printName: k.printName, price: k.price, note: "Painel · " + k.uniName + (ui.cart.length > 1 ? " · carrinho com " + ui.cart.length + " camisas" : "") };
+      const r = await createUniformOrder(p); k.seq = r.seq; cartSave();
+    }
+    const items = ui.cart.slice(); const seqs = items.map((k) => k.seq); const total = cartTotal();
+    ui.cart = []; cartSave(); ucPixModal(items, seqs, total); shopLoadTaken(); scheduleRender();
   } catch (e) { toast(e.message || String(e), "err"); } finally { ui.uc.paying = false; }
 };
-function ucPixModal(o, k) {
-  const pay = uniPayload(o); const wa = ucWaNumber();
-  const txt = ucMsg(k, true) + `\n\nPedido #${o.seq}. Segue o comprovante do Pix.`;
+function ucPixModal(items, seqs, total) {
+  const txid = ("CDOU" + seqs.join("")).slice(0, 25); const pay = pixPayload({ key: PIX_DEFAULT.key, amount: total, txid }); const wa = ucWaNumber();
   const shown = wa.replace(/^55(\d{2})(\d+)(\d{4})$/, "+55 $1 $2-$3");
-  openModal(`<div class="modal-head"><div><h3>Pedido #${o.seq} — pague com Pix</h3><small class="muted">${esc(k.uniName)} · ${esc(k.size)}${k.number === "" ? "" : " · nº " + esc(k.number)}</small></div></div>
-    <div style="text-align:center">${pixBox(pay, 230)}<p style="margin:10px 0 2px;font-size:22px;font-weight:900;color:var(--gold)">${brl(o.price)}</p>
+  openModal(`<div class="modal-head"><div><h3>${seqs.length > 1 ? "Pedidos " : "Pedido "}${seqs.map((n) => "#" + n).join(", ")} — pague com Pix</h3><small class="muted">${items.map((k) => esc(k.uniName) + " " + esc(k.size) + (k.number === "" ? "" : " nº " + esc(k.number))).join(" · ")}</small></div></div>
+    <div style="text-align:center">${pixBox(pay, 230)}<p style="margin:10px 0 2px;font-size:22px;font-weight:900;color:var(--gold)">${brl(total)}</p>
     <textarea readonly rows="4" style="width:100%;margin-top:6px;font-size:11px" onclick="this.select()">${esc(pay)}</textarea>
     <div class="pill-row" style="justify-content:center;margin-top:10px"><button class="btn btn-gold" data-action="rfCopy" data-v="${esc(pay)}">📋 Copiar Pix copia e cola</button></div></div>
     <div class="alert info small" style="margin-top:14px">📌 Não se esqueça de salvar seu comprovante para provar sua compra!</div>
-    <div class="card" style="margin-top:12px;text-align:center"><b>Depois de pagar:</b><p class="small" style="margin:6px 0 10px">Mandar comprovante ao Diretor do time: <b>${esc(shown)}</b></p><a class="btn btn-gold" target="_blank" rel="noopener" href="https://wa.me/${wa}?text=${encodeURIComponent(txt)}">💬 Envie no WhatsApp</a><p class="small muted" style="margin-top:8px">A mensagem já vai pronta. Anexe a foto ou o PDF do comprovante antes de enviar.</p></div>
+    <div class="card" style="margin-top:12px;text-align:center"><b>Depois de pagar:</b><p class="small" style="margin:6px 0 10px">Mandar comprovante ao Diretor do time: <b>${esc(shown)}</b></p><button class="btn btn-gold" data-action="ucWaDone">💬 Envie no WhatsApp</button><p class="small muted" style="margin-top:8px">A mensagem já vai pronta. Anexe a foto ou o PDF do comprovante antes de enviar.</p></div>
     <div class="form-actions"><button class="btn" data-action="closeModal">Fechar</button></div>`, "");
+  ui.cartDone = { items, seqs };
 }
+Actions.ucWaDone = () => { const d = ui.cartDone; if (d) ucOpenWa(d.items, true, d.seqs); };
 Actions.uniBlocked = () => {
   needDir(); const cur = (shopCfg().blocked || []).join(", ");
   openForm({ title: "Números ocupados (reservados pela diretoria)", intro: '<p class="small muted" style="margin-bottom:10px">Números que ninguém poderá escolher, além dos já comprados. Separe por vírgula. Ex.: 1, 7, 10</p>', fields: [{ name: "nums", label: "Números reservados", value: cur, full: true }],
