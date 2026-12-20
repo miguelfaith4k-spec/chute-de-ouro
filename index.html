@@ -466,6 +466,15 @@ button.bd-row{cursor:pointer}
 </style>
 <style>html.cdo-wait body>*:not(#app):not(script):not(style):not(#toasts){visibility:hidden}html.cdo-wait body{background:#0a0a0a}</style>
 <script>try{if(!location.hash&&localStorage.getItem("cdo-auth")){document.documentElement.classList.add("cdo-wait");setTimeout(function(){document.documentElement.classList.remove("cdo-wait")},7000)}}catch(e){}</script>
+<style>/* animações só no site público (#site/#topbar); o painel (#app) não é afetado */
+#site .card,#site .team-card,#topbar .btn,#site .btn{transition:transform .25s ease,box-shadow .25s ease,border-color .25s ease}
+#site .rv{opacity:0;transform:translateY(22px);transition:opacity .6s ease,transform .6s ease}
+#site .rv.rv-in{opacity:1;transform:none}
+@keyframes cdoHeroUp{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:none}}
+#site #inicio h1{animation:cdoHeroUp .9s ease both}#site #inicio h1+*{animation:cdoHeroUp .9s ease .15s both}
+@media (hover:hover){#site .card:hover,#site .team-card:hover{transform:translateY(-6px);box-shadow:0 14px 30px rgba(212,175,55,.2);border-color:var(--gold)}#site .btn:hover,#topbar .btn:hover{transform:translateY(-2px);box-shadow:0 6px 16px rgba(212,175,55,.28)}}
+@media (hover:none){#site .card:active,#site .team-card:active{transform:translateY(-4px);box-shadow:0 10px 22px rgba(212,175,55,.2);border-color:var(--gold)}#site .btn:active,#topbar .btn:active{transform:translateY(-2px)}}
+</style>
 <style>img[src$="logo-dark.png"],img[src$="logo-light.png"],img[data-logo]{border-radius:0!important;object-fit:contain!important;border:0!important;box-shadow:none!important}</style>
 <style>/* site público enxuto: seções ocultas (dados e painéis continuam) */#comunicados,#resultados,#calendario,#elenco{display:none!important}</style>
 </head>
@@ -6271,6 +6280,14 @@ Actions.scDel = async (el) => {
   if (!(await confirmDialog(`Apagar o boletim do ${scBim(c.bim)} de ${esc(c.year)}?`))) return; await Store.remove("schoolcards", c.id); toast("Boletim apagado.", "ok"); renderView();
 };
 { for (const r of ["atleta", "responsavel", "diretoria"]) { const m = MENUS[r]; if (m && !m.some((x) => x[0] === "schoolcards")) { const i = m.findIndex((x) => x[0] === "reports"); m.splice(i >= 0 ? i + 1 : m.length, 0, ["schoolcards", "🎒", "Boletim escolar (foto)"]); } } }
+
+/* Site público: itens sobem suavemente ao aparecer na rolagem (fade-up). Só mexe em #site. */
+function cdoReveal() {
+  const site = document.getElementById("site"); if (!site || !("IntersectionObserver" in window) || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const io = cdoReveal.io || (cdoReveal.io = new IntersectionObserver((es) => es.forEach((e) => { if (!e.isIntersecting) return; const el = e.target; io.unobserve(el); el.classList.add("rv-in"); setTimeout(() => el.classList.remove("rv", "rv-in"), 900); }), { threshold: 0.12 }));
+  site.querySelectorAll("section.block .sec-head, section.block .card, section.block .team-card, section.block .grid > *, section.block .kpi, section.block .item").forEach((el) => { if (el.dataset.rv) return; el.dataset.rv = "1"; if (el.closest("#inicio")) return; el.classList.add("rv"); io.observe(el); });
+}
+[400, 1800, 4500].forEach((t) => setTimeout(cdoReveal, t));
 
 /* =====================================================================
    EVENTOS GLOBAIS E BOOT
