@@ -464,6 +464,8 @@ button.bd-row{cursor:pointer}
 .team-photo{width:104px;height:104px;border-radius:50%;overflow:hidden;border:3px solid var(--gold);display:grid;place-items:center;font-weight:900;font-size:30px;background:#111;margin-bottom:6px}.team-photo img{width:100%;height:100%;object-fit:cover}
 .team-card .role{color:var(--gold);font-size:13px;font-weight:700}.team-card small{color:#a1a1aa}
 </style>
+<style>html.cdo-wait body>*:not(#app):not(script):not(style):not(#toasts){visibility:hidden}html.cdo-wait body{background:#0a0a0a}</style>
+<script>try{if(!location.hash&&localStorage.getItem("cdo-auth")){document.documentElement.classList.add("cdo-wait");setTimeout(function(){document.documentElement.classList.remove("cdo-wait")},7000)}}catch(e){}</script>
 </head>
 <body>
 <a class="sr-only" href="#inicio">Pular para o conteúdo</a>
@@ -6086,7 +6088,9 @@ async function bootApp() {
     }
     renderAll();
     if (Auth.me() && (!location.hash || location.hash === "#")) openApp();   // já logado: abre direto no painel do perfil
+    document.documentElement.classList.remove("cdo-wait");
   } catch (e) {
+    document.documentElement.classList.remove("cdo-wait");
     console.error("Falha no boot", e);
     try { if (!sessionStorage.getItem("cdo_boot_retry")) { sessionStorage.setItem("cdo_boot_retry", "1"); localStorage.removeItem(LS_STATE); location.reload(); return; } } catch (_) { }
     document.body.insertAdjacentHTML("afterbegin", `<div class="card boot-error"><img src="${FALLBACK_LOGO}" alt="" style="width:90px;margin:0 auto 14px;border-radius:50%"><h3>Não foi possível iniciar o portal</h3><p class="muted small" style="margin:8px 0 16px">${esc(e.message || e)}</p><button class="btn btn-gold" onclick="try{localStorage.removeItem('${LS_STATE}')}catch(e){};location.reload()">Restaurar e recarregar</button></div>`);
