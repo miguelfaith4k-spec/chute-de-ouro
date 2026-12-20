@@ -6066,15 +6066,16 @@ function ucForm() {
     <div class="field"><label>Número</label><select data-change="ucSel" data-k="number"><option value="">Sem número</option>${Array.from({ length: 99 }, (_, i) => i + 1).map((n) => `<option value="${n}" ${taken.includes(n) ? "disabled" : ""} ${String(c.number) === String(n) ? "selected" : ""}>${n}${taken.includes(n) ? " — esse número está ocupado" : ""}</option>`).join("")}</select></div>
     <div class="field"><label>Tamanho</label><select data-change="ucSel" data-k="size"><option value="">Selecione</option>${UC_SIZES.map((s) => `<option ${c.size === s ? "selected" : ""}>${s}</option>`).join("")}</select></div>
     <div class="field"><label>Seu nome completo (comprador)</label><input type="text" autocomplete="name" value="${esc(c.name)}" data-input="ucField" data-k="name"></div>
-    <div class="field"><label>Seu WhatsApp (com DDD)</label><input type="tel" inputmode="tel" placeholder="85 9XXXX-XXXX" value="${esc(c.phone)}" data-input="ucField" data-k="phone"></div></div>
+  </div>
     <div class="alert info small" style="margin-top:12px">📌 Não se esqueça de salvar seu comprovante para provar sua compra!</div>
-    <div class="form-actions"><button class="btn" data-action="closeModal">Cancelar</button><button class="btn btn-gold" data-action="ucCart">🛒 Adicionar ao carrinho</button></div>`, "");
+    <div class="form-actions"><button class="btn" data-action="closeModal">Cancelar</button><button class="btn btn-gold" data-action="ucCart">🛒 Adicionar ao carrinho</button></div>
+    <button class="btn" style="width:100%;margin-top:10px" data-action="ucWa">💬 Peça já pelo WhatsApp</button>`, "");
 }
 Inputs.ucField = (el) => { ui.uc[el.dataset.k] = el.value; };
 Changes.ucSel = (el) => { ui.uc[el.dataset.k] = el.value; };
 Actions.ucCart = () => {
   const c = ui.uc, u = uniCatalog().find((x) => x.id === c.id); if (!u) return;
-  if (!c.size) return toast("Escolha o tamanho.", "err"); if (c.name.trim().length < 3) return toast("Informe o nome completo do comprador.", "err"); if (onlyDigits(c.phone).length < 10) return toast("Informe o WhatsApp com DDD.", "err");
+  if (!c.size) return toast("Escolha o tamanho.", "err"); if (c.name.trim().length < 3) return toast("Informe o nome completo do comprador.", "err");
   if (c.number !== "" && uniTaken().includes(Number(c.number))) return toast("Esse número está ocupado. Escolha outro.", "err");
   c.cart = { uid: u.id, label: uniLabel(u), uniName: u.name, price: uniPrice(u), printName: c.printName.trim().toUpperCase(), number: c.number, size: c.size, name: c.name.trim(), phone: c.phone.trim(), color: uniColorKey(u), photo: u.photo };
   const k = c.cart;
@@ -6083,6 +6084,14 @@ Actions.ucCart = () => {
     <div style="display:flex;justify-content:space-between;margin:14px 0;font-size:20px"><span>Total</span><b style="color:var(--gold)">${brl(k.price)}</b></div>
     <div class="alert info small">📌 Não se esqueça de salvar seu comprovante para provar sua compra!</div>
     <div class="form-actions"><button class="btn" data-action="ucBack">← Editar</button><button class="btn btn-gold" data-action="ucPay">💳 Comprar com Pix</button></div>`, "");
+};
+const ucWaNumber = () => (shopCfg().whatsapp ? onlyDigits(shopCfg().whatsapp) : UNI_WA_DEFAULT);
+const ucMsg = (k, bought) => `Olá, ${bought ? "acabei de comprar" : "quero pedir"} (${k.label}) com as seguintes escolhas:\nNome: ${k.printName || "—"}\nNúmero: ${k.number === "" ? "sem número" : k.number}\nTamanho: ${k.size}`;
+Actions.ucWa = () => {
+  const c = ui.uc, u = uniCatalog().find((x) => x.id === c.id); if (!u) return;
+  if (!c.size) return toast("Escolha o tamanho.", "err"); if (c.number !== "" && uniTaken().includes(Number(c.number))) return toast("Esse número está ocupado. Escolha outro.", "err");
+  const k = { label: uniLabel(u), printName: c.printName.trim().toUpperCase(), number: c.number, size: c.size };
+  const href = `https://wa.me/${ucWaNumber()}?text=${encodeURIComponent(ucMsg(k, false))}`; const w = window.open(href, "_blank"); if (!w) location.href = href;
 };
 Actions.ucBack = () => ucForm();
 Actions.ucPay = async () => {
@@ -6094,8 +6103,8 @@ Actions.ucPay = async () => {
   } catch (e) { toast(e.message || String(e), "err"); } finally { ui.uc.paying = false; }
 };
 function ucPixModal(o, k) {
-  const pay = uniPayload(o); const wa = (shopCfg().whatsapp ? onlyDigits(shopCfg().whatsapp) : UNI_WA_DEFAULT);
-  const txt = `Olá, acabei de comprar (${k.label}) com as seguintes escolhas:\nNome: ${k.printName || "—"}\nNúmero: ${k.number === "" ? "sem número" : k.number}\nTamanho: ${k.size}\n\nPedido #${o.seq}. Segue o comprovante do Pix.`;
+  const pay = uniPayload(o); const wa = ucWaNumber();
+  const txt = ucMsg(k, true) + `\n\nPedido #${o.seq}. Segue o comprovante do Pix.`;
   const shown = wa.replace(/^55(\d{2})(\d+)(\d{4})$/, "+55 $1 $2-$3");
   openModal(`<div class="modal-head"><div><h3>Pedido #${o.seq} — pague com Pix</h3><small class="muted">${esc(k.uniName)} · ${esc(k.size)}${k.number === "" ? "" : " · nº " + esc(k.number)}</small></div></div>
     <div style="text-align:center">${pixBox(pay, 230)}<p style="margin:10px 0 2px;font-size:22px;font-weight:900;color:var(--gold)">${brl(o.price)}</p>
