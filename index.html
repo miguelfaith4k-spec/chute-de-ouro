@@ -3076,7 +3076,8 @@ const CFG = Object.assign({ SUPABASE_URL: "", SUPABASE_ANON_KEY: "" }, window.CD
 const PRINCIPAL_HASH = "9c30f184c41eddacc9b766848bafc01ef23547bda5284ccbf99544eb17579004"; // sha256 do e-mail principal (não exibido)
 const ATHLETE_DOMAIN = "atleta.chutedeouro.app";
 const RESP_DOMAIN = "responsavel.chutedeouro.app";
-const isSynthetic = e => !!e && (e.endsWith("@" + ATHLETE_DOMAIN) || e.endsWith("@" + RESP_DOMAIN));
+const COM_DOMAIN = "comissao.chutedeouro.app";
+const isSynthetic = e => !!e && (e.endsWith("@" + ATHLETE_DOMAIN) || e.endsWith("@" + RESP_DOMAIN) || e.endsWith("@" + COM_DOMAIN));
 const LS_STATE = "cdo_state_v1", LS_DEVICE = "cdo_device_v1";
 const SUPABASE_CDN = "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
 const ROLE_LABEL = { diretoria: "Diretoria", comissao: "Comissão Técnica", responsavel: "Responsável", atleta: "Atleta" };
@@ -3373,7 +3374,7 @@ const Auth = {
   role() { return state.me ? state.me.role : null; },
   isDir() { return this.role() === "diretoria"; },
   isStaff() { return ["diretoria", "comissao"].includes(this.role()); },
-  toEmail(id) { id = norm(id); if (id.includes("@")) return id; return `${id}@${/\.resp\d*$/.test(id) || id.endsWith(".resp") ? RESP_DOMAIN : ATHLETE_DOMAIN}`; },
+  toEmail(id) { id = norm(id); if (id.includes("@")) return id; return `${id}@${/\.tec\d*$/.test(id) ? COM_DOMAIN : /\.resp\d*$/.test(id) || id.endsWith(".resp") ? RESP_DOMAIN : ATHLETE_DOMAIN}`; },
   publicUser(u) { return { id: u.id, name: u.name, email: u.email, role: u.role, status: u.status, data: u.data || {} }; },
 
   async signIn(identifier, password, adminOnly) {
@@ -4774,7 +4775,7 @@ function credRow(c) {
   const ath = (c.athleteIds || []).map((id) => (Store.get("athletes", id) || {}).name).filter(Boolean);
   return `<div class="item" data-search-row="credQ" data-text="${esc(c.name + " " + c.login + " " + ath.join(" "))}" ${filt("credQ") && !norm(c.name + " " + c.login + " " + ath.join(" ")).includes(norm(filt("credQ"))) ? "hidden" : ""}>
     <div class="cred-line"><b>Nome:</b> ${esc(c.name)} | <b>Acesso:</b> ${esc(c.login)} | <b>Senha:</b> ${esc(c.password)}${c.role === "responsavel" && ath.length ? `<br><small class="muted">Atleta(s): ${esc(ath.join(", "))}</small>` : ""}</div>
-    <div class="row-actions"><button class="btn btn-xs" data-action="credCopy" data-id="${c.id}">📋 Copiar</button><button class="btn btn-xs" data-action="credReset" data-id="${c.id}">🔑 Redefinir senha</button>${c.role !== "diretoria" ? `<button class="btn btn-xs btn-gold" data-action="credWa" data-id="${c.id}">💬 Enviar no WhatsApp</button>` : ""}</div></div>`;
+    <div class="row-actions"><button class="btn btn-xs" data-action="credCopy" data-id="${c.id}">📋 Copiar</button><button class="btn btn-xs" data-action="credReset" data-id="${c.id}">🔑 Redefinir senha</button>${c.role !== "diretoria" && c.role !== "comissao" ? `<button class="btn btn-xs btn-gold" data-action="credWa" data-id="${c.id}">💬 Enviar no WhatsApp</button>` : ""}</div></div>`;
 }
 VIEWS.credentials = {
   render() {
@@ -4783,6 +4784,8 @@ VIEWS.credentials = {
       <div class="toolbar">${searchBox("credQ", "Buscar por nome ou acesso…")}</div>`;
     const dir = all.filter((c) => c.role === "diretoria"); dir.forEach((c) => known.add(c.id));
     html += `<div class="card gold" style="margin-bottom:16px"><h3 style="margin-bottom:8px">👑 Acesso da Diretoria</h3>${dir.length ? `<div class="list">${dir.map(credRow).join("")}</div>` : '<p class="muted small">Sem registro (modo local ou ainda não importado).</p>'}</div>`;
+    const com = all.filter((c) => c.role === "comissao"); com.forEach((c) => known.add(c.id));
+    html += `<div class="card" style="margin-bottom:16px"><div class="toolbar" style="margin:0 0 8px"><h3>📋 Comissão técnica</h3><span class="grow"></span><button class="btn btn-gold btn-sm" data-action="credNewStaff">+ Novo acesso da comissão</button></div>${com.length ? `<div class="list">${com.map(credRow).join("")}</div>` : '<p class="muted small">Nenhum acesso criado. Use o botão para gerar o usuário (ex.: nome.tec) e a senha.</p>'}</div>`;
     const groups = [...sortedBases().reverse().map((b) => [b.id, `${b.code}: ${b.name} – ${b.place}`]), ["", "Sem base definida"]];
     for (const [bid, title] of groups) {
       const inBase = all.filter((c) => c.role !== "diretoria" && (c.base || "") === bid); if (!inBase.length) continue;
@@ -4792,6 +4795,21 @@ VIEWS.credentials = {
     if (!all.length) html += `<div class="empty">Nenhuma credencial carregada.<br><small>Execute o <code>supabase_setup_completo.sql</code> no Supabase e entre como Diretoria. Novos atletas cadastrados aqui entram automaticamente na lista.</small></div>`;
     return html;
   },
+};
+Actions.credNewStaff = () => {
+  needDir();
+  openForm({ title: "Novo acesso da comissão técnica", submit: "Criar acesso", intro: `<p class="small muted" style="margin-bottom:10px">A senha é gerada automaticamente e aparece só aqui, para a diretoria. O usuário termina em <b>.tec</b>.</p>`,
+    fields: [{ name: "name", label: "Nome completo", required: true, full: true }, { name: "login", label: "Usuário", required: true, placeholder: "enio.tec", hint: "Só letras e números; o “.tec” é adicionado se faltar." }],
+    onSubmit: async (v) => {
+      if (!(Cloud.live() && Auth.mode() !== "local")) throw new Error("Precisa estar online com o Supabase conectado.");
+      let login = norm(v.login).replace(/[^a-z0-9.]/g, "").replace(/\.+$/, ""); if (!/\.tec\d*$/.test(login)) login += ".tec"; if (login.length < 6) throw new Error("Usuário muito curto.");
+      if (state.credentials.some((c) => c.login === login)) throw new Error("Esse usuário já existe.");
+      const email = `${login}@${COM_DOMAIN}`, password = genPassword(v.name, "");
+      const { data, error } = await Cloud.sb.rpc("dir_create_login", { p_email: email, p_password: password, p_name: v.name.trim(), p_role: "comissao", p_username: login, p_must: false });
+      if (error) throw new Error("O servidor recusou: " + error.message + " (pode ser preciso liberar o perfil 'comissao' na função dir_create_login do Supabase).");
+      await Store.save("credentials", { id: "cred-" + (data || uid()), role: "comissao", name: v.name.trim(), login, email, password, base: "", athleteIds: [], userId: data || null });
+      closeModal(); toast(`Acesso criado: ${login}`, "ok");
+    } });
 };
 Actions.credCopy = async (el) => { const c = Store.get("credentials", el.dataset.id); if (c) { await copyText(credLine(c)); toast("Acesso copiado.", "ok"); } };
 Actions.credWa = (el) => {
