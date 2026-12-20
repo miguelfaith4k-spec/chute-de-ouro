@@ -571,6 +571,22 @@ section.block.alt{background:var(--bg2)}
 .tab{border-radius:6px;font-weight:600}
 .modal-box{border-radius:14px;border-color:var(--line)}
 section.block .icon-badge{display:none}
+/* papai noel (só no Natal, só no site público) */
+#santa{display:none}
+html.xmas #santa{display:block;position:fixed;left:6px;bottom:6px;width:74px;height:80px;z-index:750;cursor:pointer;-webkit-tap-highlight-color:transparent;animation:sBob 2.4s ease-in-out infinite;filter:drop-shadow(0 4px 6px rgba(0,0,0,.5))}
+@media (min-width:900px){html.xmas #santa{width:96px;height:104px;left:14px;bottom:12px}}
+#santa svg{overflow:visible}
+#santa .s-arm{transform-origin:84px 90px;animation:sWave 1.1s ease-in-out infinite}
+#santa .s-mouth{transform-box:fill-box;transform-origin:center}
+#santa.talk .s-mouth{animation:sTalk .22s ease-in-out infinite alternate}
+@keyframes sBob{0%,100%{transform:translateY(0) rotate(-1.5deg)}50%{transform:translateY(-5px) rotate(1.5deg)}}
+@keyframes sWave{0%,100%{transform:rotate(-14deg)}50%{transform:rotate(16deg)}}
+@keyframes sTalk{from{transform:scaleY(.5)}to{transform:scaleY(1.5)}}
+.ho{position:fixed;z-index:751;pointer-events:none;font:800 26px/1 var(--font);letter-spacing:.04em;color:#fff;text-shadow:0 2px 0 #b91c1c,0 0 10px rgba(239,68,68,.55);animation:hoFly 2.6s ease-out forwards;opacity:0}
+@keyframes hoFly{0%{opacity:0;transform:translate(0,0) scale(.6) rotate(var(--r))}12%{opacity:1}100%{opacity:0;transform:translate(var(--dx),-170px) scale(1.25) rotate(calc(var(--r) * -1))}}
+body:has(#app:not([hidden])) #santa,body:has(#app:not([hidden])) .ho{display:none!important}
+@media (prefers-reduced-motion:reduce){#santa{animation:none!important}#santa .s-arm{animation:none!important}.ho{display:none!important}}
+
 /* cronograma */
 .cal-bar{gap:10px;margin-bottom:14px}
 .cal-nav{display:flex;align-items:center;gap:12px}.cal-nav b{min-width:140px;text-align:center;font-weight:600}
@@ -680,13 +696,28 @@ section.block .card.gold:hover{border-color:rgba(212,175,55,.4)}
 <body>
 <div id="cdoSplash" aria-hidden="true"><div class="snow"></div><div class="sp"><img src="logo-dark.png" alt=""><div class="ln"></div></div></div><div id="cdoBar"></div>
 <script>if(window.CDO_XMAS){document.querySelector("#cdoSplash img").src="logo-natal.png"}</script>
-<script>/* sininho curto na tela de carregamento: só toca se o aparelho permitir som automático (senão fica mudo, sem erro) */
-(function(){try{var AC=window.AudioContext||window.webkitAudioContext;if(!AC||document.hidden)return;var c=new AC();
-function play(){if(c.state!=="running")return;var t=c.currentTime;[[523.25,0],[659.25,.16],[783.99,.32],[1046.5,.5]].forEach(function(n){[1,2.76].forEach(function(m,i){var o=c.createOscillator(),g=c.createGain();o.type="sine";o.frequency.value=n[0]*m;
-g.gain.setValueAtTime(0.0001,t+n[1]);g.gain.exponentialRampToValueAtTime(i?0.015:0.07,t+n[1]+0.02);g.gain.exponentialRampToValueAtTime(0.0001,t+n[1]+(i?0.35:0.9));o.connect(g);g.connect(c.destination);o.start(t+n[1]);o.stop(t+n[1]+1);});});
-setTimeout(function(){try{c.close()}catch(e){}},2500);}
-if(c.state==="running")play();else if(c.resume){c.resume().then(play).catch(function(){});}}catch(e){}})();</script>
+<script>/* música de Natal (Jingle Bells, domínio público) na tela de carregamento: só toca se o aparelho permitir som automático (senão fica mudo, sem erro) */
+(function(){try{var AC=window.AudioContext||window.webkitAudioContext;if(!AC||document.hidden)return;var c=new AC(),master,stopped=false,timer;
+var Q=0.3,E4=329.63,F4=349.23,G4=392,D4=293.66,C4=261.63,A4=440;
+var song=[[E4,1],[E4,1],[E4,2],[E4,1],[E4,1],[E4,2],[E4,1],[G4,1],[C4,1.5],[D4,.5],[E4,4],[F4,1],[F4,1],[F4,1.5],[F4,.5],[F4,1],[E4,1],[E4,1],[E4,.5],[E4,.5],[E4,1],[D4,1],[D4,1],[E4,1],[D4,2],[G4,2]];
+function note(f,t,d){[1,2.76].forEach(function(m,i){var o=c.createOscillator(),g=c.createGain();o.type="sine";o.frequency.value=f*2*m;g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(i?0.012:0.06,t+0.015);g.gain.exponentialRampToValueAtTime(0.0001,t+d*Q+(i?0.25:0.6));o.connect(g);g.connect(master);o.start(t);o.stop(t+d*Q+0.7);});}
+function loop(){if(stopped||c.state!=="running")return;var t=c.currentTime+0.05,len=0;song.forEach(function(n){note(n[0],t+len*Q,n[1]);len+=n[1];});timer=setTimeout(loop,(len*Q+0.6)*1000);}
+function start(){if(c.state!=="running")return;master=c.createGain();master.gain.value=1;master.connect(c.destination);loop();}
+window.cdoStopMusic=function(){if(stopped)return;stopped=true;clearTimeout(timer);try{if(master){master.gain.setValueAtTime(master.gain.value,c.currentTime);master.gain.linearRampToValueAtTime(0.0001,c.currentTime+0.4);}setTimeout(function(){try{c.close()}catch(e){}},600);}catch(e){}};
+if(c.state==="running")start();else if(c.resume){c.resume().then(start).catch(function(){});}}catch(e){}})();</script>
 <div class="snow" aria-hidden="true"></div><div id="xmasLights" aria-hidden="true"></div>
+<div id="santa" aria-hidden="true"><svg viewBox="0 0 110 118" width="100%" height="100%"><g class="s-body">
+<path d="M16 118Q16 76 52 76Q88 76 88 118Z" fill="#d62828"/><rect x="16" y="106" width="72" height="8" fill="#1a1a1a"/><rect x="46" y="105" width="12" height="10" rx="2" fill="#f6d77a"/>
+<ellipse cx="52" cy="78" rx="22" ry="6" fill="#fff"/>
+<g class="s-arm"><line x1="84" y1="90" x2="100" y2="66" stroke="#d62828" stroke-width="13" stroke-linecap="round"/><circle cx="101" cy="62" r="7" fill="#fff"/></g>
+<circle cx="52" cy="54" r="20" fill="#f8c9a0"/>
+<path d="M32 56Q32 88 52 90Q72 88 72 56Q62 66 52 64Q42 66 32 56Z" fill="#fff"/>
+<ellipse cx="45" cy="61" rx="8" ry="4" fill="#fff"/><ellipse cx="59" cy="61" rx="8" ry="4" fill="#fff"/>
+<circle cx="52" cy="57" r="4" fill="#f2a58b"/><circle cx="45" cy="50" r="2.2" fill="#222"/><circle cx="59" cy="50" r="2.2" fill="#222"/>
+<circle cx="40" cy="57" r="3.5" fill="#f4a3a3" opacity=".7"/><circle cx="64" cy="57" r="3.5" fill="#f4a3a3" opacity=".7"/>
+<ellipse class="s-mouth" cx="52" cy="69" rx="5" ry="3" fill="#7a1f1f"/>
+<path d="M30 44Q30 14 54 13Q72 12 82 30Q70 22 62 24Q60 36 74 44Z" fill="#d62828"/>
+<rect x="29" y="40" width="46" height="11" rx="5.5" fill="#fff"/><circle cx="83" cy="30" r="6.5" fill="#fff"/></g></svg></div>
 <a class="sr-only" href="#inicio">Pular para o conteúdo</a>
 
 <!-- ================= CABEÇALHO ================= -->
@@ -6614,7 +6645,7 @@ function cdoBar(mode) {
   b.classList.remove("done", "go", "slow"); void b.offsetWidth; b.classList.add(mode === "slow" ? "slow" : "go");
   if (mode !== "slow") cdoBar.t = setTimeout(() => cdoBar("done"), 450);
 }
-function cdoSplashHide() { const s = document.getElementById("cdoSplash"); if (!s) return; s.classList.add("out"); setTimeout(() => s.remove(), 500); }
+function cdoSplashHide() { const s = document.getElementById("cdoSplash"); if (!s) return; try { window.cdoStopMusic && window.cdoStopMusic(); } catch (e) {} s.classList.add("out"); setTimeout(() => s.remove(), 500); }
 const skeletonHTML = () => `<div class="sk-wrap"><div class="sk sk-h"></div><div class="sk-g"><div class="sk sk-c"></div><div class="sk sk-c"></div><div class="sk sk-c"></div></div><div class="sk sk-l"></div><div class="sk sk-l"></div><div class="sk sk-l"></div><div class="sk sk-l"></div></div>`;
 { const _pull = Cloud.pull.bind(Cloud);
   Cloud.pull = async function (cols) {
@@ -7007,6 +7038,26 @@ Actions.planGen = () => { needDir(); openForm({ title: "Gerar dias de treino", s
   onSubmit: async (v) => { const t = todayISO(), y = new Date().getFullYear(); let a = t, b = isoAdd(t, 30); if (v.p === "mes") [a, b] = monthRange(y, new Date().getMonth()); if (v.p === "ano") [a, b] = [`${y}-01-01`, `${y}-12-31`]; const n = await genTrainings(a, b); closeModal(); toast(n ? `${n} dia(s) de treino criado(s).` : "Nada novo para criar.", "ok"); } }); };
 { const add = (role, after, item) => { const m = MENUS[role]; if (m && !m.some((x) => x[0] === item[0])) { const i = m.findIndex((x) => x[0] === after); m.splice(i >= 0 ? i + 1 : m.length, 0, item); } };
   for (const r of ["diretoria", "comissao"]) add(r, r === "diretoria" ? "schedule" : "schedule", ["plan", "📆", "Programação de treinos"]); }
+
+/* Papai Noel: de tempos em tempos "fala" HO HO HO, com as palavras subindo */
+(function () {
+  const santa = document.getElementById("santa"); if (!santa || !window.CDO_XMAS) return;
+  if (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  let busy = false;
+  function say() {
+    if (busy || document.hidden || ($("#app") && !$("#app").hidden)) return; busy = true; santa.classList.add("talk");
+    const r = santa.getBoundingClientRect();
+    ["HO", "HO", "HO!"].forEach((w, i) => setTimeout(() => {
+      const s = document.createElement("span"); s.className = "ho"; s.textContent = w;
+      s.style.left = (r.right - 6 + i * 26) + "px"; s.style.top = (r.top + 6 - i * 8) + "px";
+      s.style.setProperty("--dx", (18 + i * 14) + "px"); s.style.setProperty("--r", (i % 2 ? 9 : -9) + "deg"); s.style.fontSize = (24 + i * 4) + "px";
+      document.body.appendChild(s); s.addEventListener("animationend", () => s.remove());
+    }, i * 420));
+    setTimeout(() => { santa.classList.remove("talk"); busy = false; }, 1700);
+  }
+  santa.addEventListener("click", say);
+  setTimeout(() => { say(); setInterval(say, 9000); }, 3500);
+})();
 
 document.addEventListener("click", (e) => { const side = $("#side"); if (side && side.classList.contains("open") && e.target.classList && e.target.classList.contains("main")) { side.classList.remove("open"); $("#app").classList.remove("menu-open"); } });
 </script>
