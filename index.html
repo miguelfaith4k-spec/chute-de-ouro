@@ -571,6 +571,25 @@ section.block.alt{background:var(--bg2)}
 .tab{border-radius:6px;font-weight:600}
 .modal-box{border-radius:14px;border-color:var(--line)}
 section.block .icon-badge{display:none}
+/* cronograma */
+.cal-bar{gap:10px;margin-bottom:14px}
+.cal-nav{display:flex;align-items:center;gap:12px}.cal-nav b{min-width:140px;text-align:center;font-weight:600}
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.cal-grid>small{text-align:center;color:var(--dim);font-size:11px;letter-spacing:.06em;text-transform:uppercase;padding:4px 0}
+.cal-d{font-style:normal;aspect-ratio:1;border-radius:8px;background:var(--card);border:1px solid transparent;display:grid;place-items:center;font-size:13px;color:var(--muted);position:relative}
+.cal-d b{font-weight:500}
+.cal-d.off{background:transparent}
+.cal-d.has{border-color:rgba(212,175,55,.55);color:var(--txt);background:var(--gold-soft)}
+.cal-d.has::after{content:"";position:absolute;bottom:5px;width:4px;height:4px;border-radius:50%;background:var(--gold)}
+.cal-d.exc{border:1px dashed rgba(239,68,68,.6);color:#fca5a5}
+.cal-d.today{outline:1.5px solid var(--txt);outline-offset:1px}
+.cal-grid.mini{gap:2px}.cal-grid.mini .cal-d{font-size:10px;border-radius:4px;aspect-ratio:1}.cal-grid.mini .cal-d.has::after{display:none}.cal-grid.mini .cal-d.has{background:var(--gold);color:#0a0a0a;border-color:var(--gold)}
+.cal-year{display:grid;grid-template-columns:repeat(2,1fr);gap:18px}
+@media (min-width:700px){.cal-year{grid-template-columns:repeat(4,1fr)}}
+.cal-mini .linkish{font-weight:600;margin-bottom:6px;display:block}
+.cal-leg{margin:12px 0 4px}.lg{display:inline-block;width:10px;height:10px;border-radius:3px;vertical-align:-1px;margin-right:4px}.lg.has{background:var(--gold)}.lg.exc{border:1px dashed #ef4444}.lg.today{outline:1.5px solid var(--txt)}
+.cal-list{margin-top:18px}
+
 /* ===== tema de Natal (1 dez a 6 jan; sai sozinho) ===== */
 .snow,#xmasLights{display:none;pointer-events:none}
 html.xmas .snow{display:block;position:fixed;inset:0;overflow:hidden;z-index:700}
@@ -676,6 +695,7 @@ section.block .card.gold:hover{border-color:rgba(212,175,55,.4)}
       <a href="#participar">Participe</a>
       <a href="#historia">História</a>
       <a href="#bases">Bases</a>
+      <a href="#cronograma" id="navCron" hidden>Cronograma</a>
       <a href="#loja">Uniforme</a>
       <a href="#equipe">Equipe</a>
       <a href="#caixa">Caixa</a>
@@ -793,6 +813,14 @@ section.block .card.gold:hover{border-color:rgba(212,175,55,.4)}
     <div class="container">
       <div class="sec-head"><span class="eyebrow">Vista a camisa</span><h2>Uniforme oficial</h2><p>Atletas, apoiadores e torcedores: escolha a camisa do Chute de Ouro FC, personalize com nome, número e tamanho, e ajude o projeto.</p></div>
       <div id="pubShop"></div>
+    </div>
+  </section>
+
+  <!-- CRONOGRAMA DE TREINOS (aparece quando a diretoria cadastra a programação) -->
+  <section class="block alt" id="cronograma" hidden>
+    <div class="container">
+      <div class="sec-head"><span class="eyebrow">Programação</span><h2>Cronograma de treinos</h2><p>Dias e horários dos treinos em cada base.</p></div>
+      <div id="pubPlan"></div>
     </div>
   </section>
 
@@ -3523,7 +3551,7 @@ const Store = {
   },
   async push(job) {
     if (Auth.mode() === "local") return;
-    if (!Cloud.live()) { state.outbox.push(job); persist(); toast("Sem conexão: alteração salva e será sincronizada.", ""); return; }
+    if (!Cloud.live()) { state.outbox.push(job); persist(); if (!ui.offToastAt || Date.now() - ui.offToastAt > 5000) { ui.offToastAt = Date.now(); toast("Sem conexão: alteração salva e será sincronizada.", ""); } return; }
     try { await this.exec(job); }
     catch (e) {
       if (e instanceof TypeError || /fetch|network/i.test(e.message || "")) { state.outbox.push(job); persist(); }
@@ -4054,7 +4082,7 @@ Actions.nav = (el) => { ui.view = el.dataset.view; ui.navOpen = null; { const v 
 const MENU_GROUPS = { diretoria: [
   ["__", null, ["overview"]],
   ["pessoas", "👥 Pessoas", ["credentials", "users", "athletes", "signups"]],
-  ["treinos", "⚽ Treinos e jogos", ["bases", "schedule", "attendance", "qrcall", "lineups", "matches", "stats"]],
+  ["treinos", "⚽ Treinos e jogos", ["bases", "schedule", "plan", "attendance", "qrcall", "lineups", "matches", "stats"]],
   ["atleta", "📈 Acompanhamento", ["points", "evaluations", "evolution", "achievements", "highlights", "health", "injuries", "retention", "schoolcards", "reports"]],
   ["comunicacao", "💬 Comunicação", ["contacts", "bulletins", "notices"]],
   ["loja", "🛍️ Loja e dinheiro", ["shop", "uniCatalog", "stock", "treasury", "raffles"]],
@@ -4063,7 +4091,7 @@ const MENU_GROUPS = { diretoria: [
 ], comissao: [
   ["__", null, ["coachHome"]],
   ["pessoas", "👥 Pessoas", ["athletes", "signups", "contacts"]],
-  ["treinos", "⚽ Treinos e jogos", ["schedule", "attendance", "qrcall", "lineups", "matches", "stats"]],
+  ["treinos", "⚽ Treinos e jogos", ["schedule", "plan", "attendance", "qrcall", "lineups", "matches", "stats"]],
   ["atleta", "📈 Acompanhamento", ["points", "evaluations", "evolution", "achievements", "highlights", "health", "injuries", "retention", "reports"]],
   ["comunicacao", "💬 Comunicação", ["bulletins", "notices"]],
   ["loja", "🛍️ Loja e clube", ["uniCatalog", "shop", "raffles", "team", "cashInfo"]],
@@ -6831,6 +6859,148 @@ VIEWS.stats = {
 { const add = (role, after, item) => { const m = MENUS[role]; if (m && !m.some((x) => x[0] === item[0])) { const i = m.findIndex((x) => x[0] === after); m.splice(i >= 0 ? i + 1 : m.length, 0, item); } };
   if (MENUS.comissao && !MENUS.comissao.some((x) => x[0] === "coachHome")) MENUS.comissao.unshift(["coachHome", "🏠", "Visão Geral"]);
   for (const r of ["comissao", "diretoria"]) { add(r, "health", ["injuries", "🩹", "Lesões e Restrições"]); add(r, "matches", ["stats", "🥇", "Súmula e Artilharia"]); } }
+
+/* =====================================================================
+   PROGRAMAÇÃO DE TREINOS (mensal / anual): regras semanais + dias sem treino.
+   Fica em site_settings.schedulePlan (público para leitura, só a diretoria grava).
+   Gera os dias de treino (coleção "trainings") para a frequência: manual ou automático.
+   ===================================================================== */
+const WD = ["Dom", "Seg", "Ter", "Qua", "Qui", "Sex", "Sáb"], WD_FULL = ["Domingo", "Segunda", "Terça", "Quarta", "Quinta", "Sexta", "Sábado"];
+const planCfg = () => { const p = (S().schedulePlan) || {}; return { auto: p.auto !== false, rules: p.rules || [], exceptions: p.exceptions || [], removed: p.removed || [] }; };
+const planSave = (p) => Store.save("settings", { schedulePlan: p });
+const dIso = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+const dAt = (iso) => new Date(iso + "T12:00:00");
+const isoAdd = (iso, n) => { const d = dAt(iso); d.setDate(d.getDate() + n); return dIso(d); };
+const monthRange = (y, m) => [dIso(new Date(y, m, 1, 12)), dIso(new Date(y, m + 1, 0, 12))];
+const exceptionFor = (iso, base, pl = planCfg()) => pl.exceptions.find((e) => iso >= e.from && iso <= (e.to || e.from) && (!e.base || !base || e.base === base));
+/** todas as ocorrências (regras × dias) entre duas datas, já sem os dias de exceção e sem os removidos à mão */
+function occurrences(from, to, base = "") {
+  const pl = planCfg(), out = [];
+  for (const r of pl.rules) {
+    if (base && r.base !== base) continue;
+    const a = from > r.from ? from : r.from, b = to < r.to ? to : r.to; if (a > b) continue;
+    for (let d = a; d <= b; d = isoAdd(d, 1)) {
+      if (!(r.days || []).map(Number).includes(dAt(d).getDay())) continue;
+      if (exceptionFor(d, r.base, pl)) continue;
+      if (pl.removed.includes(`${r.id}|${d}`)) continue;
+      out.push({ date: d, time: r.time || "", base: r.base, category: r.category || "", title: r.title || "Treino", coach: r.coach || "", notes: r.notes || "", ruleId: r.id });
+    }
+  }
+  return out.sort((x, y) => (x.date + x.time).localeCompare(y.date + y.time));
+}
+async function genTrainings(from, to) {
+  let n = 0; const today = todayISO();
+  for (const o of occurrences(from, to)) {
+    const id = `auto_${o.ruleId}_${o.date}`;
+    if (Store.get("trainings", id)) continue;
+    if (state.trainings.some((t) => t.date === o.date && t.base === o.base && (t.time || "") === o.time && (t.category || "") === o.category)) continue;
+    await Store.save("trainings", { id, kind: "Treino", title: o.title, date: o.date, time: o.time, base: o.base, category: o.category, coach: o.coach, notes: o.notes, ruleId: o.ruleId, auto: true }, { silent: true }); n++;
+  }
+  if (n) scheduleRender(); return n;
+}
+/** remove treinos criados automaticamente que ainda não têm frequência (para a programação mudar sem deixar lixo) */
+async function purgeAuto(test) {
+  let n = 0;
+  for (const t of state.trainings.filter((x) => x.auto && test(x))) { if (state.attendance.some((a) => a.trainingId === t.id)) continue; await Store.remove("trainings", t.id); n++; }
+  return n;
+}
+async function autoGen() {
+  try { const pl = planCfg(), today = todayISO(); if (!pl.auto || !pl.rules.length || ui.autoGenDay === today) return; ui.autoGenDay = today; await genTrainings(today, isoAdd(today, 30)); } catch (e) { console.warn("Geração automática falhou", e); }
+}
+{ const _oa = openApp; openApp = function (v) { _oa(v); if (Auth.isStaff()) autoGen(); }; }
+{ const _td = Actions.trDelete; Actions.trDelete = async (el) => {
+  const t = Store.get("trainings", el.dataset.id); await _td(el);
+  if (t && t.auto && t.ruleId && !Store.get("trainings", t.id) && Auth.isDir()) { const pl = planCfg(); await planSave({ ...pl, removed: [...new Set([...pl.removed, `${t.ruleId}|${t.date}`])] }); }
+}; }
+
+/* ---- calendário (usado no painel e no site público) ---- */
+ui.calPub = { y: new Date().getFullYear(), m: new Date().getMonth(), mode: "mes", base: "" };
+ui.calPlan = { y: new Date().getFullYear(), m: new Date().getMonth(), mode: "mes", base: "" };
+function calCells(y, m, occ, base, mini) {
+  const first = new Date(y, m, 1, 12), pad = first.getDay(), days = new Date(y, m + 1, 0).getDate(), today = todayISO(); let h = "";
+  for (let i = 0; i < pad; i++) h += `<i class="cal-d off"></i>`;
+  for (let d = 1; d <= days; d++) {
+    const iso = `${y}-${String(m + 1).padStart(2, "0")}-${String(d).padStart(2, "0")}`; const has = occ.some((o) => o.date === iso), exc = !has && exceptionFor(iso, base);
+    h += `<i class="cal-d ${has ? "has" : ""} ${exc ? "exc" : ""} ${iso === today ? "today" : ""}" ${exc ? `title="${esc(exc.reason || "Sem treino")}"` : ""}>${mini ? d : `<b>${d}</b>`}</i>`;
+  }
+  return h;
+}
+function calBlock(c, p) {
+  const bases = sortedBases(), nav = (d) => `data-action="${p}Nav" data-d="${d}"`;
+  const head = `<div class="toolbar cal-bar"><div class="cal-nav"><button class="btn btn-sm" ${nav(-1)} aria-label="Anterior">‹</button><b>${c.mode === "ano" ? c.y : MONTHS_FULL[c.m] + " " + c.y}</b><button class="btn btn-sm" ${nav(1)} aria-label="Próximo">›</button></div><span class="grow"></span>
+    <select data-change="${p}Base" aria-label="Base"><option value="">Todas as bases</option>${bases.map((b) => `<option value="${esc(b.id)}" ${c.base === b.id ? "selected" : ""}>${esc(b.name)}</option>`).join("")}</select>
+    <div class="subtabs" style="margin:0"><button class="tab ${c.mode === "mes" ? "active" : ""}" data-action="${p}Mode" data-m="mes">Mês</button><button class="tab ${c.mode === "ano" ? "active" : ""}" data-action="${p}Mode" data-m="ano">Ano</button></div></div>`;
+  if (c.mode === "ano") {
+    const occ = occurrences(`${c.y}-01-01`, `${c.y}-12-31`, c.base);
+    return head + `<div class="cal-year">${MONTHS_FULL.map((n, m) => `<div class="cal-mini"><button class="linkish" data-action="${p}Month" data-i="${m}">${n}</button><div class="cal-grid mini">${WD.map((w) => `<small>${w[0]}</small>`).join("")}${calCells(c.y, m, occ, c.base, true)}</div></div>`).join("")}</div>${calLegend()}`;
+  }
+  const [a, b] = monthRange(c.y, c.m), occ = occurrences(a, b, c.base);
+  const exs = planCfg().exceptions.filter((e) => e.from <= b && (e.to || e.from) >= a && (!c.base || !e.base || e.base === c.base));
+  return head + `<div class="cal-grid">${WD.map((w) => `<small>${w}</small>`).join("")}${calCells(c.y, c.m, occ, c.base, false)}</div>${calLegend()}
+    <div class="list cal-list">${occ.map((o) => `<div class="item"><div><b>${WD[dAt(o.date).getDay()]} ${fmtDate(o.date).slice(0, 5)}${o.time ? " · " + esc(o.time) : ""}</b><div class="small muted">${esc(o.title)} · ${esc(baseShort(o.base))}${o.category ? " · " + esc(o.category) : ""}</div></div>${p === "plan" ? (Store.get("trainings", `auto_${o.ruleId}_${o.date}`) ? `<span class="tag ok">criado</span>` : `<span class="tag">a criar</span>`) : ""}</div>`).join("") || `<div class="empty">Nenhum treino programado neste mês.</div>`}
+    ${exs.map((e) => `<div class="item"><div><b>${fmtDate(e.from).slice(0, 5)}${e.to && e.to !== e.from ? " a " + fmtDate(e.to).slice(0, 5) : ""} · Sem treino</b><div class="small muted">${esc(e.reason || "")}${e.base ? " · " + esc(baseShort(e.base)) : ""}</div></div></div>`).join("")}</div>`;
+}
+const calLegend = () => `<p class="small muted cal-leg"><span class="lg has"></span> treino &nbsp; <span class="lg exc"></span> sem treino &nbsp; <span class="lg today"></span> hoje</p>`;
+for (const [p, getC, redo] of [["pc", () => ui.calPub, () => renderPubPlan()], ["plan", () => ui.calPlan, () => renderView()]]) {
+  Actions[p + "Nav"] = (el) => { const c = getC(), d = Number(el.dataset.d); if (c.mode === "ano") c.y += d; else { c.m += d; if (c.m < 0) { c.m = 11; c.y--; } if (c.m > 11) { c.m = 0; c.y++; } } redo(); };
+  Actions[p + "Mode"] = (el) => { getC().mode = el.dataset.m; redo(); };
+  Actions[p + "Month"] = (el) => { const c = getC(); c.m = Number(el.dataset.i); c.mode = "mes"; redo(); };
+  Changes[p + "Base"] = (el) => { getC().base = el.value; redo(); };
+}
+function renderPubPlan() {
+  const sec = $("#cronograma"); if (!sec) return; const has = planCfg().rules.length > 0; sec.hidden = !has; const nav = $("#navCron"); if (nav) nav.hidden = !has;
+  if (has) $("#pubPlan").innerHTML = calBlock(ui.calPub, "pc");
+}
+{ const _rp = renderPublic; renderPublic = function () { _rp(); renderPubPlan(); }; }
+
+/* ---- painel: regras, dias sem treino, geração ---- */
+VIEWS.plan = {
+  render() {
+    needStaff(); const dir = Auth.isDir(), tab = ui.sub.plan || "cal", pl = planCfg();
+    const tabs = `<div class="subtabs"><button class="tab ${tab === "cal" ? "active" : ""}" data-action="subtab" data-v="plan" data-s="cal">Calendário</button><button class="tab ${tab === "rules" ? "active" : ""}" data-action="subtab" data-v="plan" data-s="rules">Regras semanais (${pl.rules.length})</button><button class="tab ${tab === "exc" ? "active" : ""}" data-action="subtab" data-v="plan" data-s="exc">Sem treino (${pl.exceptions.length})</button></div>`;
+    const note = dir ? "" : `<div class="alert info small" style="margin-bottom:14px">Somente a diretoria edita a programação. Você pode consultar.</div>`;
+    if (tab === "rules") return tabs + note + `<div class="toolbar">${dir ? `<button class="btn btn-gold" data-action="planRuleNew">+ Nova regra</button>` : ""}<span class="grow"></span></div>
+      <p class="small muted" style="margin-bottom:12px">Cada regra repete nos dias da semana escolhidos, dentro do período. Para programação <b>anual</b>, use de 01/01 a 31/12; para <b>mensal</b>, do primeiro ao último dia do mês.</p>
+      <div class="list">${pl.rules.map((r) => `<div class="item"><div style="flex:1;min-width:220px"><b>${esc(r.title || "Treino")}</b><div class="small muted">${(r.days || []).map((d) => WD[d]).join(", ")} · ${esc(r.time || "—")} · ${esc(baseShort(r.base))}${r.category ? " · " + esc(r.category) : ""}</div><div class="small muted">${fmtDate(r.from)} a ${fmtDate(r.to)}${r.coach ? " · " + esc(r.coach) : ""}</div></div>${dir ? `<div class="row-actions"><button class="btn btn-xs" data-action="planRuleEdit" data-id="${r.id}">Editar</button><button class="btn btn-xs btn-danger" data-action="planRuleDel" data-id="${r.id}">Excluir</button></div>` : ""}</div>`).join("") || `<div class="empty">Nenhuma regra. ${dir ? "Toque em <b>+ Nova regra</b>." : ""}</div>`}</div>`;
+    if (tab === "exc") return tabs + note + `<div class="toolbar">${dir ? `<button class="btn btn-gold" data-action="planExcNew">+ Dia sem treino</button>` : ""}<span class="grow"></span></div>
+      <p class="small muted" style="margin-bottom:12px">Feriados, recesso ou chuva forte: nesses dias a regra não cria treino e o site público mostra "sem treino".</p>
+      <div class="list">${[...pl.exceptions].sort((a, b) => a.from.localeCompare(b.from)).map((e) => `<div class="item"><div><b>${fmtDate(e.from)}${e.to && e.to !== e.from ? " a " + fmtDate(e.to) : ""}</b><div class="small muted">${esc(e.reason || "")}${e.base ? " · " + esc(baseShort(e.base)) : " · todas as bases"}</div></div>${dir ? `<button class="btn btn-xs btn-danger" data-action="planExcDel" data-id="${e.id}">Remover</button>` : ""}</div>`).join("") || `<div class="empty">Nenhum dia sem treino cadastrado.</div>`}</div>`;
+    return tabs + note + `<div class="toolbar">${dir ? `<button class="btn btn-gold" data-action="planGen">⚙ Gerar dias de treino</button><label class="check"><input type="checkbox" data-change="planAuto" ${pl.auto ? "checked" : ""}> <span>Criar automaticamente os próximos 30 dias</span></label>` : ""}<span class="grow"></span></div>${calBlock(ui.calPlan, "plan")}`;
+  },
+};
+Changes.planAuto = async (el) => { needDir(); const pl = planCfg(); await planSave({ ...pl, auto: el.checked }); toast(el.checked ? "Criação automática ligada." : "Criação automática desligada.", "ok"); };
+const ruleFields = (r = {}) => [
+  { name: "title", label: "Título", value: r.title || "Treino", required: true },
+  { name: "base", label: "Base", type: "select", options: baseOptions(false), value: r.base || sortedBases()[0].id },
+  { name: "category", label: "Categoria", type: "select", options: [["", "Todas"], ...CATS.map((c) => [c, c])], value: r.category || "" },
+  { name: "days", label: "Dias da semana", type: "checks", options: WD_FULL.map((n, i) => [String(i), n]), value: (r.days || []).map(String) },
+  { name: "time", label: "Horário", type: "time", value: r.time || "", required: true }, { name: "coach", label: "Responsável técnico", value: r.coach || "" },
+  { name: "from", label: "Vale a partir de", type: "date", value: r.from || todayISO(), required: true }, { name: "to", label: "Vale até", type: "date", value: r.to || `${new Date().getFullYear()}-12-31`, required: true },
+  { name: "notes", label: "Observações", type: "textarea", value: r.notes || "" },
+];
+async function ruleSave(v, old) {
+  const days = (v.days || []).map(Number).sort(); if (!days.length) throw new Error("Escolha ao menos um dia da semana.");
+  if (v.to < v.from) throw new Error("A data final é anterior à inicial.");
+  if ((dAt(v.to) - dAt(v.from)) / 864e5 > 800) throw new Error("Período grande demais (máximo ~2 anos).");
+  const pl = planCfg(), rule = { id: old ? old.id : uid(), title: v.title.trim() || "Treino", base: v.base, category: v.category || "", days, time: v.time, coach: v.coach || "", from: v.from, to: v.to, notes: v.notes || "" };
+  if (old) await purgeAuto((t) => t.ruleId === old.id && t.date >= todayISO());
+  await planSave({ ...pl, rules: old ? pl.rules.map((x) => (x.id === old.id ? rule : x)) : [...pl.rules, rule] }); closeModal(); toast("Regra salva.", "ok");
+  if (pl.auto) { ui.autoGenDay = null; autoGen(); }
+}
+Actions.planRuleNew = () => { needDir(); openForm({ title: "Nova regra de treino", fields: ruleFields(), onSubmit: (v) => ruleSave(v, null) }); };
+Actions.planRuleEdit = (el) => { needDir(); const r = planCfg().rules.find((x) => x.id === el.dataset.id); if (r) openForm({ title: "Editar regra", fields: ruleFields(r), onSubmit: (v) => ruleSave(v, r) }); };
+Actions.planRuleDel = async (el) => { needDir(); const pl = planCfg(), r = pl.rules.find((x) => x.id === el.dataset.id); if (!r || !(await confirmDialog(`Excluir a regra <b>${esc(r.title)}</b>? Treinos futuros dela que ainda não têm frequência também serão removidos; os que já têm frequência ficam.`, { ok: "Excluir" }))) return; await purgeAuto((t) => t.ruleId === r.id && t.date >= todayISO()); await planSave({ ...pl, rules: pl.rules.filter((x) => x.id !== r.id) }); toast("Regra excluída.", "ok"); };
+Actions.planExcNew = () => { needDir(); openForm({ title: "Dia sem treino", fields: [
+  { name: "from", label: "Data", type: "date", value: todayISO(), required: true }, { name: "to", label: "Até (se for mais de um dia)", type: "date", value: "" },
+  { name: "reason", label: "Motivo", value: "", placeholder: "Feriado, recesso, chuva..." }, { name: "base", label: "Base", type: "select", options: [["", "Todas as bases"], ...baseOptions(false)], value: "" }],
+  onSubmit: async (v) => { const pl = planCfg(); if (v.to && v.to < v.from) throw new Error("A data final é anterior à inicial."); await planSave({ ...pl, exceptions: [...pl.exceptions, { id: uid(), from: v.from, to: v.to || "", reason: v.reason || "", base: v.base || "" }] }); const to = v.to || v.from; const n = await purgeAuto((t) => t.date >= v.from && t.date <= to && (!v.base || t.base === v.base)); closeModal(); toast(n ? `Dia sem treino salvo. ${n} treino(s) automático(s) removido(s).` : "Dia sem treino salvo.", "ok"); } }); };
+Actions.planExcDel = async (el) => { needDir(); const pl = planCfg(); await planSave({ ...pl, exceptions: pl.exceptions.filter((e) => e.id !== el.dataset.id) }); toast("Removido.", "ok"); };
+Actions.planGen = () => { needDir(); openForm({ title: "Gerar dias de treino", submit: "Gerar", fields: [
+  { name: "p", label: "Período", type: "select", options: [["mes", "Este mês"], ["30", "Próximos 30 dias"], ["ano", "Ano inteiro (" + new Date().getFullYear() + ")"]], value: "30" },
+  { type: "info", name: "i", html: `<p class="small muted">Cria o dia de treino no sistema para cada data da programação. Dias que já existem não são duplicados.</p>` }],
+  onSubmit: async (v) => { const t = todayISO(), y = new Date().getFullYear(); let a = t, b = isoAdd(t, 30); if (v.p === "mes") [a, b] = monthRange(y, new Date().getMonth()); if (v.p === "ano") [a, b] = [`${y}-01-01`, `${y}-12-31`]; const n = await genTrainings(a, b); closeModal(); toast(n ? `${n} dia(s) de treino criado(s).` : "Nada novo para criar.", "ok"); } }); };
+{ const add = (role, after, item) => { const m = MENUS[role]; if (m && !m.some((x) => x[0] === item[0])) { const i = m.findIndex((x) => x[0] === after); m.splice(i >= 0 ? i + 1 : m.length, 0, item); } };
+  for (const r of ["diretoria", "comissao"]) add(r, r === "diretoria" ? "schedule" : "schedule", ["plan", "📆", "Programação de treinos"]); }
 
 document.addEventListener("click", (e) => { const side = $("#side"); if (side && side.classList.contains("open") && e.target.classList && e.target.classList.contains("main")) { side.classList.remove("open"); $("#app").classList.remove("menu-open"); } });
 </script>
