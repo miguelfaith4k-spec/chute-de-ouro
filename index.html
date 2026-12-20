@@ -6013,6 +6013,34 @@ VIEWS.mycard = {
 };
 { for (const [r, after] of [["atleta", "profile"], ["responsavel", "myathletes"]]) { const m = MENUS[r]; if (m && !m.some((x) => x[0] === "mycard")) { const i = m.findIndex((x) => x[0] === after); m.splice(i >= 0 ? i + 1 : 0, 0, ["mycard", "🪪", "Minha Carteirinha"]); } } }
 
+/* ---------------- Catálogo de uniformes: a diretoria edita, atleta/responsável/comissão só veem ---------------- */
+const UNI_DEFAULT = [
+  { id: "branco", name: "Uniforme branco", photo: "uniforme-titular.jpg", desc: "Material Oficial - Solicitado por Jogador / Titular." },
+  { id: "preto", name: "Uniforme preto", photo: "uniforme-reserva.jpg", desc: "Material Oficial - Solicitado por Jogador / Reserva." },
+  { id: "amarelo", name: "Apoiador / Torcida (amarelo)", photo: "uniforme-apoiador.jpg", desc: "Material Oficial - Solicitado por apoiador do time." },
+  { id: "goleiro", name: "Goleiro", photo: "uniforme-goleiro.jpg", desc: "Material Oficial - Solicitado por Goleiro." },
+];
+const uniCatalog = () => (Array.isArray(S().uniforms) && S().uniforms.length ? S().uniforms : UNI_DEFAULT);
+const uniSave = (list) => Store.save("settings", { uniforms: list });
+VIEWS.uniCatalog = {
+  render() {
+    const dir = Auth.isDir(); const list = uniCatalog();
+    return `<div class="toolbar"><div class="alert info small" style="flex:1;margin:0">👕 Uniformes oficiais do Chute de Ouro FC.${dir ? " Você é da diretoria: o que mudar aqui aparece na hora para atletas, responsáveis e comissão." : " As informações são atualizadas pela diretoria."}</div>${dir ? '<button class="btn btn-gold" data-action="uniAdd">+ Novo uniforme</button>' : ""}</div>
+    <div class="grid g2" style="margin-top:14px">${list.map((u) => `<div class="card" style="padding:0;overflow:hidden"><img src="${esc(u.photo)}" alt="${esc(u.name)}" loading="lazy" style="width:100%;display:block;background:#111"><div style="padding:14px"><h3 style="margin:0 0 4px">${esc(u.name)}</h3><p class="small muted" style="margin:0">${esc(u.desc)}</p>${dir ? `<div class="row-actions" style="margin-top:10px"><button class="btn btn-xs btn-gold" data-action="uniEdit" data-id="${esc(u.id)}">Editar</button><button class="btn btn-xs btn-danger" data-action="uniDel" data-id="${esc(u.id)}">Remover</button></div>` : ""}</div></div>`).join("")}</div>`;
+  },
+};
+const uniForm = (u, title, onSave) => openForm({ title, size: "", fields: [
+  { name: "name", label: "Nome do uniforme", value: u.name || "", required: true, full: true },
+  { name: "desc", label: "Descrição", type: "textarea", value: u.desc || "", full: true },
+  { name: "photo", label: "Foto do uniforme", type: "image", value: u.photo || "", max: 1100, folder: "uniformes", full: true }],
+  async onSubmit(v) { await onSave(v); closeModal(); scheduleRender(); } });
+Actions.uniEdit = (el) => { needDir(); const list = uniCatalog().map((x) => ({ ...x })); const u = list.find((x) => x.id === el.dataset.id); if (!u) return;
+  uniForm(u, "Editar uniforme", async (v) => { Object.assign(u, { name: v.name, desc: v.desc, photo: v.photo || u.photo }); await uniSave(list); toast("Uniforme atualizado.", "ok"); }); };
+Actions.uniAdd = () => { needDir(); const list = uniCatalog().map((x) => ({ ...x }));
+  uniForm({}, "Novo uniforme", async (v) => { list.push({ id: uid(), name: v.name, desc: v.desc, photo: v.photo || "uniforme-branco.jpg" }); await uniSave(list); toast("Uniforme adicionado.", "ok"); }); };
+Actions.uniDel = async (el) => { needDir(); const list = uniCatalog(); const u = list.find((x) => x.id === el.dataset.id); if (!u || !(await confirmDialog(`Remover <b>${esc(u.name)}</b> do catálogo?`, { ok: "Remover" }))) return; await uniSave(list.filter((x) => x.id !== u.id)); toast("Uniforme removido.", "ok"); };
+{ for (const [r, after, label] of [["atleta", "mycard", "Uniformes"], ["responsavel", "mycard", "Uniformes"], ["comissao", "athletes", "Uniformes"], ["diretoria", "shop", "Catálogo de uniformes"]]) { const m = MENUS[r]; if (m && !m.some((x) => x[0] === "uniCatalog")) { const i = m.findIndex((x) => x[0] === after); m.splice(i >= 0 ? i + 1 : m.length, 0, ["uniCatalog", "👕", label]); } } }
+
 /* =====================================================================
    EVENTOS GLOBAIS E BOOT
    ===================================================================== */
