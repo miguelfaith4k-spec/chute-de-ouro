@@ -676,6 +676,10 @@ body:has(#app:not([hidden])) .snow,body:has(#app:not([hidden])) #xmasLights{disp
 .tk-ul{margin:8px 0 0;padding-left:18px;font-size:.88rem;columns:1}.tk-ul li{margin-bottom:2px}
 .tn-rh{margin:18px 0 8px;font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;color:var(--gold)}.tn-rosters{display:grid;gap:8px;grid-template-columns:repeat(auto-fill,minmax(230px,1fr))}
 .tn-ro{border:1px solid var(--line);border-radius:12px;background:rgba(255,255,255,.03);padding:10px 14px}.tn-ro summary{cursor:pointer;font-weight:600}.tn-ro small{color:var(--mut,#9a9a9a);font-weight:400;margin-left:6px}
+
+.tn-tbl th,.tn-tbl td{padding:9px 6px}.tn-tbl td:nth-child(2){white-space:nowrap}
+.tn-cy,.tn-cr{display:inline-block;width:9px;height:13px;border-radius:2px;vertical-align:-2px;margin-right:3px}.tn-cy{background:#facc15}.tn-cr{background:#ef4444}
+.tn-sum{margin:10px 2px 2px;font-size:.85rem;color:rgba(255,255,255,.8)}.tn-rule{margin:2px;font-size:.75rem;color:var(--mut,#9a9a9a)}
 /* eleição */
 .el-t{margin:0 0 10px;font-size:1.25rem}
 .el-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px}
@@ -7501,26 +7505,38 @@ function tnResolve(t) {
   ms.filter((m) => m.r > 0).sort((x, y) => x.r - y.r).forEach((m) => { m.a = tnWinner(by[(m.r - 1) + "-" + (2 * m.i)]); m.b = tnWinner(by[(m.r - 1) + "-" + (2 * m.i + 1)]); });
   return ms;
 }
+const TN_CFG0 = { win: 3, draw: 1, loss: 0, goal: 0, yellow: 0, red: 0 };
+const tnCfg = (t) => Object.assign({}, TN_CFG0, t.cfg || {});
 function tnTable(t) {
-  const row = {}; t.teams.forEach((x) => (row[x.id] = { id: x.id, n: x.name, p: 0, j: 0, v: 0, e: 0, d: 0, gp: 0, gc: 0 }));
-  t.fx.forEach((m) => { if (m.sa === null || m.sb === null || m.sa === undefined || m.sb === undefined) return; const A = row[m.a], B = row[m.b]; if (!A || !B) return; A.j++; B.j++; A.gp += m.sa; A.gc += m.sb; B.gp += m.sb; B.gc += m.sa; if (m.sa > m.sb) { A.v++; A.p += 3; B.d++; } else if (m.sb > m.sa) { B.v++; B.p += 3; A.d++; } else { A.e++; B.e++; A.p++; B.p++; } });
-  return Object.values(row).sort((x, y) => y.p - x.p || y.v - x.v || (y.gp - y.gc) - (x.gp - x.gc) || y.gp - x.gp || x.n.localeCompare(y.n, "pt-BR"));
+  const c = tnCfg(t), row = {}; t.teams.forEach((x) => (row[x.id] = { id: x.id, n: x.name, p: 0, j: 0, v: 0, e: 0, d: 0, gp: 0, gc: 0, y: 0, r: 0 }));
+  t.fx.forEach((m) => {
+    if (m.sa === null || m.sb === null || m.sa === undefined || m.sb === undefined) return; const A = row[m.a], B = row[m.b]; if (!A || !B) return;
+    A.j++; B.j++; A.gp += m.sa; A.gc += m.sb; B.gp += m.sb; B.gc += m.sa; A.y += Number(m.ya) || 0; B.y += Number(m.yb) || 0; A.r += Number(m.ra) || 0; B.r += Number(m.rb) || 0;
+    if (m.sa > m.sb) { A.v++; B.d++; } else if (m.sb > m.sa) { B.v++; A.d++; } else { A.e++; B.e++; }
+  });
+  Object.values(row).forEach((x) => { x.p = Math.round((x.v * c.win + x.e * c.draw + x.d * c.loss + x.gp * c.goal + x.y * c.yellow + x.r * c.red) * 100) / 100; });
+  return Object.values(row).sort((x, y) => y.p - x.p || y.v - x.v || (y.gp - y.gc) - (x.gp - x.gc) || y.gp - x.gp || x.r - y.r || x.y - y.y || x.n.localeCompare(y.n, "pt-BR"));
+}
+function tnTableHTML(t) {
+  const tb = tnTable(t), c = tnCfg(t), tot = tb.reduce((a, x) => ({ g: a.g + x.gp, y: a.y + x.y, r: a.r + x.r }), { g: 0, y: 0, r: 0 }), played = tb.some((x) => x.j);
+  const rule = [["vitória", c.win], ["empate", c.draw], ["derrota", c.loss], ["cada gol", c.goal], ["cartão amarelo", c.yellow], ["cartão vermelho", c.red]].filter(([, v]) => Number(v) !== 0).map(([l, v]) => `${l} ${v > 0 ? "+" : ""}${v}`).join(" · ");
+  return `<div class="tn-tbl"><table><thead><tr><th>#</th><th>Time</th><th>Pts</th><th>J</th><th>V</th><th>E</th><th>D</th><th>GP</th><th>GC</th><th>SG</th><th><i class="tn-cy"></i></th><th><i class="tn-cr"></i></th></tr></thead><tbody>${tb.map((x, i) => `<tr class="${i === 0 && played ? "lead" : ""}"><td>${i + 1}</td><td>${esc(x.n)}</td><td><b>${x.p}</b></td><td>${x.j}</td><td>${x.v}</td><td>${x.e}</td><td>${x.d}</td><td>${x.gp}</td><td>${x.gc}</td><td>${x.gp - x.gc > 0 ? "+" : ""}${x.gp - x.gc}</td><td>${x.y}</td><td>${x.r}</td></tr>`).join("")}</tbody></table></div>
+  <p class="tn-sum"><b>${tot.g}</b> gols · <b>${tot.y}</b> amarelos · <b>${tot.r}</b> vermelhos</p><p class="tn-rule">Pontuação: ${rule || "—"}</p>`;
 }
 function tnRoundName(t, r) { const total = Math.max(...t.fx.map((m) => m.r)) + 1, left = total - r; return left === 1 ? "Final" : left === 2 ? "Semifinal" : left === 3 ? "Quartas de final" : left === 4 ? "Oitavas de final" : "Fase " + (r + 1); }
 function tnMatch(t, m, admin) {
   const done = m.sa !== null && m.sa !== undefined && m.sb !== null && m.sb !== undefined, W = tnWinner(m), A = m.a ? tnName(t, m.a) : (m.r > 0 ? "A definir" : "Folga"), B = m.b ? tnName(t, m.b) : (m.r > 0 ? "A definir" : "Folga");
   const cls = (id) => (done && W === id ? "win" : "");
   if (m.r === 0 && t.format === "mata" && (!m.a || !m.b)) { const who = m.a || m.b; return `<div class="tn-m bye"><span class="tn-t win">${esc(who ? tnName(t, who) : "—")}</span><small class="tn-d" style="grid-column:auto">avança direto</small></div>`; }
-  return `<div class="tn-m ${m.live ? "live" : ""}"><span class="tn-t ${cls(m.a)}">${esc(A)}</span><b class="tn-s">${done ? `${m.sa} <i>x</i> ${m.sb}` : "x"}</b><span class="tn-t r ${cls(m.b)}">${esc(B)}</span>${m.live ? '<em class="tn-live">AO VIVO</em>' : ""}${m.date ? `<small class="tn-d">${fmtDate(m.date)}</small>` : ""}${done && m.sa === m.sb && W ? `<small class="tn-d">Pênaltis: ${esc(tnName(t, W))}</small>` : ""}${admin && m.a && m.b ? `<button class="btn btn-xs" data-action="tnScore" data-t="${t.id}" data-m="${m.id}">Placar</button>` : ""}</div>`;
+  return `<div class="tn-m ${m.live ? "live" : ""}"><span class="tn-t ${cls(m.a)}">${esc(A)}</span><b class="tn-s">${done ? `${m.sa} <i>x</i> ${m.sb}` : "x"}</b><span class="tn-t r ${cls(m.b)}">${esc(B)}</span>${m.live ? '<em class="tn-live">AO VIVO</em>' : ""}${m.date ? `<small class="tn-d">${fmtDate(m.date)}</small>` : ""}${done && (m.ya || m.yb || m.ra || m.rb) ? `<small class="tn-d"><i class="tn-cy"></i>${m.ya || 0} x ${m.yb || 0} · <i class="tn-cr"></i>${m.ra || 0} x ${m.rb || 0}</small>` : ""}${done && m.sa === m.sb && W ? `<small class="tn-d">Pênaltis: ${esc(tnName(t, W))}</small>` : ""}${admin && m.a && m.b ? `<button class="btn btn-xs" data-action="tnScore" data-t="${t.id}" data-m="${m.id}">Placar</button>` : ""}</div>`;
 }
 function tnHTML(t, admin) {
   if (t.format === "mata") {
     const ms = tnResolve(t), R = Math.max(...ms.map((m) => m.r)) + 1;
-    return `<div class="tn-bracket">${Array.from({ length: R }, (_, r) => `<div class="tn-col"><h4>${tnRoundName(t, r)}</h4>${ms.filter((m) => m.r === r).sort((a, b) => a.i - b.i).map((m) => tnMatch(t, m, admin)).join("")}</div>`).join("")}</div>`;
+    return `<div class="tn-bracket">${Array.from({ length: R }, (_, r) => `<div class="tn-col"><h4>${tnRoundName(t, r)}</h4>${ms.filter((m) => m.r === r).sort((a, b) => a.i - b.i).map((m) => tnMatch(t, m, admin)).join("")}</div>`).join("")}</div><h4 class="tn-rh">Classificação</h4>${tnTableHTML(t)}`;
   }
-  const tb = tnTable(t), rounds = [...new Set(t.fx.map((m) => m.r))].sort((a, b) => a - b);
-  return `<div class="tn-wrap"><div class="tn-tbl"><table><thead><tr><th>#</th><th>Time</th><th>P</th><th>J</th><th>V</th><th>E</th><th>D</th><th>SG</th></tr></thead><tbody>${tb.map((x, i) => `<tr class="${i === 0 && x.j ? "lead" : ""}"><td>${i + 1}</td><td>${esc(x.n)}</td><td><b>${x.p}</b></td><td>${x.j}</td><td>${x.v}</td><td>${x.e}</td><td>${x.d}</td><td>${x.gp - x.gc}</td></tr>`).join("")}</tbody></table></div>
-    <div class="tn-games">${rounds.map((r) => `<h4>${r + 1}ª rodada</h4>${t.fx.filter((m) => m.r === r).map((m) => tnMatch(t, m, admin)).join("")}`).join("")}</div></div>`;
+  const rounds = [...new Set(t.fx.map((m) => m.r))].sort((a, b) => a - b);
+  return `<div class="tn-wrap"><div>${tnTableHTML(t)}</div><div class="tn-games">${rounds.map((r) => `<h4>${r + 1}ª rodada</h4>${t.fx.filter((m) => m.r === r).map((m) => tnMatch(t, m, admin)).join("")}`).join("")}</div></div>`;
 }
 function tnChampion(t) {
   if (t.format === "mata") { const ms = tnResolve(t), f = ms.find((m) => m.r === Math.max(...ms.map((x) => x.r))); const w = f && tnWinner(f); return w ? tnName(t, w) : null; }
@@ -7530,7 +7546,7 @@ function renderPubTn() {
   const sec = $("#torneios"), box = $("#pubTn"), nav = $("#navTn"); if (!sec || !box) return; const l = tnList();
   sec.hidden = !l.length; if (nav) nav.hidden = !l.length; if (!l.length) return;
   if (!l.some((t) => t.id === ui.tnSel)) ui.tnSel = l[l.length - 1].id; const t = l.find((x) => x.id === ui.tnSel), ch = tnChampion(t);
-  box.innerHTML = `${l.length > 1 ? `<div class="chips tn-chips">${[...l].reverse().map((x) => `<button class="chip ${x.id === t.id ? "on" : ""}" data-action="tnPick" data-t="${x.id}">${esc(x.name)}</button>`).join("")}</div>` : ""}<h3 class="tn-title">${esc(t.name)}</h3>${ch ? `<div class="tn-champ">Campeão: <b>${esc(ch)}</b></div>` : ""}${tnHTML(t, false)}`;
+  box.innerHTML = `${l.length > 1 ? `<div class="chips tn-chips">${[...l].reverse().map((x) => `<button class="chip ${x.id === t.id ? "on" : ""}" data-action="tnPick" data-t="${x.id}">${esc(x.name)}${x.x1 ? " · X1" : ""}</button>`).join("")}</div>` : ""}<h3 class="tn-title">${esc(t.name)}</h3>${ch ? `<div class="tn-champ">Campeão: <b>${esc(ch)}</b></div>` : ""}${tnHTML(t, false)}`;
 }
 { const _rp5 = renderPublic; renderPublic = function () { _rp5(); renderPubTn(); }; }
 Actions.tnPick = (el) => { ui.tnSel = el.dataset.t; renderPubTn(); };
@@ -7538,7 +7554,7 @@ VIEWS.tournaments = {
   render() {
     const l = tnList(), dir = Auth.isDir();
     return `<div class="toolbar"><span class="grow muted small">Torneios internos aparecem no site para todo mundo acompanhar. Só a diretoria lança placares.</span>${dir ? '<button class="btn btn-gold" data-action="tnNew">+ Novo torneio</button><button class="btn" data-action="x1New">⚔️ Novo X1</button>' : ""}</div>
-    ${[...l].reverse().map((t) => `<div class="card" style="margin-bottom:18px"><div class="toolbar"><h3 class="grow" style="margin:0">${esc(t.name)} <span class="tag">${t.x1 ? "X1 · " : ""}${t.format === "mata" ? "Mata-mata" : "Pontos corridos"}</span></h3>${dir ? `<button class="btn btn-xs btn-danger" data-action="tnDel" data-t="${t.id}">Excluir</button>` : ""}</div>${tnChampion(t) ? `<div class="tn-champ">Campeão: <b>${esc(tnChampion(t))}</b></div>` : ""}${tnHTML(t, dir)}</div>`).join("") || '<div class="empty">Nenhum torneio criado.</div>'}`;
+    ${[...l].reverse().map((t) => `<div class="card" style="margin-bottom:18px"><div class="toolbar"><h3 class="grow" style="margin:0">${esc(t.name)} <span class="tag">${t.x1 ? "X1 · " : ""}${t.format === "mata" ? "Mata-mata" : "Pontos corridos"}</span></h3>${dir ? `<button class="btn btn-xs" data-action="tnCfg" data-t="${t.id}">⚙️ Pontuação</button><button class="btn btn-xs btn-danger" data-action="tnDel" data-t="${t.id}">Excluir</button>` : ""}</div>${tnChampion(t) ? `<div class="tn-champ">Campeão: <b>${esc(tnChampion(t))}</b></div>` : ""}${tnHTML(t, dir)}</div>`).join("") || '<div class="empty">Nenhum torneio criado.</div>'}`;
   },
 };
 Actions.tnNew = () => {
@@ -7644,15 +7660,26 @@ tnHTML = function (t, admin) {
   return tnHTML0(t, admin) + (teamsWithRoster.length ? `<h4 class="tn-rh">Elencos</h4><div class="tn-rosters">${teamsWithRoster.map((x) => { const k = tkList().find((q) => q.id === x.tid); return `<details class="tn-ro"><summary>${esc(k.name)} <small>${k.players.length} jogadores</small></summary>${tkRoster(k)}</details>`; }).join("")}</div>` : "");
 };
 
+Actions.tnCfg = (el) => {
+  needDir(); const t = tnList().find((x) => x.id === el.dataset.t); if (!t) return; const c = tnCfg(t);
+  openForm({ title: "Pontuação do torneio", fields: [
+    { name: "win", label: "Pontos por vitória", type: "number", value: c.win }, { name: "draw", label: "Pontos por empate", type: "number", value: c.draw }, { name: "loss", label: "Pontos por derrota", type: "number", value: c.loss },
+    { name: "goal", label: "Pontos por gol marcado", type: "number", value: c.goal, hint: "Use 0 se gol não conta pontos." }, { name: "yellow", label: "Pontos por cartão amarelo", type: "number", value: c.yellow, hint: "Use número negativo para descontar. Ex.: -1" }, { name: "red", label: "Pontos por cartão vermelho", type: "number", value: c.red, hint: "Ex.: -3" }],
+  async onSubmit(v) {
+    const n = {}; for (const k of ["win", "draw", "loss", "goal", "yellow", "red"]) { const x = Number(String(v[k]).replace(",", ".")); if (!isFinite(x) || Math.abs(x) > 99) throw new Error("Use números entre -99 e 99."); n[k] = x; }
+    await tnSave(tnList().map((x) => (x.id === t.id ? Object.assign({}, x, { cfg: n }) : x))); closeModal(); toast("Pontuação atualizada. A tabela já foi recalculada.", "ok"); renderView();
+  } });
+};
 Actions.tnDel = async (el) => { needDir(); if (!(await confirmDialog("Excluir este torneio e todos os placares?"))) return; await tnSave(tnList().filter((t) => t.id !== el.dataset.t)); renderView(); toast("Torneio excluído.", "ok"); };
 Actions.tnScore = (el) => {
   needDir(); const t = tnList().find((x) => x.id === el.dataset.t); if (!t) return; const raw = t.fx.find((x) => x.id === el.dataset.m); const m = t.format === "mata" ? tnResolve(t).find((x) => x.id === el.dataset.m) : raw; if (!raw || !m) return;
-  const fields = [{ name: "sa", label: tnName(t, m.a) + " (gols)", type: "number", value: raw.sa ?? "" }, { name: "sb", label: tnName(t, m.b) + " (gols)", type: "number", value: raw.sb ?? "" }, { name: "date", label: "Data do jogo", type: "date", value: raw.date || "" }, { name: "live", label: "Jogo acontecendo agora (AO VIVO)", type: "checkbox", value: !!raw.live, full: true }];
+  const fields = [{ name: "sa", label: tnName(t, m.a) + " (gols)", type: "number", value: raw.sa ?? "" }, { name: "sb", label: tnName(t, m.b) + " (gols)", type: "number", value: raw.sb ?? "" }, { name: "ya", label: "Amarelos · " + tnName(t, m.a), type: "number", value: raw.ya ?? "" }, { name: "yb", label: "Amarelos · " + tnName(t, m.b), type: "number", value: raw.yb ?? "" }, { name: "ra", label: "Vermelhos · " + tnName(t, m.a), type: "number", value: raw.ra ?? "" }, { name: "rb", label: "Vermelhos · " + tnName(t, m.b), type: "number", value: raw.rb ?? "" },
+    { name: "date", label: "Data do jogo", type: "date", value: raw.date || "" }, { name: "live", label: "Jogo acontecendo agora (AO VIVO)", type: "checkbox", value: !!raw.live, full: true }];
   if (t.format === "mata") fields.splice(2, 0, { name: "w", label: "Se empatar: quem venceu nos pênaltis?", type: "select", options: [["", "— Sem empate —"], ["a", tnName(t, m.a)], ["b", tnName(t, m.b)]], value: raw.w || "", full: true });
   openForm({ title: "Placar", fields, async onSubmit(v) {
     const num = (x) => (x === "" || x === null || x === undefined ? null : Math.max(0, Math.round(Number(x))));
     const sa = num(v.sa), sb = num(v.sb); if ((sa === null) !== (sb === null)) throw new Error("Preencha os dois placares ou deixe os dois em branco.");
-    const nt = Object.assign({}, t, { fx: t.fx.map((x) => x.id === raw.id ? Object.assign({}, x, { sa, sb, date: v.date || "", live: !!v.live, w: sa !== null && sa === sb ? (v.w || "") : "" }) : x) });
+    const nt = Object.assign({}, t, { fx: t.fx.map((x) => x.id === raw.id ? Object.assign({}, x, { sa, sb, ya: num(v.ya) || 0, yb: num(v.yb) || 0, ra: num(v.ra) || 0, rb: num(v.rb) || 0, date: v.date || "", live: !!v.live, w: sa !== null && sa === sb ? (v.w || "") : "" }) : x) });
     await tnSave(tnList().map((x) => x.id === t.id ? nt : x)); closeModal(); toast("Placar salvo.", "ok"); renderView();
   } });
 };
