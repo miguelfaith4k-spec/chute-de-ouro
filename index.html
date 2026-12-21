@@ -1094,6 +1094,14 @@ if(c.state==="running")start();else if(c.resume){c.resume().then(start).catch(fu
     </div>
   </section>
 
+  <!-- VOLUNTÁRIOS -->
+  <section class="block alt" id="voluntarios">
+    <div class="container">
+      <div class="sec-head"><span class="eyebrow">Faça parte</span><h2>Seja voluntário</h2><p>Quem ajuda o Chute de Ouro ganha horas registradas e certificado de voluntariado.</p></div>
+      <div id="pubVol"></div>
+    </div>
+  </section>
+
   <!-- NOSSOS NÚMEROS -->
   <section class="block" id="numeros" hidden>
     <div class="container">
@@ -8559,6 +8567,119 @@ Actions.certMine = () => { const a = curKid(); if (a) certPrint([a], String(new 
 { const ad = (r, after, it) => { const m = MENUS[r]; if (m && !m.some((x) => x[0] === it[0])) { const i = m.findIndex((x) => x[0] === after); m.splice(i >= 0 ? i + 1 : m.length, 0, it); } };
   ad("diretoria", "stats", ["certs", "🎓", "Certificados"]); ad("comissao", "stats", ["certs", "🎓", "Certificados"]);
   const g = (MENU_GROUPS.diretoria || []).find((x) => x[0] === "atleta"); if (g && !g[2].includes("certs")) g[2].push("certs"); }
+/* ===================== ESCUTA SEGURA ===================== */
+const LS_TIPOS = [["bullying", "Bullying ou exclusão"], ["conflito", "Conflito com colega"], ["adulto", "Comportamento de um adulto"], ["casa", "Problema em casa ou na escola"], ["sugestao", "Sugestão ou elogio"], ["outro", "Outro assunto"]];
+const lsMine = () => { try { return JSON.parse(localStorage.getItem("cdo_esc") || "[]"); } catch (e) { return []; } };
+const lsRemember = (p, t) => { try { localStorage.setItem("cdo_esc", JSON.stringify([{ p, t, d: todayISO() }, ...lsMine()].slice(0, 20))); } catch (e) { } };
+const LS_ST = { novo: ["Recebido", "warn"], analise: ["Em análise", ""], resolvido: ["Resolvido", "ok"] };
+VIEWS.listen = {
+  render() {
+    const mine = lsMine();
+    return `<div class="alert info small" style="margin-bottom:14px">🛡️ <b>Espaço seguro.</b> Aqui você conta algo que te incomodou ou preocupou. Só a diretoria lê. Se escolher <b>anônimo</b>, ninguém vê quem enviou.<br>⚠️ <b>Perigo agora?</b> Ligue <b>190</b>. Violência contra criança ou adolescente: <b>Disque 100</b> ou o <b>Conselho Tutelar</b>.</div>
+    <div class="card"><h3 style="margin-top:0">Contar o que aconteceu</h3><div class="form-grid" style="display:grid;gap:10px"><label>Assunto<select id="lsTipo">${LS_TIPOS.map(([k, t]) => `<option value="${k}">${t}</option>`).join("")}</select></label><label>O que aconteceu?<textarea id="lsTexto" rows="5" maxlength="2000" placeholder="Escreva com calma. Não precisa citar CPF ou dados pessoais."></textarea></label><label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="lsAnon" checked> Enviar de forma anônima</label><div><button class="btn btn-gold" data-action="lsSend">Enviar</button></div></div></div>
+    <div class="card" style="margin-top:16px"><h3 style="margin-top:0">Acompanhar um relato</h3><div class="pill-row"><input id="lsProt" placeholder="Protocolo (ex.: P1A2B3C4)" style="text-transform:uppercase"><button class="btn" data-action="lsCheck">Consultar</button></div>${mine.length ? `<div class="list" style="margin-top:10px">${mine.map((x) => `<div class="item"><div style="flex:1"><b>${esc(x.p)}</b><div class="small muted">${fmtDate(x.d)} · ${esc((LS_TIPOS.find((t) => t[0] === x.t) || [0, "Relato"])[1])}</div></div><button class="btn btn-xs" data-action="lsCheck" data-p="${esc(x.p)}">Ver resposta</button></div>`).join("")}</div>` : ""}</div>`;
+  },
+};
+Actions.lsSend = async () => {
+  const t = ($("#lsTexto") || {}).value || "", tipo = ($("#lsTipo") || {}).value, anon = !!($("#lsAnon") || {}).checked; if (t.trim().length < 5) return toast("Conte um pouco mais para podermos ajudar.", "err");
+  try { const p = await igRpc("escuta_enviar", { p_tipo: tipo, p_texto: t.trim(), p_anonimo: anon }); lsRemember(p, tipo); openModal(`<div class="modal-head"><h3>Relato enviado 💛</h3></div><p>Obrigado por confiar na gente. A diretoria vai ler com cuidado.</p><p style="text-align:center;font-size:1.6rem;font-weight:800;color:var(--gold,#d4af37);margin:14px 0">${esc(p)}</p><p class="small muted">Guarde este protocolo${anon ? ", é a única forma de acompanhar, pois seu relato é anônimo" : ""}. Ele também fica salvo neste aparelho, na tela “Escuta segura”.</p><div class="pill-row" style="justify-content:center"><button class="btn" data-action="closeModal">Fechar</button></div>`); renderView(); } catch (e) { toast(e.message, "err"); }
+};
+Actions.lsCheck = async (el) => {
+  const p = (el.dataset.p || ($("#lsProt") || {}).value || "").trim().toUpperCase(); if (!p) return toast("Digite o protocolo.", "err");
+  try { const r = await igRpc("escuta_status", { p_protocolo: p }); if (!r) return toast("Protocolo não encontrado.", "err"); const s = LS_ST[r.status] || LS_ST.novo; openModal(`<div class="modal-head"><h3>Protocolo ${esc(p)}</h3></div><p><span class="tag ${s[1]}">${s[0]}</span></p>${r.resposta ? `<div class="card gold" style="margin-top:10px"><b>Resposta da diretoria</b><p style="margin:6px 0 0;white-space:pre-line">${esc(r.resposta)}</p></div>` : '<p class="muted small">Ainda não há resposta escrita.</p>'}<div class="pill-row" style="justify-content:center;margin-top:12px"><button class="btn" data-action="closeModal">Fechar</button></div>`); } catch (e) { toast(e.message, "err"); }
+};
+VIEWS.listenAdm = {
+  render() {
+    const s = ui.lsA; if (!s) { Actions.lsLoad(); return '<p class="muted">Carregando…</p>'; } if (s.err) return `<div class="alert">${esc(s.err)}</div><button class="btn" data-action="lsLoad">Tentar de novo</button>`;
+    const f = ui.lsF || "abertos", l = s.list.filter((c) => f === "todos" || (f === "abertos" ? c.status !== "resolvido" : c.status === f));
+    return `<div class="toolbar"><span class="grow muted small">Relatos enviados por atletas e responsáveis. <b>Anônimos</b> não mostram quem enviou. Trate com sigilo e, em caso de risco a criança, acione o Conselho Tutelar.</span><button class="btn btn-xs" data-action="lsLoad">↻ Atualizar</button></div><div class="chips" style="margin-bottom:12px">${[["abertos", "Abertos"], ["novo", "Novos"], ["analise", "Em análise"], ["resolvido", "Resolvidos"], ["todos", "Todos"]].map(([k, t]) => `<button class="chip ${f === k ? "on" : ""}" data-action="lsFilter" data-v="${k}">${t}</button>`).join("")}</div>
+    <div class="list">${l.map((c) => { const st = LS_ST[c.status] || LS_ST.novo; return `<div class="item" style="align-items:flex-start"><div style="flex:1;min-width:220px"><b>${esc(c.protocolo)}</b> <span class="tag ${st[1]}">${st[0]}</span> <span class="tag">${esc((LS_TIPOS.find((t) => t[0] === c.tipo) || [0, c.tipo])[1])}</span><div class="small muted">${new Date(c.quando).toLocaleDateString("pt-BR")} · ${c.anonimo ? "anônimo" : esc(c.nome || "identificado")}</div><p style="margin:6px 0;white-space:pre-line">${esc(c.texto)}</p>${c.resposta ? `<div class="small"><b>Resposta:</b> ${esc(c.resposta)}</div>` : ""}</div><div class="row-actions"><button class="btn btn-xs btn-gold" data-action="lsAtender" data-id="${c.id}">Atender</button></div></div>`; }).join("") || '<div class="empty">Nenhum relato nesta lista.</div>'}</div>`;
+  },
+};
+Actions.lsLoad = async () => { try { ui.lsA = { list: (await igRpc("escuta_listar")) || [] }; } catch (e) { ui.lsA = { err: e.message }; } if (ui.view === "listenAdm") renderView(); };
+Actions.lsFilter = (el) => { ui.lsF = el.dataset.v; renderView(); };
+Actions.lsAtender = (el) => {
+  needDir(); const c = (ui.lsA.list || []).find((x) => x.id === el.dataset.id); if (!c) return;
+  openForm({ title: "Atender " + c.protocolo, fields: [{ name: "status", label: "Situação", type: "select", options: [["novo", "Recebido"], ["analise", "Em análise"], ["resolvido", "Resolvido"]], value: c.status }, { name: "resposta", label: "Resposta para quem enviou (aparece no protocolo)", type: "textarea", value: c.resposta || "", full: true }],
+  async onSubmit(v) { await igRpc("escuta_atualizar", { p_id: c.id, p_status: v.status, p_resposta: v.resposta || "" }); closeModal(); toast("Atualizado.", "ok"); await Actions.lsLoad(); } });
+};
+/* ===================== VOLUNTÁRIOS, ESCALA E CERTIFICADO ===================== */
+const shList = () => (Array.isArray(S().shifts) ? S().shifts : []);
+const shSave = (l) => Store.save("settings", { shifts: l });
+const vlCode = () => { try { return localStorage.getItem("cdo_vol") || ""; } catch (e) { return ""; } };
+const vlTotal = (info) => (info.horas || []).reduce((s, x) => s + Number(x.horas), 0);
+function vcertHTML(info) {
+  const h = info.horas || [], tot = vlTotal(info), d = h.map((x) => String(x.data)).sort(), acts = [...new Set(h.map((x) => x.desc).filter(Boolean))].slice(0, 5);
+  return `<section class="cert"><img class="cert-l" src="logo-dark.png" alt=""><small>CHUTE DE OURO FC · ESCOLA SOCIAL DE FUTEBOL</small><h1>Certificado de Voluntariado</h1><p>Certificamos que</p><h2>${esc(info.nome)}</h2><p>atuou como voluntário(a) no projeto Chute de Ouro FC, totalizando <b>${String(Math.round(tot * 100) / 100).replace(".", ",")} horas</b> de trabalho voluntário${d.length ? `, entre ${fmtDate(d[0])} e ${fmtDate(d[d.length - 1])}` : ""}${acts.length ? `, colaborando em: ${esc(acts.join(", "))}` : ""}. Agradecemos a dedicação e o carinho com nossas crianças e adolescentes.</p><div class="cert-f"><div><i></i><span>Diretoria</span></div><div><i></i><span>Comissão Técnica</span></div></div><em>Itaitinga/CE · emitido em ${fmtDate(todayISO())}</em></section>`;
+}
+Actions.vlCert = async (el) => { try { const i = await igRpc("voluntario_info", { p_codigo: el.dataset.c || vlCode() }); if (!i || !vlTotal(i)) return toast("Ainda não há horas registradas para o certificado.", "err"); openArt(vcertHTML(i), "Certificado de voluntariado", "A4 landscape"); } catch (e) { toast(e.message, "err"); } };
+async function shCounts() {
+  ui.shCnt = ui.shCnt || {}; for (const e of shList().filter((x) => !x.date || x.date >= todayISO())) { if (ui.shCnt[e.id] !== undefined) continue; ui.shCnt[e.id] = null; try { ui.shCnt[e.id] = (await igRpc("escala_contagem", { p_event: e.id })) || {}; renderPubVol(true); } catch (x) { ui.shCnt[e.id] = undefined; } }
+}
+function renderPubVol(noLoad) {
+  const sec = $("#voluntarios"), box = $("#pubVol"); if (!sec || !box) return; const ev = shList().filter((x) => !x.date || x.date >= todayISO());
+  if (!noLoad && ev.length && Cloud.ready) shCounts();
+  box.innerHTML = `<div class="ig-grid"><article class="ig-c"><h3>🙋 Quero ser voluntário</h3><p class="small">Ajude em eventos, jogos e tarefas do clube. Cadastre-se e receba um código pessoal.</p><button class="btn btn-gold" data-action="vlJoin">Fazer meu cadastro</button></article><article class="ig-c"><h3>Já sou voluntário</h3><p class="small">Veja suas horas, escolha tarefas e emita seu certificado.</p><div class="pill-row"><input id="vlCodeIn" maxlength="6" placeholder="Seu código" value="${esc(vlCode())}" style="text-transform:uppercase;width:130px;text-align:center"><button class="btn" data-action="vlOpen">Entrar</button></div></article></div>
+  ${ev.length ? `<h3 class="tn-title" style="margin-top:22px">Tarefas abertas</h3><div class="ig-grid">${ev.map((e) => { const c = (ui.shCnt || {})[e.id] || {}; return `<article class="ig-c"><h3>${esc(e.title)}</h3><p class="small muted">${esc([e.date ? fmtDate(e.date) : "", e.time || "", e.place || ""].filter(Boolean).join(" · "))}</p>${(e.roles || []).map((r) => `<div class="tn-fee-r"><span>${esc(r.name)}</span><b class="${(c[r.id] || 0) >= r.need ? "ok" : "pend"}">${c[r.id] || 0}/${r.need}</b>${(c[r.id] || 0) >= r.need ? '<span class="tag">Completo</span>' : `<button class="btn btn-xs btn-gold" data-action="shJoin" data-e="${e.id}" data-r="${r.id}">Quero ajudar</button>`}</div>`).join("")}</article>`; }).join("")}</div>` : ""}`;
+}
+{ const _rp11 = renderPublic; renderPublic = function () { _rp11(); renderPubVol(); }; }
+Actions.vlJoin = () => {
+  openForm({ title: "Cadastro de voluntário", fields: [{ name: "nome", label: "Nome completo (maior de idade)", required: true, full: true }, { name: "tel", label: "WhatsApp com DDD", required: true, type: "tel" }, { name: "hab", label: "No que você pode ajudar? (ex.: fotos, som, lanche, fisioterapia)", full: true }, { name: "disp", label: "Disponibilidade (ex.: sábados à tarde)", full: true }],
+  async onSubmit(v) { const c = await igRpc("voluntario_cadastrar", { p_nome: v.nome.trim(), p_telefone: v.tel, p_habilidades: v.hab || "", p_disp: v.disp || "" }); try { localStorage.setItem("cdo_vol", c); } catch (e) { } closeModal(); openModal(`<div class="modal-head"><h3>Bem-vindo(a)! 💛</h3></div><p>Seu código de voluntário:</p><p style="text-align:center;font-size:2rem;font-weight:800;color:var(--gold,#d4af37);margin:10px 0">${esc(c)}</p><p class="small muted">Guarde este código. Com ele você escolhe tarefas, vê suas horas e emite seu certificado.</p><div class="pill-row" style="justify-content:center"><button class="btn btn-gold" data-action="vlOpen" data-c="${esc(c)}">Abrir meu painel</button></div>`); renderPubVol(true); } });
+};
+Actions.vlOpen = async (el) => {
+  const c = (el.dataset.c || ($("#vlCodeIn") || {}).value || vlCode()).trim().toUpperCase(); if (!c) return toast("Digite seu código.", "err");
+  try {
+    const i = await igRpc("voluntario_info", { p_codigo: c }); if (!i) return toast("Código não encontrado.", "err"); try { localStorage.setItem("cdo_vol", c); } catch (e) { }
+    const tot = vlTotal(i), nm = (id) => { const e = shList().find((x) => x.id === id.event); const r = e && (e.roles || []).find((x) => x.id === id.role); return e ? `${e.title}${r ? " · " + r.name : ""}` : "Evento"; };
+    openModal(`<div class="modal-head"><h3>Olá, ${esc(i.nome.split(" ")[0])}!</h3></div><div class="kpis"><div class="kpi"><small>Horas voluntárias</small><b>${String(Math.round(tot * 100) / 100).replace(".", ",")}</b></div><div class="kpi"><small>Tarefas inscritas</small><b>${(i.escala || []).length}</b></div></div>
+    ${(i.escala || []).length ? `<h4 class="tn-rh">Minhas tarefas</h4><div class="list">${i.escala.map((x) => `<div class="item"><div style="flex:1">${esc(nm(x))}</div><button class="btn btn-xs btn-danger" data-action="shLeave" data-e="${esc(x.event)}" data-r="${esc(x.role)}" data-c="${esc(c)}">Cancelar</button></div>`).join("")}</div>` : ""}
+    ${(i.horas || []).length ? `<h4 class="tn-rh">Horas registradas</h4><div class="list">${i.horas.map((x) => `<div class="item"><div style="flex:1"><b>${fmtDate(x.data)}</b> ${esc(x.desc || "")}</div><span class="tag ok">${String(x.horas).replace(".", ",")} h</span></div>`).join("")}</div>` : '<p class="muted small">As horas aparecem depois que a diretoria registrar sua participação.</p>'}
+    <div class="pill-row" style="justify-content:center;margin-top:14px">${tot ? `<button class="btn btn-gold" data-action="vlCert" data-c="${esc(c)}">🎓 Meu certificado</button>` : ""}<button class="btn" data-action="closeModal">Fechar</button></div>`);
+  } catch (e) { toast(e.message, "err"); }
+};
+Actions.shJoin = async (el) => {
+  let c = vlCode(); const go = async (code) => { try { await igRpc("escala_inscrever", { p_event: el.dataset.e, p_role: el.dataset.r, p_codigo: code }); try { localStorage.setItem("cdo_vol", code); } catch (e) { } if (ui.shCnt) delete ui.shCnt[el.dataset.e]; toast("Inscrição feita! Obrigado por ajudar.", "ok"); renderPubVol(); } catch (e) { toast(e.message, "err"); throw e; } };
+  if (c) return go(c).catch(() => { });
+  openForm({ title: "Confirme seu código de voluntário", intro: '<p class="small muted">Ainda não tem código? Feche e use “Fazer meu cadastro”.</p>', fields: [{ name: "c", label: "Código", required: true }], async onSubmit(v) { await go(v.c.trim().toUpperCase()); closeModal(); } });
+};
+Actions.shLeave = async (el) => { try { await igRpc("escala_cancelar", { p_event: el.dataset.e, p_role: el.dataset.r, p_codigo: el.dataset.c }); if (ui.shCnt) delete ui.shCnt[el.dataset.e]; toast("Inscrição cancelada.", "ok"); closeModal(); renderPubVol(); } catch (e) { toast(e.message, "err"); } };
+/* painel da diretoria */
+VIEWS.volunteers = {
+  render() {
+    const s = ui.vlA; if (!s) { Actions.vlLoad(); return '<p class="muted">Carregando…</p>'; } if (s.err) return `<div class="alert">${esc(s.err)}</div><button class="btn" data-action="vlLoad">Tentar de novo</button>`;
+    return `<div class="toolbar"><span class="grow muted small">Voluntários cadastrados pelo site e as escalas dos eventos. Registre as horas para emitir o certificado de voluntariado.</span><button class="btn btn-xs" data-action="vlLoad">↻ Atualizar</button><button class="btn btn-gold" data-action="shNew">+ Escala de evento</button></div>
+    <h3>📋 Escalas</h3>${shList().map((e) => `<div class="card" style="margin-bottom:12px"><div class="toolbar"><h4 class="grow" style="margin:0">${esc(e.title)}</h4><button class="btn btn-xs" data-action="shWho" data-e="${e.id}">Inscritos</button><button class="btn btn-xs btn-danger" data-action="shDel" data-e="${e.id}">Excluir</button></div><p class="small muted">${esc([e.date ? fmtDate(e.date) : "", e.time || "", e.place || ""].filter(Boolean).join(" · "))} · ${(e.roles || []).map((r) => esc(r.name) + " (" + r.need + ")").join(", ")}</p></div>`).join("") || '<div class="empty">Nenhuma escala criada.</div>'}
+    <h3 style="margin-top:22px">🙋 Voluntários (${s.list.length})</h3><div class="list">${s.list.map((v) => `<div class="item" style="align-items:flex-start"><div style="flex:1;min-width:200px"><b>${esc(v.nome)}</b> <span class="tag">${esc(v.codigo)}</span><div class="small muted">${esc(v.telefone)}${v.hab ? " · " + esc(v.hab) : ""}${v.disp ? " · " + esc(v.disp) : ""}</div></div><div class="row-actions"><span class="tag ok">${String(Math.round(Number(v.horas) * 100) / 100).replace(".", ",")} h</span><button class="btn btn-xs btn-gold" data-action="vlHours" data-id="${v.id}">+ Horas</button><button class="btn btn-xs" data-action="vlCert" data-c="${esc(v.codigo)}">Certificado</button><button class="btn btn-xs" data-action="vlWa" data-id="${v.id}">WhatsApp</button><button class="btn btn-xs btn-danger" data-action="vlDel" data-id="${v.id}">Excluir</button></div></div>`).join("") || '<div class="empty">Nenhum voluntário cadastrado.</div>'}</div>`;
+  },
+};
+Actions.vlLoad = async () => { try { ui.vlA = { list: (await igRpc("voluntario_listar")) || [] }; } catch (e) { ui.vlA = { err: e.message }; } if (ui.view === "volunteers") renderView(); };
+Actions.vlHours = (el) => { needDir(); const v = ui.vlA.list.find((x) => x.id === el.dataset.id); openForm({ title: "Horas de " + v.nome, fields: [{ name: "d", label: "Data", type: "date", value: todayISO() }, { name: "h", label: "Horas (ex.: 3,5)", required: true }, { name: "t", label: "Atividade", full: true, placeholder: "Ex.: Portaria da festa junina" }], async onSubmit(f) { const h = Number(String(f.h).replace(",", ".")); if (!(h > 0 && h <= 24)) throw new Error("Horas inválidas (até 24)."); await igRpc("voluntario_horas_add", { p_vol: v.id, p_data: f.d || todayISO(), p_horas: h, p_desc: f.t || "" }); closeModal(); toast("Horas registradas.", "ok"); await Actions.vlLoad(); } }); };
+Actions.vlDel = async (el) => { needDir(); if (!(await confirmDialog("Excluir este voluntário e as horas dele?"))) return; try { await igRpc("voluntario_excluir", { p_id: el.dataset.id }); await Actions.vlLoad(); } catch (e) { toast(e.message, "err"); } };
+Actions.vlWa = (el) => { const v = ui.vlA.list.find((x) => x.id === el.dataset.id), wa = waNumber(v.telefone); if (!wa.ok) return toast(wa.reason || "Telefone inválido.", "err"); window.open(`https://wa.me/${wa.number}?text=${encodeURIComponent("Olá, " + v.nome.split(" ")[0] + "! Aqui é do Chute de Ouro FC 💛")}`, "_blank"); };
+Actions.shNew = () => {
+  needDir(); openForm({ title: "Escala de evento", fields: [{ name: "title", label: "Evento", required: true, full: true }, { name: "date", label: "Data", type: "date", required: true, value: "" }, { name: "time", label: "Horário", type: "time", value: "" }, { name: "place", label: "Local", full: true },
+    { name: "roles", label: "Funções e vagas (uma por linha: Função: quantidade)", type: "textarea", required: true, full: true, value: "Portaria: 2\nLanche: 3\nSom: 1\nFotos: 1" }],
+  async onSubmit(v) {
+    const roles = String(v.roles).split("\n").map((x) => x.trim()).filter(Boolean).map((ln, i) => { const m = ln.match(/^(.*?)[:\-]\s*(\d+)\s*$/), name = (m ? m[1] : ln).trim().slice(0, 40), need = m ? Number(m[2]) : 1; return { id: "r" + i, name, need: Math.max(1, Math.min(50, need)) }; }).filter((r) => r.name);
+    if (!roles.length) throw new Error("Informe ao menos uma função."); if (roles.length > 12) throw new Error("No máximo 12 funções.");
+    await shSave([...shList(), { id: "sh_" + Date.now().toString(36), title: v.title.trim().slice(0, 80), date: v.date, time: v.time || "", place: String(v.place || "").trim().slice(0, 80), roles }]); closeModal(); toast("Escala criada e visível no site.", "ok"); renderView();
+  } });
+};
+Actions.shDel = async (el) => { needDir(); if (!(await confirmDialog("Excluir esta escala?"))) return; await shSave(shList().filter((x) => x.id !== el.dataset.e)); renderView(); };
+Actions.shWho = async (el) => {
+  const e = shList().find((x) => x.id === el.dataset.e); if (!e) return;
+  try { const l = (await igRpc("escala_lista", { p_event: e.id })) || []; ui.shWho = { e, l };
+    openModal(`<div class="modal-head"><h3>Inscritos · ${esc(e.title)}</h3></div>${(e.roles || []).map((r) => { const q = l.filter((x) => x.role === r.id); return `<h4 class="tn-rh">${esc(r.name)} <small class="muted">${q.length}/${r.need}</small></h4>${q.map((x) => `<div class="item"><div style="flex:1"><b>${esc(x.nome)}</b><div class="small muted">${esc(x.telefone)}</div></div></div>`).join("") || '<p class="muted small">Ninguém ainda.</p>'}`; }).join("")}${l.length ? `<div class="pill-row" style="margin-top:12px"><button class="btn btn-gold" data-action="shHours">⏱️ Lançar horas para todos</button></div>` : ""}<div class="pill-row" style="margin-top:8px"><button class="btn" data-action="closeModal">Fechar</button></div>`); } catch (x) { toast(x.message, "err"); }
+};
+Actions.shHours = () => {
+  const { e, l } = ui.shWho; const ids = [...new Set(l.map((x) => x.vol))];
+  openForm({ title: "Horas de " + ids.length + " voluntário(s)", fields: [{ name: "h", label: "Horas de cada um (ex.: 4)", required: true }, { name: "d", label: "Data", type: "date", value: e.date || todayISO() }, { name: "t", label: "Atividade", value: e.title, full: true }],
+  async onSubmit(f) { const h = Number(String(f.h).replace(",", ".")); if (!(h > 0 && h <= 24)) throw new Error("Horas inválidas (até 24)."); for (const id of ids) await igRpc("voluntario_horas_add", { p_vol: id, p_data: f.d || todayISO(), p_horas: h, p_desc: String(f.t || "").slice(0, 120) }); closeModal(); toast("Horas lançadas.", "ok"); ui.vlA = null; } });
+};
+{ const ad = (r, after, it) => { const m = MENUS[r]; if (m && !m.some((x) => x[0] === it[0])) { const i = m.findIndex((x) => x[0] === after); m.splice(i >= 0 ? i + 1 : m.length, 0, it); } };
+  ad("atleta", "profile", ["listen", "🛡️", "Escuta segura"]); ad("responsavel", "myathletes", ["listen", "🛡️", "Escuta segura"]); ad("diretoria", "overview", ["listenAdm", "🛡️", "Escuta segura (relatos)"]); ad("diretoria", "overview", ["volunteers", "🙋", "Voluntários e escala"]);
+  const g = (MENU_GROUPS.diretoria || []).find((x) => x[0] === "pessoas"); if (g) ["listenAdm", "volunteers"].forEach((k) => { if (!g[2].includes(k)) g[2].push(k); }); }
 /* ===================== GRÁFICOS DO CAIXA ===================== */
 VIEWS.cashCharts = {
   render() {
