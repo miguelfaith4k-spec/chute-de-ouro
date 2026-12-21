@@ -689,6 +689,7 @@ body:has(#app:not([hidden])) .snow,body:has(#app:not([hidden])) #xmasLights{disp
 .sp-name{font-size:1.4rem;font-weight:800;margin:18px 0 12px;word-break:break-word}.sp-bot{display:flex;justify-content:space-between;align-items:flex-end;gap:10px}.sp-bot small{display:block;font-size:.62rem;color:#aaa}.sp-bot b{font-size:1.05rem;letter-spacing:.06em}
 .sp-qr{width:84px;background:#fff;border-radius:8px;padding:2px}.sp-qr svg{display:block;width:100%;height:auto}.sp-b{margin:12px 0 0;font-size:.75rem;color:var(--lv)}
 .sp-mural{display:grid;gap:12px}.sp-lvl{border:1px solid var(--lv);border-radius:12px;padding:10px 14px}.sp-lvl h4{margin:0 0 4px;color:var(--lv)}.sp-lvl p{margin:0;line-height:1.7}
+.ig-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px}.ig-c{border:1px solid var(--gold,#d4af37);border-radius:14px;padding:16px;background:rgba(212,175,55,.06)}.ig-c h3{margin:0 0 4px}
 /* eleição */
 .el-t{margin:0 0 10px;font-size:1.25rem}
 .el-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px}
@@ -1037,6 +1038,14 @@ if(c.state==="running")start();else if(c.resume){c.resume().then(start).catch(fu
     <div class="container">
       <div class="sec-head"><span class="eyebrow">Quem nos apoia</span><h2>Mural de apoiadores</h2><p>Gente que acredita no projeto. Apoie também e ganhe seu cartão com benefícios.</p></div>
       <div id="pubSup"></div>
+    </div>
+  </section>
+
+  <!-- INGRESSOS -->
+  <section class="block" id="ingressos" hidden>
+    <div class="container">
+      <div class="sec-head"><span class="eyebrow">Eventos</span><h2>Reserve seu ingresso</h2><p>Garanta sua entrada e receba um QR Code para apresentar no dia.</p></div>
+      <div id="pubIg"></div>
     </div>
   </section>
 
@@ -8093,6 +8102,79 @@ Actions.ptNew = () => {
 };
 Actions.ptDel = async (el) => { needDir(); if (!(await confirmDialog("Excluir este parceiro?"))) return; await ptSave(ptList().filter((x) => x.id !== el.dataset.id)); renderView(); };
 { const d = MENUS.diretoria; if (d && !d.some((x) => x[0] === "supporters")) { d.push(["supporters", "💛", "Apoiadores & Parceiros"]); const g = (MENU_GROUPS.diretoria || []).find((x) => x[0] === "site"); if (g && !g[2].includes("supporters")) g[2].push("supporters"); } }
+
+/* ===================== INGRESSOS DIGITAIS ===================== */
+const igList = () => (Array.isArray(S().tickets) ? S().tickets : []);
+const igSave = (l) => Store.save("settings", { tickets: l });
+const igRpc = async (fn, args) => { if (!(Cloud.ready && Cloud.sb && navigator.onLine)) throw new Error("Sem conexão com a internet. Tente de novo."); const { data, error } = await Cloud.sb.rpc(fn, args || {}); if (error) throw new Error(String(error.message).replace(/^.*?: /, "")); return data; };
+const igUrl = (c) => location.origin + "/?ingresso=" + c;
+const igMine = () => { try { return JSON.parse(localStorage.getItem("cdo_ing") || "[]"); } catch (e) { return []; } };
+const igRemember = (c) => { try { localStorage.setItem("cdo_ing", JSON.stringify([...new Set([c, ...igMine()])].slice(0, 10))); } catch (e) { } };
+const igWhen = (e) => [e.date ? fmtDate(e.date) : "", e.time || "", e.place || ""].filter(Boolean).join(" · ");
+async function igLoadTaken() {
+  ui.igTaken = ui.igTaken || {}; if (!(Cloud.ready && Cloud.sb && navigator.onLine)) return;
+  for (const e of igList().filter((x) => x.open && Number(x.cap) > 0)) { try { const n = await igRpc("ticket_taken", { p_event: e.id }); if (ui.igTaken[e.id] !== n) { ui.igTaken[e.id] = n; renderPubIg(true); } } catch (x) { } }
+}
+function renderPubIg(noLoad) {
+  const sec = $("#ingressos"), box = $("#pubIg"); if (!sec || !box) return; const l = igList().filter((e) => e.open);
+  sec.hidden = !l.length; if (!l.length) return; if (!noLoad) igLoadTaken();
+  box.innerHTML = `<div class="ig-grid">${l.map((e) => { const left = Number(e.cap) > 0 && ui.igTaken && ui.igTaken[e.id] !== undefined ? Math.max(0, e.cap - ui.igTaken[e.id]) : null; return `<article class="ig-c"><h3>${esc(e.title)}</h3><p class="small muted">${esc(igWhen(e))}</p>${e.desc ? `<p class="small">${esc(e.desc)}</p>` : ""}<p><b>${Number(e.price) > 0 ? brl(e.price) + " por ingresso" : "Entrada grátis"}</b>${left !== null ? ` · <span class="tag ${left ? "ok" : "warn"}">${left ? left + " vagas" : "Esgotado"}</span>` : ""}</p>${left === 0 ? "" : `<button class="btn btn-gold" data-action="igReserve" data-e="${e.id}">🎟️ Reservar ingresso</button>`}</article>`; }).join("")}</div>
+  <div class="card" style="margin-top:14px;text-align:center"><b>Já reservou?</b><div class="pill-row" style="justify-content:center;margin-top:8px"><input id="igCode" maxlength="6" placeholder="Código" style="text-transform:uppercase;width:130px;text-align:center"><button class="btn" data-action="igFind">Ver meu ingresso</button>${igMine().length ? `<button class="btn" data-action="igFind" data-c="${esc(igMine()[0])}">Último ingresso</button>` : ""}</div></div>`;
+}
+{ const _rp8 = renderPublic; renderPublic = function () { _rp8(); renderPubIg(); }; }
+function igTicketHTML(t, e) {
+  const price = e && Number(e.price) > 0 ? Number(e.price) * t.qty : 0, ok = t.paid;
+  const pix = price && !ok ? pixPayload({ key: e.pixKey || PIX_DEFAULT.key, amount: price, txid: "ING" + t.code }) : "";
+  return `<div class="sp-card" style="--lv:${t.checked ? "#777" : "#d4af37"}"><div class="sp-top"><div><small>CHUTE DE OURO FC · INGRESSO</small><b>${esc(e ? e.title : "Evento")}</b></div><span class="sp-lv">${t.checked ? "USADO" : ok ? "VÁLIDO" : "PENDENTE"}</span></div><div class="sp-name">${esc(t.name)}</div><div class="sp-bot"><div><small>Código</small><b>${esc(t.code)}</b><small style="margin-top:6px">Pessoas</small><b>${t.qty}</b>${e ? `<small style="margin-top:6px">${esc(igWhen(e))}</small>` : ""}</div><div class="sp-qr">${qrSVG(igUrl(t.code))}</div></div></div>
+  ${pix ? `<div style="text-align:center;margin-top:14px"><p class="small"><b>Pague ${brl(price)} no Pix</b> para confirmar. A diretoria confere e libera o ingresso.</p>${pixBox(pix, 220)}<button class="btn btn-gold" style="margin-top:8px" data-action="rfCopy" data-v="${esc(pix)}">📋 Copiar Pix copia e cola</button></div>` : ""}`;
+}
+async function igShow(code) {
+  let t; try { t = await igRpc("ticket_lookup", { p_code: code }); } catch (e) { return toast(e.message, "err"); }
+  if (!t) return toast("Ingresso não encontrado. Confira o código.", "err"); igRemember(t.code);
+  const e = igList().find((x) => x.id === t.event), staff = Auth.isDir() || Auth.role() === "comissao";
+  openModal(`<div class="modal-head"><h3>Seu ingresso</h3></div>${igTicketHTML(t, e)}${staff ? `<div class="pill-row" style="justify-content:center;margin-top:12px"><button class="btn btn-gold" data-action="igCheckin" data-c="${esc(t.code)}">✅ Dar baixa na entrada</button></div>` : ""}<p class="small muted" style="text-align:center;margin-top:10px">Mostre este QR Code na entrada. Guarde o código: ${esc(t.code)}.</p><div class="pill-row" style="justify-content:center;margin-top:8px"><button class="btn" data-action="closeModal">Fechar</button></div>`);
+}
+Actions.igFind = (el) => { const c = el.dataset.c || String(($("#" + (el.dataset.i || "igCode")) || {}).value || "").trim(); if (!c) return toast("Digite o código do ingresso.", "err"); igShow(c.toUpperCase()); };
+Actions.igReserve = (el) => {
+  const e = igList().find((x) => x.id === el.dataset.e); if (!e) return;
+  openForm({ title: "Reservar — " + e.title, fields: [
+    { name: "name", label: "Seu nome (maior de idade)", required: true, full: true }, { name: "phone", label: "WhatsApp (opcional)", value: "" },
+    { name: "qty", label: "Quantas pessoas (máx. 5)", type: "number", value: "1" }],
+  async onSubmit(v) {
+    const qty = Math.round(Number(v.qty)); if (!(qty >= 1 && qty <= 5)) throw new Error("Escolha de 1 a 5 pessoas.");
+    const r = await igRpc("ticket_reserve", { p_event: e.id, p_name: v.name.trim(), p_phone: v.phone || "", p_qty: qty }); closeModal(); if (ui.igTaken) delete ui.igTaken[e.id]; igLoadTaken(); igShow(r.code);
+  } });
+};
+Actions.igCheckin = async (el) => { try { const r = await igRpc("ticket_checkin", { p_code: el.dataset.c }); closeModal(); toast(`Entrada liberada: ${r.name} (${r.qty} pessoa${r.qty > 1 ? "s" : ""})`, "ok"); } catch (e) { toast(e.message, "err"); } };
+{ const q = new URLSearchParams(location.search).get("ingresso"); if (q) setTimeout(() => igShow(q.toUpperCase()), 2500); }
+/* painel (diretoria e comissão) */
+VIEWS.tickets = {
+  render() {
+    const dir = Auth.isDir(), l = igList();
+    return `<div class="toolbar"><span class="grow muted small">Ingressos digitais com QR Code. O público reserva no site, sem login. Pagos: confira o Pix e marque como pago. Na entrada, leia o QR (abre o ingresso) e toque em “Dar baixa”.</span>${dir ? '<button class="btn btn-gold" data-action="igNew">+ Novo evento com ingresso</button>' : ""}</div>
+    <div class="card" style="margin-bottom:14px"><b>Dar baixa por código</b><div class="pill-row" style="margin-top:8px"><input id="igCodeA" maxlength="6" placeholder="Código" style="text-transform:uppercase;width:130px;text-align:center"><button class="btn btn-gold" data-action="igFind" data-i="igCodeA">Abrir ingresso</button></div></div>
+    ${[...l].reverse().map((e) => { const st = (ui.igAdm || {})[e.id]; return `<div class="card" style="margin-bottom:16px"><div class="toolbar"><h3 class="grow" style="margin:0">${esc(e.title)} ${e.open ? '<span class="tag ok">Reservas abertas</span>' : '<span class="tag">Fechado</span>'}</h3><button class="btn btn-xs" data-action="igLoad" data-e="${e.id}">↻ Lista</button>${dir ? `<button class="btn btn-xs" data-action="igToggle" data-e="${e.id}">${e.open ? "Fechar reservas" : "Abrir reservas"}</button><button class="btn btn-xs btn-danger" data-action="igDel" data-e="${e.id}">Excluir evento</button>` : ""}</div><p class="small muted">${esc(igWhen(e))} · ${Number(e.price) > 0 ? brl(e.price) : "Grátis"} · ${Number(e.cap) > 0 ? e.cap + " vagas" : "sem limite"}</p>
+    ${st ? `<p class="small"><b>${st.reduce((s, x) => s + x.qty, 0)}</b> pessoas reservadas · <b>${st.filter((x) => x.checked).reduce((s, x) => s + x.qty, 0)}</b> já entraram${Number(e.price) > 0 ? ` · arrecadado ${brl(st.filter((x) => x.paid).reduce((s, x) => s + x.qty, 0) * Number(e.price))}` : ""}</p><div class="list">${st.map((x) => `<div class="item"><div style="flex:1;min-width:160px"><b>${esc(x.name)}</b> · ${x.qty} pess. <span class="tag ${x.checked ? "" : x.paid ? "ok" : "warn"}">${x.checked ? "Entrou" : x.paid ? "Pago" : "Pendente"}</span><div class="small muted">${esc(x.code)}${x.phone ? " · " + esc(x.phone) : ""}</div></div><div class="row-actions"><button class="btn btn-xs btn-gold" data-action="igCheckin" data-c="${x.code}">Dar baixa</button>${dir ? `<button class="btn btn-xs" data-action="igPaid" data-e="${e.id}" data-c="${x.code}" data-p="${x.paid ? 0 : 1}">${x.paid ? "Desmarcar pago" : "Marcar pago"}</button><button class="btn btn-xs btn-danger" data-action="igRm" data-e="${e.id}" data-c="${x.code}">Excluir</button>` : ""}</div></div>`).join("") || '<div class="empty">Nenhuma reserva.</div>'}</div>` : '<p class="muted small">Toque em “↻ Lista” para carregar as reservas.</p>'}</div>`; }).join("") || '<div class="empty">Nenhum evento com ingresso.</div>'}`;
+  },
+};
+Actions.igLoad = async (el) => { try { const d = await igRpc("ticket_list", { p_event: el.dataset.e }); ui.igAdm = ui.igAdm || {}; ui.igAdm[el.dataset.e] = d || []; renderView(); } catch (e) { toast(e.message, "err"); } };
+Actions.igPaid = async (el) => { needDir(); try { await igRpc("ticket_set_paid", { p_code: el.dataset.c, p_paid: el.dataset.p === "1" }); toast(el.dataset.p === "1" ? "Pagamento confirmado." : "Pagamento desmarcado.", "ok"); await Actions.igLoad({ dataset: { e: el.dataset.e } }); } catch (e) { toast(e.message, "err"); } };
+Actions.igRm = async (el) => { needDir(); if (!(await confirmDialog("Excluir esta reserva?"))) return; try { await igRpc("ticket_delete", { p_code: el.dataset.c }); await Actions.igLoad({ dataset: { e: el.dataset.e } }); } catch (e) { toast(e.message, "err"); } };
+Actions.igToggle = async (el) => { needDir(); await igSave(igList().map((x) => (x.id === el.dataset.e ? Object.assign({}, x, { open: !x.open }) : x))); renderView(); };
+Actions.igDel = async (el) => { needDir(); if (!(await confirmDialog("Excluir o evento? As reservas já feitas continuam no banco, mas deixam de aparecer."))) return; await igSave(igList().filter((x) => x.id !== el.dataset.e)); renderView(); };
+Actions.igNew = () => {
+  needDir();
+  openForm({ title: "Novo evento com ingresso", fields: [
+    { name: "title", label: "Nome do evento", required: true, full: true, placeholder: "Ex.: Festa Junina do Chute de Ouro" }, { name: "date", label: "Data", type: "date", value: "" }, { name: "time", label: "Horário", type: "time", value: "" },
+    { name: "place", label: "Local", full: true }, { name: "desc", label: "Descrição (opcional)", type: "textarea", full: true, value: "" },
+    { name: "cap", label: "Total de vagas (0 = sem limite)", type: "number", value: "100" }, { name: "price", label: "Valor por pessoa (R$, 0 = grátis)", value: "0" },
+    { name: "pixKey", label: "Chave Pix (se for pago)", value: PIX_DEFAULT.key, full: true }],
+  async onSubmit(v) {
+    const price = Number(String(v.price || "0").replace(/\./g, "").replace(",", ".")), cap = Math.round(Number(v.cap || 0)); if (!isFinite(price) || price < 0 || price > 5000) throw new Error("Valor inválido."); if (!(cap >= 0 && cap <= 5000)) throw new Error("Vagas inválidas.");
+    await igSave([...igList(), { id: "ig_" + Date.now().toString(36), title: v.title.trim().slice(0, 80), date: v.date || "", time: v.time || "", place: String(v.place || "").trim().slice(0, 80), desc: String(v.desc || "").trim().slice(0, 300), cap, price, pixKey: String(v.pixKey || "").trim() || PIX_DEFAULT.key, open: true }]); closeModal(); toast("Evento criado e aberto no site.", "ok"); renderView();
+  } });
+};
+{ const d = MENUS.diretoria, c = MENUS.comissao; if (d && !d.some((x) => x[0] === "tickets")) { d.push(["tickets", "🎟️", "Ingressos"]); const g = (MENU_GROUPS.diretoria || []).find((x) => x[0] === "site"); if (g && !g[2].includes("tickets")) g[2].push("tickets"); } if (c && !c.some((x) => x[0] === "tickets")) c.push(["tickets", "🎟️", "Ingressos (entrada)"]); }
 
 /* ===================== GRÁFICOS DO CAIXA ===================== */
 VIEWS.cashCharts = {
