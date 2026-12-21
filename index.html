@@ -8158,8 +8158,13 @@ VIEWS.tickets = {
   },
 };
 Actions.igLoad = async (el) => { try { const d = await igRpc("ticket_list", { p_event: el.dataset.e }); ui.igAdm = ui.igAdm || {}; ui.igAdm[el.dataset.e] = d || []; renderView(); } catch (e) { toast(e.message, "err"); } };
-Actions.igPaid = async (el) => { needDir(); try { await igRpc("ticket_set_paid", { p_code: el.dataset.c, p_paid: el.dataset.p === "1" }); toast(el.dataset.p === "1" ? "Pagamento confirmado." : "Pagamento desmarcado.", "ok"); await Actions.igLoad({ dataset: { e: el.dataset.e } }); } catch (e) { toast(e.message, "err"); } };
-Actions.igRm = async (el) => { needDir(); if (!(await confirmDialog("Excluir esta reserva?"))) return; try { await igRpc("ticket_delete", { p_code: el.dataset.c }); await Actions.igLoad({ dataset: { e: el.dataset.e } }); } catch (e) { toast(e.message, "err"); } };
+async function igCash(e, code, paid) {
+  const id = "ing_" + code, t = ((ui.igAdm || {})[e.id] || []).find((x) => x.code === code);
+  if (paid && t && Number(e.price) > 0) await Store.save("treasury", { id, type: "entrada", desc: `Ingressos: ${e.title}`, amount: Number(e.price) * t.qty, date: todayISO(), category: "Eventos", public: true, ref: code }, { silent: true });
+  else if (Store.get("treasury", id)) await Store.remove("treasury", id);
+}
+Actions.igPaid = async (el) => { needDir(); const ev = igList().find((x) => x.id === el.dataset.e), pd = el.dataset.p === "1"; try { await igRpc("ticket_set_paid", { p_code: el.dataset.c, p_paid: pd }); if (ev) await igCash(ev, el.dataset.c, pd); toast(pd ? (ev && Number(ev.price) > 0 ? "Pagamento confirmado e lançado no caixa." : "Confirmado.") : "Pagamento desmarcado e retirado do caixa.", "ok"); await Actions.igLoad({ dataset: { e: el.dataset.e } }); } catch (e) { toast(e.message, "err"); } };
+Actions.igRm = async (el) => { needDir(); if (!(await confirmDialog("Excluir esta reserva?"))) return; try { await igRpc("ticket_delete", { p_code: el.dataset.c }); const ev = igList().find((x) => x.id === el.dataset.e); if (ev) await igCash(ev, el.dataset.c, false); await Actions.igLoad({ dataset: { e: el.dataset.e } }); } catch (e) { toast(e.message, "err"); } };
 Actions.igToggle = async (el) => { needDir(); await igSave(igList().map((x) => (x.id === el.dataset.e ? Object.assign({}, x, { open: !x.open }) : x))); renderView(); };
 Actions.igDel = async (el) => { needDir(); if (!(await confirmDialog("Excluir o evento? As reservas já feitas continuam no banco, mas deixam de aparecer."))) return; await igSave(igList().filter((x) => x.id !== el.dataset.e)); renderView(); };
 Actions.igNew = () => {
