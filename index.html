@@ -706,6 +706,7 @@ body:has(#app:not([hidden])) .snow,body:has(#app:not([hidden])) #xmasLights{disp
 .ce-x{position:absolute;top:14px;right:14px;z-index:3;background:rgba(255,255,255,.12);border:0;color:#fff;width:42px;height:42px;border-radius:50%;font-size:1.1rem;cursor:pointer}
 @keyframes ceIn{from{opacity:0;transform:scale(.9)}to{opacity:1;transform:none}}@keyframes cePulse{50%{transform:scale(1.15)}}@keyframes ceFall{to{transform:translateY(110vh) rotate(720deg)}}@media(prefers-reduced-motion:reduce){.ce-c,.ce-n,.ce-conf i{animation:none}}
 .ce-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:14px}.ce-card{border:1px solid var(--gold,#d4af37);border-radius:16px;padding:16px;text-align:center;background:rgba(212,175,55,.06);display:flex;flex-direction:column;gap:6px;align-items:center}.ce-card img,.ce-ini2{width:92px;height:92px;border-radius:50%;object-fit:cover;border:3px solid var(--gold,#d4af37)}.ce-ini2{display:flex;align-items:center;justify-content:center;font-weight:900;font-size:1.6rem;background:#161208;color:var(--gold,#d4af37)}.ce-card small{color:var(--gold,#d4af37)}.ce-card span{font-size:.85rem;color:#bbb}
+.ev-t{border:1px solid var(--line,rgba(255,255,255,.12));border-radius:12px;padding:12px;margin:10px 0}.ev-t.g{border-color:var(--gold,#d4af37);background:rgba(212,175,55,.06)}.ev-f{display:grid;gap:8px;margin-top:8px}.ev-f textarea{width:100%}.ev-s{color:var(--gold,#d4af37);letter-spacing:2px}.ev-a{margin-top:6px}.ev-c{margin:8px 0 0;padding-left:18px;font-size:.88rem;color:#ccc}.ev-c li{margin:3px 0}
 /* eleição */
 .el-t{margin:0 0 10px;font-size:1.25rem}
 .el-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px}
@@ -8464,6 +8465,72 @@ VIEWS.stats = {
 Changes.statsYear = (el) => { ui.stY = el.value; renderView(); };
 { const ad = (r, after, it) => { const m = MENUS[r]; if (m && !m.some((x) => x[0] === it[0])) { const i = m.findIndex((x) => x[0] === after); m.splice(i >= 0 ? i + 1 : m.length, 0, it); } };
   ad("atleta", "profile", ["stats", "📊", "Minhas estatísticas"]); ad("responsavel", "myathletes", ["stats", "📊", "Estatísticas do atleta"]); ad("diretoria", "matches", ["stats", "📊", "Estatísticas"]); ad("comissao", "matches", ["stats", "📊", "Estatísticas"]); }
+/* ===================== AVALIAÇÃO DA EQUIPE (atletas avaliam diretoria e comissão) ===================== */
+const evList = () => (Array.isArray(S().evals) ? S().evals : []);
+const evSave = (l) => Store.save("settings", { evals: l });
+const evState = (r) => { const n = Date.now(), a = new Date(r.start).getTime(), b = new Date(r.end).getTime(); return n < a ? "agendada" : n <= b ? "aberta" : "encerrada"; };
+const evWhen = (iso) => new Date(iso).toLocaleString("pt-BR", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" });
+const evStars = (v) => { const n = Math.round(v); return "★".repeat(n) + "☆".repeat(5 - n); };
+async function evLoad(id) {
+  ui.ev = ui.ev || {}; if (ui.ev[id] && ui.ev[id].busy) return; ui.ev[id] = { busy: true };
+  try {
+    if (!(Cloud.ready && Cloud.sb && navigator.onLine)) throw new Error("É preciso estar online.");
+    const r = evList().find((x) => x.id === id), st = r ? evState(r) : "", o = { team: [], mine: {}, res: null };
+    const tm = await Cloud.sb.rpc("aval_equipe"); if (tm.error) throw new Error(tm.error.message); o.team = tm.data || [];
+    if (st === "aberta" && Auth.role() === "atleta") { const m = await Cloud.sb.rpc("aval_minhas", { p_round: id }); o.mine = (m.data) || {}; }
+    if (st === "encerrada") { const rs = await Cloud.sb.rpc("aval_resultados", { p_round: id }); if (rs.error) throw new Error(rs.error.message); o.res = rs.data || []; }
+    ui.ev[id] = o;
+  } catch (e) { ui.ev[id] = { err: String(e.message || e).replace(/^.*?: /, "") }; }
+  if (ui.view === "evalTeam") renderView();
+}
+function evTargets(team) {
+  return [{ t: "dir", n: "Diretoria (toda)", g: 1 }, ...team.filter((x) => x.role === "diretoria").map((x) => ({ t: "u:" + x.id, n: x.name, r: "Diretoria" })), { t: "com", n: "Comissão técnica (toda)", g: 1 }, ...team.filter((x) => x.role === "comissao").map((x) => ({ t: "u:" + x.id, n: x.name, r: "Comissão técnica" }))];
+}
+function evRoundHTML(r) {
+  const st = evState(r), s = (ui.ev || {})[r.id], dir = Auth.isDir(), me = Auth.role();
+  const tag = { agendada: '<span class="tag warn">Agendada</span>', aberta: '<span class="tag ok">Aberta</span>', encerrada: '<span class="tag">Encerrada</span>' }[st];
+  let body = "";
+  if (st === "agendada") body = `<p class="muted small">Abre em ${evWhen(r.start)}.</p>`;
+  else if (!s) { evLoad(r.id); body = '<p class="muted small">Carregando…</p>'; }
+  else if (s.busy) body = '<p class="muted small">Carregando…</p>';
+  else if (s.err) body = `<div class="alert">${esc(s.err)}</div>`;
+  else if (st === "aberta") {
+    if (me !== "atleta") body = `<p class="muted small">Avaliação aberta até ${evWhen(r.end)}. Os atletas estão respondendo. Os resultados aparecem quando ela terminar.</p>`;
+    else body = `<p class="muted small" style="margin-bottom:10px">Avalie com sinceridade e respeito. Suas respostas são <b>anônimas</b>. Você pode mudar até ${evWhen(r.end)}.</p>${evTargets(s.team).map((x) => { const m = s.mine[x.t] || {}, k = r.id + "|" + x.t; return `<div class="ev-t ${x.g ? "g" : ""}"><div class="ev-h"><b>${esc(x.n)}</b>${x.r ? `<small class="muted"> · ${x.r}</small>` : ""}</div><div class="ev-f"><select data-evn="${esc(k)}"><option value="">Nota…</option>${[5, 4, 3, 2, 1].map((n) => `<option value="${n}" ${Number(m.n) === n ? "selected" : ""}>${evStars(n)} (${n})</option>`).join("")}</select><textarea rows="2" maxlength="300" data-evc="${esc(k)}" placeholder="Comentário (opcional)">${esc(m.c || "")}</textarea><button class="btn btn-xs btn-gold" data-action="evSend" data-r="${r.id}" data-t="${esc(x.t)}">${m.n ? "Atualizar" : "Enviar"}</button></div></div>`; }).join("")}`;
+  } else {
+    const res = Object.fromEntries((s.res || []).map((x) => [x.target, x]));
+    body = `<p class="muted small" style="margin-bottom:10px">Resultado final, sem identificar quem avaliou. Itens com menos de 3 respostas mostram só a quantidade, para proteger o anonimato.</p>${evTargets(s.team).map((x) => { const q = res[x.t]; return `<div class="ev-t ${x.g ? "g" : ""}"><div class="ev-h"><b>${esc(x.n)}</b>${x.r ? `<small class="muted"> · ${x.r}</small>` : ""}</div>${q ? (q.avg !== null ? `<div class="ev-a"><span class="ev-s">${evStars(q.avg)}</span> <b>${Number(q.avg).toFixed(1).replace(".", ",")}</b> <small class="muted">· ${q.n} respostas</small></div>${(q.comments || []).length ? `<ul class="ev-c">${q.comments.map((c) => `<li>${esc(c)}</li>`).join("")}</ul>` : ""}` : `<p class="muted small">${q.n} resposta(s). Poucas respostas para mostrar a média.</p>`) : '<p class="muted small">Sem respostas.</p>'}</div>`; }).join("")}`;
+  }
+  return `<div class="card" style="margin-bottom:16px"><div class="toolbar"><h3 class="grow" style="margin:0">${esc(r.title)} ${tag}</h3>${dir ? `<button class="btn btn-xs" data-action="evEdit" data-r="${r.id}">Editar datas</button><button class="btn btn-xs btn-danger" data-action="evDel" data-r="${r.id}">Excluir</button>` : ""}</div><p class="small muted">De ${evWhen(r.start)} até ${evWhen(r.end)}</p>${body}</div>`;
+}
+VIEWS.evalTeam = {
+  render() {
+    const l = [...evList()].sort((a, b) => String(b.start).localeCompare(String(a.start))), dir = Auth.isDir();
+    const nx = l.map((r) => [new Date(r.start).getTime(), new Date(r.end).getTime()]).flat().filter((t) => t > Date.now()).sort((a, b) => a - b)[0]; if (nx && nx - Date.now() < 2147e6) { clearTimeout(ui.evTm); ui.evTm = setTimeout(() => { if (ui.view === "evalTeam") { ui.ev = {}; renderView(); } }, nx - Date.now() + 1500); }
+    return `<div class="toolbar"><span class="grow muted small">Os atletas avaliam a diretoria e a comissão técnica (no conjunto e cada membro). Ao fim do período, os resultados aparecem para atletas, comissão e diretoria.</span>${dir ? '<button class="btn btn-gold" data-action="evNew">+ Nova avaliação</button>' : ""}</div>${l.map(evRoundHTML).join("") || '<div class="empty">Nenhuma avaliação aberta ou agendada.</div>'}`;
+  },
+};
+Actions.evSend = async (el) => {
+  const r = el.dataset.r, t = el.dataset.t, k = r + "|" + t, sel = document.querySelector(`[data-evn="${CSS.escape(k)}"]`), tx = document.querySelector(`[data-evc="${CSS.escape(k)}"]`); if (!sel) return;
+  const n = Number(sel.value); if (!(n >= 1 && n <= 5)) return toast("Escolha uma nota de 1 a 5.", "err");
+  if (!(Cloud.ready && Cloud.sb && navigator.onLine)) return toast("Sem conexão com a internet.", "err");
+  const { error } = await Cloud.sb.rpc("aval_enviar", { p_round: r, p_target: t, p_nota: n, p_coment: tx ? tx.value : "" });
+  if (error) return toast(String(error.message).replace(/^.*?: /, ""), "err");
+  ui.ev[r].mine[t] = { n, c: tx ? tx.value : "" }; toast("Avaliação enviada. Obrigado!", "ok"); el.textContent = "Atualizar";
+};
+const evForm = (r) => [{ name: "title", label: "Título", required: true, full: true, value: r ? r.title : "Avaliação da equipe · " + new Date().toLocaleDateString("pt-BR", { month: "long", year: "numeric" }) },
+  { name: "sd", label: "Data inicial", type: "date", required: true, value: r ? r.start.slice(0, 10) && localParts(r.start)[0] : todayISO() }, { name: "st", label: "Horário inicial", type: "time", required: true, value: r ? localParts(r.start)[1] : "08:00" },
+  { name: "ed", label: "Data final", type: "date", required: true, value: r ? localParts(r.end)[0] : "" }, { name: "et", label: "Horário final", type: "time", required: true, value: r ? localParts(r.end)[1] : "20:00" }];
+const localParts = (iso) => { const d = new Date(iso), z = (n) => String(n).padStart(2, "0"); return [`${d.getFullYear()}-${z(d.getMonth() + 1)}-${z(d.getDate())}`, `${z(d.getHours())}:${z(d.getMinutes())}`]; };
+function evBuild(v, old) {
+  const a = new Date(v.sd + "T" + v.st + ":00"), b = new Date(v.ed + "T" + v.et + ":00"); if (isNaN(a) || isNaN(b)) throw new Error("Informe as datas e horários."); if (b <= a) throw new Error("O fim precisa ser depois do início.");
+  return Object.assign({}, old || {}, { id: old ? old.id : "ev_" + Date.now().toString(36), title: v.title.trim().slice(0, 80), start: a.toISOString(), end: b.toISOString() });
+}
+Actions.evNew = () => { needDir(); openForm({ title: "Nova avaliação da equipe", fields: evForm(null), async onSubmit(v) { await evSave([...evList(), evBuild(v)]); ui.ev = {}; closeModal(); toast("Avaliação criada.", "ok"); renderView(); } }); };
+Actions.evEdit = (el) => { needDir(); const r = evList().find((x) => x.id === el.dataset.r); if (!r) return; openForm({ title: "Editar avaliação", fields: evForm(r), async onSubmit(v) { await evSave(evList().map((x) => (x.id === r.id ? evBuild(v, r) : x))); ui.ev = {}; closeModal(); toast("Avaliação atualizada.", "ok"); renderView(); } }); };
+Actions.evDel = async (el) => { needDir(); if (!(await confirmDialog("Excluir esta avaliação? As respostas deixam de aparecer."))) return; await evSave(evList().filter((x) => x.id !== el.dataset.r)); renderView(); };
+{ const ad = (r, after, it) => { const m = MENUS[r]; if (m && !m.some((x) => x[0] === it[0])) { const i = m.findIndex((x) => x[0] === after); m.splice(i >= 0 ? i + 1 : m.length, 0, it); } };
+  ad("atleta", "profile", ["evalTeam", "⭐", "Avaliar a equipe"]); ad("diretoria", "overview", ["evalTeam", "⭐", "Avaliação da equipe"]); ad("comissao", "athletes", ["evalTeam", "⭐", "Avaliação da equipe"]); const g = (MENU_GROUPS.diretoria || []).find((x) => x[0] === "pessoas"); if (g && !g[2].includes("evalTeam")) g[2].push("evalTeam"); }
 /* ===================== GRÁFICOS DO CAIXA ===================== */
 VIEWS.cashCharts = {
   render() {
