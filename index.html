@@ -684,6 +684,11 @@ body:has(#app:not([hidden])) .snow,body:has(#app:not([hidden])) #xmasLights{disp
 .tn-fee-r{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:4px 0;border-top:1px solid rgba(255,255,255,.08)}.tn-fee-r span{flex:1;min-width:120px}.tn-fee-r b.ok{color:#4ade80}.tn-fee-r b.pend{color:#facc15}
 .tn-rules{border:1px solid rgba(255,255,255,.12);border-radius:12px;padding:10px 14px;margin:0 0 14px}.tn-rules summary{cursor:pointer;font-weight:700;color:var(--gold,#d4af37)}.tn-rules div{margin-top:8px;font-size:.92rem;line-height:1.5}
 .bl-g{border:1px solid rgba(255,255,255,.1);border-radius:12px;padding:10px 12px;margin:8px 0}.bl-t{display:flex;gap:8px;align-items:center;justify-content:center;flex-wrap:wrap}.bl-t b{flex:1;min-width:90px;text-align:center}.bl-t i{opacity:.6}.bl-s{display:flex;gap:8px;align-items:center;justify-content:center;flex-wrap:wrap;margin-top:8px}
+.sp-card{--lv:#d4af37;background:linear-gradient(135deg,#17140a,#050505 60%);border:2px solid var(--lv);border-radius:18px;padding:16px;color:#fff;max-width:420px;margin:auto;box-shadow:0 0 22px rgba(212,175,55,.18)}
+.sp-top{display:flex;gap:10px;align-items:center}.sp-top img{width:38px;height:38px;object-fit:contain}.sp-top small{display:block;font-size:.62rem;letter-spacing:.12em;color:var(--lv)}.sp-top b{font-size:1rem}.sp-lv{margin-left:auto;background:var(--lv);color:#111;font-weight:800;font-size:.72rem;padding:3px 10px;border-radius:99px}
+.sp-name{font-size:1.4rem;font-weight:800;margin:18px 0 12px;word-break:break-word}.sp-bot{display:flex;justify-content:space-between;align-items:flex-end;gap:10px}.sp-bot small{display:block;font-size:.62rem;color:#aaa}.sp-bot b{font-size:1.05rem;letter-spacing:.06em}
+.sp-qr{width:84px;background:#fff;border-radius:8px;padding:2px}.sp-qr svg{display:block;width:100%;height:auto}.sp-b{margin:12px 0 0;font-size:.75rem;color:var(--lv)}
+.sp-mural{display:grid;gap:12px}.sp-lvl{border:1px solid var(--lv);border-radius:12px;padding:10px 14px}.sp-lvl h4{margin:0 0 4px;color:var(--lv)}.sp-lvl p{margin:0;line-height:1.7}
 /* eleição */
 .el-t{margin:0 0 10px;font-size:1.25rem}
 .el-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px}
@@ -1024,6 +1029,14 @@ if(c.state==="running")start();else if(c.resume){c.resume().then(start).catch(fu
     <div class="container">
       <div class="sec-head"><span class="eyebrow">Nossa trajetória</span><h2>Linha do tempo do clube</h2><p>Os marcos que fazem a história do Chute de Ouro FC.</p></div>
       <div id="pubClub"></div>
+    </div>
+  </section>
+
+  <!-- APOIADORES -->
+  <section class="block alt" id="apoiadores" hidden>
+    <div class="container">
+      <div class="sec-head"><span class="eyebrow">Quem nos apoia</span><h2>Mural de apoiadores</h2><p>Gente que acredita no projeto. Apoie também e ganhe seu cartão com benefícios.</p></div>
+      <div id="pubSup"></div>
     </div>
   </section>
 
@@ -8012,6 +8025,74 @@ Actions.blToggle = async (el) => { needDir(); await blSave(blList().map((x) => (
 Actions.blDel = async (el) => { needDir(); if (!(await confirmDialog("Excluir este bolão e o ranking?"))) return; await blSave(blList().filter((x) => x.id !== el.dataset.b)); renderView(); toast("Bolão excluído.", "ok"); };
 { const a = MENUS.atleta, d = MENUS.diretoria; if (a && !a.some((x) => x[0] === "bolao")) { const i = a.findIndex((x) => x[0] === "study"); a.splice(i >= 0 ? i + 1 : a.length, 0, ["bolao", "🎯", "Bolão"]); }
   if (d && !d.some((x) => x[0] === "bolao")) { d.push(["bolao", "🎯", "Bolão"]); const g = (MENU_GROUPS.diretoria || []).find((x) => x[0] === "site"); if (g && !g[2].includes("bolao")) g[2].push("bolao"); } }
+
+/* ===================== CARTÃO DE APOIADOR + PARCEIROS ===================== */
+const spList = () => (Array.isArray(S().supporters) ? S().supporters : []);
+const ptList = () => (Array.isArray(S().partners) ? S().partners : []);
+const SP_LV = [[300, "ouro", "Ouro", "#d4af37"], [100, "prata", "Prata", "#cfd3d8"], [0, "bronze", "Bronze", "#cd7f32"]];
+const spLevel = (s) => SP_LV.find((l) => Number(s.total || 0) >= l[0]) || SP_LV[2];
+const spCode = () => { const c = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"; let o; do { o = Array.from({ length: 6 }, () => c[Math.floor(Math.random() * c.length)]).join(""); } while (spList().some((s) => s.code === o)); return o; };
+const spUrl = (s) => location.origin + "/?apoiador=" + s.code;
+function spCardHTML(s) {
+  const lv = spLevel(s), n = ptList().length;
+  return `<div class="sp-card" style="--lv:${lv[3]}"><div class="sp-top"><img src="logo-dark.png" alt="" onerror="this.style.display='none'"><div><small>CHUTE DE OURO FC</small><b>Cartão de Apoiador</b></div><span class="sp-lv">${lv[2]}</span></div><div class="sp-name">${esc(s.name)}</div><div class="sp-bot"><div><small>Nº</small><b>${esc(s.code)}</b><small style="margin-top:6px">Apoia desde</small><b>${fmtDate(s.since)}</b></div><div class="sp-qr">${qrSVG(spUrl(s))}</div></div>${n ? `<p class="sp-b">🎁 ${n} parceiro(s) com benefício. Mostre este cartão.</p>` : ""}</div>`;
+}
+function spCardModal(s) {
+  const lv = spLevel(s), pts = ptList();
+  openModal(`<div class="modal-head"><h3>Cartão de apoiador</h3></div>${spCardHTML(s)}<p class="small muted" style="text-align:center;margin:10px 0">Obrigado por apoiar o Chute de Ouro! 💛</p>${pts.length ? `<h4 class="tn-rh">Benefícios com parceiros</h4><div class="list">${pts.map((p) => `<div class="item"><div><b>${esc(p.name)}</b>${p.city ? ` <span class="muted small">· ${esc(p.city)}</span>` : ""}<div class="small">${esc(p.benefit)}</div></div></div>`).join("")}</div>` : ""}<div class="pill-row" style="justify-content:center;margin-top:12px"><button class="btn btn-gold" data-action="spPrint" data-c="${esc(s.code)}">🖨️ Imprimir / salvar PDF</button><button class="btn" data-action="closeModal">Fechar</button></div>`);
+}
+Actions.spPrint = (el) => { const s = spList().find((x) => x.code === el.dataset.c); if (s) openArt(`<div style="max-width:480px;margin:auto">${spCardHTML(s)}</div>`, "Cartão de apoiador", "A6 landscape"); };
+Actions.spFind = () => {
+  const i = $("#spCode"), c = String((i && i.value) || "").trim().toUpperCase(), s = spList().find((x) => x.code === c);
+  if (!s) return toast("Não encontramos esse número. Confira o código do seu cartão.", "err"); spCardModal(s);
+};
+Actions.spShow = (el) => { const s = spList().find((x) => x.code === el.dataset.c); if (s) spCardModal(s); };
+function renderPubSup() {
+  const sec = $("#apoiadores"), box = $("#pubSup"); if (!sec || !box) return; const l = spList(), pts = ptList();
+  sec.hidden = !l.length && !pts.length; if (sec.hidden) return;
+  const by = (k) => l.filter((s) => spLevel(s)[1] === k).map((s) => esc(s.name));
+  box.innerHTML = `${l.length ? `<div class="sp-mural">${SP_LV.map((lv) => { const n = by(lv[1]); return n.length ? `<div class="sp-lvl" style="--lv:${lv[3]}"><h4>${lv[2]}</h4><p>${n.join(" · ")}</p></div>` : ""; }).join("")}</div>
+  <div class="card" style="margin-top:16px;text-align:center"><b>Já é apoiador?</b><p class="small muted" style="margin:4px 0 10px">Digite o número do seu cartão para ver e usar seus benefícios.</p><div class="pill-row" style="justify-content:center"><input id="spCode" maxlength="6" placeholder="Ex.: K7M2QX" style="text-transform:uppercase;width:140px;text-align:center"><button class="btn btn-gold" data-action="spFind">Ver meu cartão</button></div></div>` : ""}
+  ${pts.length ? `<h3 class="tn-title" style="margin-top:20px">🎁 Parceiros com desconto para apoiadores</h3><div class="list">${pts.map((p) => `<div class="item"><div><b>${esc(p.name)}</b>${p.city ? ` <span class="muted small">· ${esc(p.city)}</span>` : ""}<div class="small">${esc(p.benefit)}</div></div></div>`).join("")}</div>` : ""}`;
+}
+{ const _rp7 = renderPublic; renderPublic = function () { _rp7(); renderPubSup(); }; }
+{ const q = new URLSearchParams(location.search).get("apoiador"); if (q) { let n = 0; const t = setInterval(() => { const s = spList().find((x) => x.code === q.toUpperCase()); if (s) { clearInterval(t); spCardModal(s); } else if (++n > 40) clearInterval(t); }, 500); } }
+VIEWS.supporters = {
+  render() {
+    const l = spList(), p = ptList();
+    return `<div class="toolbar"><span class="grow muted small">Apoiadores com cartão (QR Code) e mural no site. Níveis pelo total apoiado: <b>Bronze</b> até R$ 99 · <b>Prata</b> R$ 100–299 · <b>Ouro</b> R$ 300+. Só cadastre quem autorizou aparecer com o nome.</span><button class="btn btn-gold" data-action="spNew">+ Novo apoiador</button></div>
+    <div class="list">${[...l].reverse().map((s) => { const lv = spLevel(s); return `<div class="item"><div style="flex:1;min-width:180px"><b>${esc(s.name)}</b> <span class="tag" style="border-color:${lv[3]};color:${lv[3]}">${lv[2]}</span><div class="small muted">Nº ${esc(s.code)} · total ${brl(s.total)} · desde ${fmtDate(s.since)}</div></div><div class="row-actions"><button class="btn btn-xs" data-action="spShow" data-c="${esc(s.code)}">Cartão</button><button class="btn btn-xs" data-action="spWa" data-c="${esc(s.code)}">WhatsApp</button><button class="btn btn-xs" data-action="spAdd" data-id="${s.id}">+ Apoio</button><button class="btn btn-xs btn-danger" data-action="spDel" data-id="${s.id}">Excluir</button></div></div>`; }).join("") || '<div class="empty">Nenhum apoiador cadastrado.</div>'}</div>
+    <div class="toolbar" style="margin-top:22px"><h3 class="grow" style="margin:0">🎁 Parceiros com benefícios</h3><button class="btn btn-gold" data-action="ptNew">+ Novo parceiro</button></div>
+    <div class="list">${p.map((x) => `<div class="item"><div style="flex:1"><b>${esc(x.name)}</b>${x.city ? ` <span class="muted small">· ${esc(x.city)}</span>` : ""}<div class="small">${esc(x.benefit)}</div></div><div class="row-actions"><button class="btn btn-xs btn-danger" data-action="ptDel" data-id="${x.id}">Excluir</button></div></div>`).join("") || '<div class="empty">Nenhum parceiro cadastrado.</div>'}</div>`;
+  },
+};
+const spSave = (l) => Store.save("settings", { supporters: l }), ptSave = (l) => Store.save("settings", { partners: l });
+const spMoney = (x) => Number(String(x || "0").replace(/\./g, "").replace(",", "."));
+Actions.spNew = () => {
+  needDir();
+  openForm({ title: "Novo apoiador", fields: [
+    { name: "name", label: "Nome (como vai aparecer no site)", required: true, full: true }, { name: "total", label: "Total apoiado até agora (R$)", required: true, value: "" }, { name: "since", label: "Apoia desde", type: "date", value: todayISO() },
+    { name: "ok", label: "Esta pessoa AUTORIZOU aparecer com o nome no site", type: "checkbox", value: false, full: true }],
+  async onSubmit(v) {
+    if (!v.ok) throw new Error("Só cadastre quem autorizou aparecer com o nome.");
+    const total = spMoney(v.total); if (!isFinite(total) || total < 0 || total > 1000000) throw new Error("Valor inválido.");
+    const s = { id: "sp_" + Date.now().toString(36), code: spCode(), name: v.name.trim().slice(0, 60), total, since: v.since || todayISO() };
+    await spSave([...spList(), s]); closeModal(); toast("Apoiador cadastrado. Cartão nº " + s.code, "ok"); renderView(); spCardModal(s);
+  } });
+};
+Actions.spAdd = (el) => {
+  needDir(); const s = spList().find((x) => x.id === el.dataset.id); if (!s) return;
+  openForm({ title: "Novo apoio de " + s.name, fields: [{ name: "v", label: "Valor (R$)", required: true, value: "" }],
+  async onSubmit(v) { const a = spMoney(v.v); if (!(a > 0) || a > 1000000) throw new Error("Valor inválido."); await spSave(spList().map((x) => (x.id === s.id ? Object.assign({}, x, { total: Math.round((Number(x.total) + a) * 100) / 100 }) : x))); closeModal(); toast("Apoio somado. O nível foi atualizado.", "ok"); renderView(); } });
+};
+Actions.spDel = async (el) => { needDir(); if (!(await confirmDialog("Excluir este apoiador e o cartão dele?"))) return; await spSave(spList().filter((x) => x.id !== el.dataset.id)); renderView(); };
+Actions.spWa = async (el) => { const s = spList().find((x) => x.code === el.dataset.c); if (!s) return; const t = `Olá, ${s.name.split(" ")[0]}! Obrigado por apoiar o Chute de Ouro FC 💛 Seu cartão de apoiador (${spLevel(s)[2]}) nº ${s.code}: ${spUrl(s)}`; window.open("https://wa.me/?text=" + encodeURIComponent(t), "_blank"); };
+Actions.ptNew = () => {
+  needDir(); openForm({ title: "Novo parceiro com benefício", fields: [{ name: "name", label: "Nome do comércio", required: true, full: true }, { name: "benefit", label: "Benefício (ex.: 10% de desconto)", required: true, full: true }, { name: "city", label: "Bairro/cidade (opcional)" }],
+  async onSubmit(v) { await ptSave([...ptList(), { id: "pt_" + Date.now().toString(36), name: v.name.trim().slice(0, 60), benefit: v.benefit.trim().slice(0, 120), city: String(v.city || "").trim().slice(0, 40) }]); closeModal(); toast("Parceiro cadastrado.", "ok"); renderView(); } });
+};
+Actions.ptDel = async (el) => { needDir(); if (!(await confirmDialog("Excluir este parceiro?"))) return; await ptSave(ptList().filter((x) => x.id !== el.dataset.id)); renderView(); };
+{ const d = MENUS.diretoria; if (d && !d.some((x) => x[0] === "supporters")) { d.push(["supporters", "💛", "Apoiadores & Parceiros"]); const g = (MENU_GROUPS.diretoria || []).find((x) => x[0] === "site"); if (g && !g[2].includes("supporters")) g[2].push("supporters"); } }
 
 /* ===================== GRÁFICOS DO CAIXA ===================== */
 VIEWS.cashCharts = {
