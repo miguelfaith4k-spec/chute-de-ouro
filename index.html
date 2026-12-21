@@ -690,6 +690,7 @@ body:has(#app:not([hidden])) .snow,body:has(#app:not([hidden])) #xmasLights{disp
 .sp-qr{width:84px;background:#fff;border-radius:8px;padding:2px}.sp-qr svg{display:block;width:100%;height:auto}.sp-b{margin:12px 0 0;font-size:.75rem;color:var(--lv)}
 .sp-mural{display:grid;gap:12px}.sp-lvl{border:1px solid var(--lv);border-radius:12px;padding:10px 14px}.sp-lvl h4{margin:0 0 4px;color:var(--lv)}.sp-lvl p{margin:0;line-height:1.7}
 .ig-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px}.ig-c{border:1px solid var(--gold,#d4af37);border-radius:14px;padding:16px;background:rgba(212,175,55,.06)}.ig-c h3{margin:0 0 4px}
+.im-map{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;align-items:center}.im-b{border-radius:50%;background:radial-gradient(circle at 30% 25%,rgba(212,175,55,.55),rgba(212,175,55,.14));border:1px solid var(--gold,#d4af37);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:6px;box-sizing:border-box;animation:imIn .5s both}.im-b b{font-size:1.5rem;line-height:1;color:#fff}.im-b span{font-size:.7rem;line-height:1.15;margin-top:3px;color:#f3e7b5;word-break:break-word}.im-b.o{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.3)}@keyframes imIn{from{opacity:0;transform:scale(.6)}to{opacity:1;transform:none}}@media(prefers-reduced-motion:reduce){.im-b{animation:none}}
 /* eleição */
 .el-t{margin:0 0 10px;font-size:1.25rem}
 .el-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px}
@@ -1054,6 +1055,14 @@ if(c.state==="running")start();else if(c.resume){c.resume().then(start).catch(fu
     <div class="container">
       <div class="sec-head"><span class="eyebrow">Competição</span><h2>Torneios internos</h2><p>Tabela, classificação e chaves atualizadas pela diretoria.</p></div>
       <div id="pubTn"></div>
+    </div>
+  </section>
+
+  <!-- MAPA DE IMPACTO -->
+  <section class="block alt" id="impacto" hidden>
+    <div class="container">
+      <div class="sec-head"><span class="eyebrow">Onde atuamos</span><h2>Mapa de impacto</h2><p>De quais bairros vêm os atletas do Chute de Ouro.</p></div>
+      <div id="pubImp"></div>
     </div>
   </section>
 
@@ -7232,12 +7241,18 @@ function bdaySnapshot() {
 function numbersSnapshot() {
   const today = todayISO(); return { atl: state.athletes.length, trn: state.trainings.filter((t) => t.date && t.date <= today).length, pres: state.attendance.filter((r) => r.status === "presente").length };
 }
+function impactSnapshot() {
+  const by = {}, fold = (x) => x.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/\s+/g, " ").trim();
+  state.athletes.forEach((a) => { const d = String(a.district || "").trim().replace(/\s+/g, " "); if (!d) return; const k = fold(d); const o = (by[k] = by[k] || { b: d.toLowerCase().replace(/(^|\s)(\S)/g, (m, a1, c) => a1 + c.toUpperCase()), n: 0 }); o.n++; });
+  const all = Object.values(by), big = all.filter((x) => x.n >= 3).sort((a, b) => b.n - a.n || a.b.localeCompare(b.b, "pt-BR")), rest = all.filter((x) => x.n < 3).reduce((t, x) => t + x.n, 0);
+  return { l: big, o: rest, t: all.reduce((t, x) => t + x.n, 0), k: all.length };
+}
 async function bdaySync(force) {
   try {
     if (!Auth.isDir() || !state.athletes.length) return;
-    const list = bdaySnapshot(), nums = numbersSnapshot();
-    if (!force && JSON.stringify(list) === JSON.stringify(S().birthdays || []) && JSON.stringify(nums) === JSON.stringify(S().numbers || {})) return;
-    await Store.save("settings", { birthdays: list, numbers: nums }); if (force) toast("Site atualizado (aniversariantes e números).", "ok");
+    const list = bdaySnapshot(), nums = numbersSnapshot(), imp = impactSnapshot();
+    if (!force && JSON.stringify(list) === JSON.stringify(S().birthdays || []) && JSON.stringify(nums) === JSON.stringify(S().numbers || {}) && JSON.stringify(imp) === JSON.stringify(S().impact || {})) return;
+    await Store.save("settings", { birthdays: list, numbers: nums, impact: imp }); if (force) toast("Site atualizado (aniversariantes e números).", "ok");
   } catch (e) { console.warn("Sync de aniversariantes falhou", e); if (force) toast("Não foi possível atualizar.", "err"); }
 }
 Actions.bdaySync = () => { needDir(); bdaySync(true); };
@@ -8181,6 +8196,14 @@ Actions.igNew = () => {
 };
 { const d = MENUS.diretoria, c = MENUS.comissao; if (d && !d.some((x) => x[0] === "tickets")) { d.push(["tickets", "🎟️", "Ingressos"]); const g = (MENU_GROUPS.diretoria || []).find((x) => x[0] === "site"); if (g && !g[2].includes("tickets")) g[2].push("tickets"); } if (c && !c.some((x) => x[0] === "tickets")) c.push(["tickets", "🎟️", "Ingressos (entrada)"]); }
 
+/* ===================== MAPA DE IMPACTO POR BAIRRO (público, agregado) ===================== */
+function renderPubImpact() {
+  const sec = $("#impacto"), box = $("#pubImp"); if (!sec || !box) return; const d = S().impact;
+  sec.hidden = !(d && d.t >= 3 && ((d.l && d.l.length) || d.o)); if (sec.hidden) return;
+  const l = d.l || [], max = Math.max(1, ...l.map((x) => x.n), d.o || 0), sz = (n) => Math.round(70 + 90 * Math.sqrt(n / max)), items = [...l, ...(d.o ? [{ b: "Outros bairros", n: d.o, o: 1 }] : [])];
+  box.innerHTML = `<div class="im-map">${items.map((x, i) => `<div class="im-b ${x.o ? "o" : ""}" style="width:${sz(x.n)}px;height:${sz(x.n)}px;animation-delay:${i * 60}ms"><b>${x.n}</b><span>${esc(x.b)}</span></div>`).join("")}</div><p class="muted small" style="text-align:center;margin-top:14px">${d.t} atletas de ${d.k} bairros. Bairros com poucos atletas ficam agrupados em “Outros bairros” para proteger a privacidade das crianças.</p>`;
+}
+{ const _rp9 = renderPublic; renderPublic = function () { _rp9(); renderPubImpact(); }; }
 /* ===================== GRÁFICOS DO CAIXA ===================== */
 VIEWS.cashCharts = {
   render() {
