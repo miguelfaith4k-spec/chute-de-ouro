@@ -707,6 +707,10 @@ body:has(#app:not([hidden])) .snow,body:has(#app:not([hidden])) #xmasLights{disp
 @keyframes ceIn{from{opacity:0;transform:scale(.9)}to{opacity:1;transform:none}}@keyframes cePulse{50%{transform:scale(1.15)}}@keyframes ceFall{to{transform:translateY(110vh) rotate(720deg)}}@media(prefers-reduced-motion:reduce){.ce-c,.ce-n,.ce-conf i{animation:none}}
 .ce-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:14px}.ce-card{border:1px solid var(--gold,#d4af37);border-radius:16px;padding:16px;text-align:center;background:rgba(212,175,55,.06);display:flex;flex-direction:column;gap:6px;align-items:center}.ce-card img,.ce-ini2{width:92px;height:92px;border-radius:50%;object-fit:cover;border:3px solid var(--gold,#d4af37)}.ce-ini2{display:flex;align-items:center;justify-content:center;font-weight:900;font-size:1.6rem;background:#161208;color:var(--gold,#d4af37)}.ce-card small{color:var(--gold,#d4af37)}.ce-card span{font-size:.85rem;color:#bbb}
 .ev-t{border:1px solid var(--line,rgba(255,255,255,.12));border-radius:12px;padding:12px;margin:10px 0}.ev-t.g{border-color:var(--gold,#d4af37);background:rgba(212,175,55,.06)}.ev-f{display:grid;gap:8px;margin-top:8px}.ev-f textarea{width:100%}.ev-s{color:var(--gold,#d4af37);letter-spacing:2px}.ev-a{margin-top:6px}.ev-c{margin:8px 0 0;padding-left:18px;font-size:.88rem;color:#ccc}.ev-c li{margin:3px 0}
+.cert{width:100%;min-height:calc(100vh - 20px);box-sizing:border-box;page-break-after:always;break-after:page;margin:0 auto 20px;padding:40px 60px;text-align:center;color:#fff;background:radial-gradient(circle at 50% 0,#3a2f0b,#0a0a0a 70%);border:6px double #d4af37;border-radius:6px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px}
+.cert-l{width:90px;height:90px;object-fit:contain}.cert small{letter-spacing:.25em;color:#d4af37;font-size:.8rem}.cert h1{font-size:2.6rem;margin:8px 0;color:#f6d77a}.cert h2{font-size:2.4rem;margin:6px 0;border-bottom:2px solid #d4af37;padding:0 30px 6px}.cert p{max-width:720px;font-size:1.15rem;line-height:1.6;margin:6px 0}.cert em{margin-top:22px;font-size:.85rem;color:#aaa}
+.cert-f{display:flex;gap:80px;margin-top:34px}.cert-f div{width:200px}.cert-f i{display:block;border-top:1px solid #d4af37;margin-bottom:4px}.cert-f span{font-size:.85rem;color:#ccc}
+@media print{.cert{min-height:178mm;margin:0}}
 /* eleição */
 .el-t{margin:0 0 10px;font-size:1.25rem}
 .el-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px}
@@ -8333,7 +8337,7 @@ const journeyHTML = (a) => { const ev = journeyEvents(a); return ev.length ? `<d
 VIEWS.journey = {
   render() {
     const a = curKid(); if (!a) return '<div class="empty">Nenhum atleta vinculado.</div>';
-    return `${kidChips()}<div class="card"><div class="toolbar"><h3 class="grow" style="margin:0">🧭 Jornada de ${esc(a.name.split(" ")[0])} no Chute de Ouro</h3><button class="btn btn-gold btn-xs" data-action="jrPrint">🖨️ Recordação em PDF</button></div><p class="muted small" style="margin:6px 0 14px">Cada treino, gol, conquista e evolução da carta forma o álbum de memórias do atleta.</p>${journeyHTML(a)}</div>`;
+    return `${kidChips()}<div class="card"><div class="toolbar"><h3 class="grow" style="margin:0">🧭 Jornada de ${esc(a.name.split(" ")[0])} no Chute de Ouro</h3><button class="btn btn-gold btn-xs" data-action="jrPrint">🖨️ Recordação em PDF</button><button class="btn btn-xs" data-action="certMine">🎓 Meu certificado</button></div><p class="muted small" style="margin:6px 0 14px">Cada treino, gol, conquista e evolução da carta forma o álbum de memórias do atleta.</p>${journeyHTML(a)}</div>`;
   },
 };
 Actions.jrPrint = () => { const a = curKid(); if (!a) return; openArt(`<div style="max-width:640px;margin:auto;color:#fff"><div style="text-align:center;margin-bottom:18px"><img src="logo-dark.png" width="70" alt=""><h2 style="margin:8px 0 2px">Jornada de ${esc(a.name)}</h2><p style="color:#d4af37;margin:0">Chute de Ouro FC</p></div>${journeyHTML(a)}</div>`, "Jornada " + a.name, "A4 portrait"); };
@@ -8531,6 +8535,30 @@ Actions.evEdit = (el) => { needDir(); const r = evList().find((x) => x.id === el
 Actions.evDel = async (el) => { needDir(); if (!(await confirmDialog("Excluir esta avaliação? As respostas deixam de aparecer."))) return; await evSave(evList().filter((x) => x.id !== el.dataset.r)); renderView(); };
 { const ad = (r, after, it) => { const m = MENUS[r]; if (m && !m.some((x) => x[0] === it[0])) { const i = m.findIndex((x) => x[0] === after); m.splice(i >= 0 ? i + 1 : m.length, 0, it); } };
   ad("atleta", "profile", ["evalTeam", "⭐", "Avaliar a equipe"]); ad("diretoria", "overview", ["evalTeam", "⭐", "Avaliação da equipe"]); ad("comissao", "athletes", ["evalTeam", "⭐", "Avaliação da equipe"]); const g = (MENU_GROUPS.diretoria || []).find((x) => x[0] === "pessoas"); if (g && !g[2].includes("evalTeam")) g[2].push("evalTeam"); }
+/* ===================== CERTIFICADO DE PARTICIPAÇÃO ===================== */
+function certHTML(a, year) {
+  const st = athStats(a, String(year)), parts = [];
+  if (st.p) parts.push(`<b>${st.p}</b> treino${st.p > 1 ? "s" : ""}${st.pct !== null ? ` (<b>${st.pct}%</b> de presença)` : ""}`);
+  if (st.games) parts.push(`<b>${st.games}</b> jogo${st.games > 1 ? "s" : ""}`); if (st.goals) parts.push(`<b>${st.goals}</b> gol${st.goals > 1 ? "s" : ""}`); if (st.assists) parts.push(`<b>${st.assists}</b> assistência${st.assists > 1 ? "s" : ""}`);
+  const conq = st.ach.length + st.bonus; if (conq) parts.push(`<b>${conq}</b> reconhecimento${conq > 1 ? "s" : ""}`);
+  return `<section class="cert"><img class="cert-l" src="logo-dark.png" alt=""><small>CHUTE DE OURO FC · ESCOLA SOCIAL DE FUTEBOL</small><h1>Certificado de Participação</h1><p>Certificamos que</p><h2>${esc(a.name)}</h2><p>participou do projeto Chute de Ouro FC no ano de <b>${esc(String(year))}</b>${parts.length ? ", registrando " + parts.join(", ").replace(/, ([^,]*)$/, " e $1") : ""}, demonstrando dedicação, respeito e espírito de equipe.</p><div class="cert-f"><div><i></i><span>Diretoria</span></div><div><i></i><span>Comissão Técnica</span></div></div><em>Itaitinga/CE · emitido em ${fmtDate(todayISO())}</em></section>`;
+}
+const certCss = "";
+function certPrint(list, year) { openArt(list.map((a) => certHTML(a, year)).join(""), `Certificados ${year}`, "A4 landscape"); }
+VIEWS.certs = {
+  render() {
+    const y = ui.certY || String(new Date().getFullYear()), ath = visibleAthletes().slice().sort((p, q) => norm(p.name).localeCompare(norm(q.name))), eligible = ath.filter((a) => { const s = athStats(a, y); return s.p || s.games; });
+    return `<div class="toolbar"><span class="grow muted small">Certificado de participação do ano, com treinos, presença, jogos e conquistas de cada atleta. Abre uma página para imprimir ou salvar em PDF (uma folha por atleta).</span><label class="small">Ano <select data-change="certYear">${[2026, 2027, 2028, 2029, 2030].map((x) => `<option ${String(x) === y ? "selected" : ""}>${x}</option>`).join("")}</select></label><button class="btn btn-gold" data-action="certAll" ${eligible.length ? "" : "disabled"}>🎓 Gerar de todos (${eligible.length})</button></div>
+    <div class="list">${ath.map((a) => { const s = athStats(a, y); return `<div class="item"><div style="flex:1;min-width:170px"><b>${esc(a.name)}</b><div class="small muted">${s.p} treinos · ${s.pct === null ? "sem %" : s.pct + "%"} · ${s.games} jogos · ${s.goals} gols</div></div><div class="row-actions"><button class="btn btn-xs" data-action="certOne" data-id="${a.id}">Certificado</button></div></div>`; }).join("") || '<div class="empty">Nenhum atleta.</div>'}</div>`;
+  },
+};
+Changes.certYear = (el) => { ui.certY = el.value; renderView(); };
+Actions.certAll = () => { const y = ui.certY || String(new Date().getFullYear()); const l = visibleAthletes().filter((a) => { const s = athStats(a, y); return s.p || s.games; }).sort((p, q) => norm(p.name).localeCompare(norm(q.name))); if (!l.length) return toast("Nenhum atleta com treinos ou jogos nesse ano.", "err"); certPrint(l, y); };
+Actions.certOne = (el) => { const a = Store.get("athletes", el.dataset.id); if (a) certPrint([a], ui.certY || String(new Date().getFullYear())); };
+Actions.certMine = () => { const a = curKid(); if (a) certPrint([a], String(new Date().getFullYear())); };
+{ const ad = (r, after, it) => { const m = MENUS[r]; if (m && !m.some((x) => x[0] === it[0])) { const i = m.findIndex((x) => x[0] === after); m.splice(i >= 0 ? i + 1 : m.length, 0, it); } };
+  ad("diretoria", "stats", ["certs", "🎓", "Certificados"]); ad("comissao", "stats", ["certs", "🎓", "Certificados"]);
+  const g = (MENU_GROUPS.diretoria || []).find((x) => x[0] === "atleta"); if (g && !g[2].includes("certs")) g[2].push("certs"); }
 /* ===================== GRÁFICOS DO CAIXA ===================== */
 VIEWS.cashCharts = {
   render() {
