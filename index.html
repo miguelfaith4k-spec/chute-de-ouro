@@ -5688,18 +5688,26 @@ VIEWS.matches = {
       : `<div class="kpis"><div class="kpi"><small>Jogos com placar</small><b>${pj.length}</b></div><div class="kpi"><small>Vitórias</small><b>${v}</b></div><div class="kpi"><small>Empates</small><b>${e}</b></div><div class="kpi"><small>Derrotas</small><b>${pj.length - v - e}</b></div></div>
       <div class="list">${list.map((m) => { const o = hasScore(m) ? outcome(m) : null;
         return `<div class="item" style="align-items:flex-start"><div class="event" style="border:0;padding:0;margin:0;background:none;flex:1;min-width:240px"><div class="day"><b>${String(m.date).slice(8, 10)}</b><small>${MONTHS[Number(String(m.date).slice(5, 7)) - 1]}</small></div><div><h4>Chute de Ouro ${hasScore(m) ? `<b style="color:var(--gold)">${m.goalsFor} × ${m.goalsAgainst}</b>` : "×"} ${esc(m.opponent)}</h4><p class="small muted">🏆 ${esc(m.competition)} · ${esc(baseShort(m.base))}${m.category ? " · " + esc(m.category) : ""} · ${m.venue === "fora" ? "Fora" : "Em casa"}</p>${scorersOf(m).length ? `<p class="small">⚽ ${scorersOf(m).map((s) => esc((Store.get("athletes", s.athleteId) || { name: "?" }).name.split(" ")[0]) + (s.goals > 1 ? " (" + s.goals + ")" : "")).join(", ")}</p>` : ""}${m.notes ? `<p class="small muted">${esc(m.notes)}</p>` : ""}</div></div>
-          <div class="row-actions">${o ? `<span class="tag ${o[1]}">${o[0]}</span>` : '<span class="tag">Agendado</span>'}${hasScore(m) ? `<button class="btn btn-xs" data-action="mtArt" data-id="${m.id}">🖼️ Arte</button>` : ""}${staff ? `<button class="btn btn-xs btn-gold" data-action="mtGoals" data-id="${m.id}">⚽ Gols</button><button class="btn btn-xs" data-action="mtEdit" data-id="${m.id}">Editar</button><button class="btn btn-xs btn-danger" data-action="mtDelete" data-id="${m.id}">Excluir</button>` : ""}</div></div>`; }).join("") || `<div class="empty">Nenhum jogo cadastrado.</div>`}</div>`}`;
+          <div class="row-actions">${o ? `<span class="tag ${o[1]}">${o[0]}</span>` : '<span class="tag">Agendado</span>'}${hasScore(m) ? `<button class="btn btn-xs" data-action="mtArt" data-id="${m.id}">🖼️ Arte</button>` : ""}${staff ? `<button class="btn btn-xs btn-gold" data-action="mtGoals" data-id="${m.id}">📋 Súmula</button><button class="btn btn-xs" data-action="mtEdit" data-id="${m.id}">Editar</button><button class="btn btn-xs btn-danger" data-action="mtDelete" data-id="${m.id}">Excluir</button>` : ""}</div></div>`; }).join("") || `<div class="empty">Nenhum jogo cadastrado.</div>`}</div>`}`;
   },
 };
 const cleanMatch = (v) => Object.assign({}, v, { goalsFor: v.goalsFor === "" ? "" : Number(v.goalsFor), goalsAgainst: v.goalsAgainst === "" ? "" : Number(v.goalsAgainst) });
 Actions.mtNew = () => { needStaff(); openForm({ title: "Novo jogo", fields: matchFields(), onSubmit: async (v) => { await Store.save("matches", Object.assign(cleanMatch(v), { scorers: [] })); toast("Jogo cadastrado.", "ok"); } }); };
 Actions.mtEdit = (el) => { needStaff(); const m = Store.get("matches", el.dataset.id); openForm({ title: "Editar jogo", fields: matchFields(m), onSubmit: async (v) => { await Store.save("matches", Object.assign({}, m, cleanMatch(v))); toast("Jogo atualizado.", "ok"); } }); };
 Actions.mtDelete = async (el) => { needStaff(); if (await confirmDialog("Excluir este jogo?", { ok: "Excluir" })) { await Store.remove("matches", el.dataset.id); toast("Jogo excluído.", "ok"); } };
+const msEntry = (m, id) => (m.scorers || []).find((x) => x.athleteId === id) || {};
+const msPlayed = (e) => e.played === true || (e.played === undefined && Number(e.goals) > 0) || Number(e.assists) > 0 || Number(e.yellow) > 0 || Number(e.red) > 0;
 Actions.mtGoals = (el) => {
-  needStaff(); const m = Store.get("matches", el.dataset.id); const ath = state.athletes.filter((a) => a.base === m.base).sort((a, b) => norm(a.name).localeCompare(norm(b.name)));
-  openForm({ title: `Gols — vs ${m.opponent}`, intro: `<p class="small muted" style="margin-bottom:10px">Informe quantos gols cada atleta marcou.</p>`,
-    fields: ath.map((a) => ({ name: "g_" + a.id, label: a.name, type: "number", min: 0, value: ((m.scorers || []).find((s) => s.athleteId === a.id) || {}).goals || 0 })),
-    async onSubmit(v) { const scorers = ath.map((a) => ({ athleteId: a.id, goals: Math.max(0, Math.round(Number(v["g_" + a.id]) || 0)) })).filter((s) => s.goals > 0); await Store.save("matches", Object.assign({}, m, { scorers })); toast("Gols registrados.", "ok"); } });
+  needStaff(); const m = Store.get("matches", el.dataset.id); let ath = state.athletes.filter((a) => a.base === m.base); if (!ath.length) ath = [...state.athletes]; ath.sort((a, b) => norm(a.name).localeCompare(norm(b.name)));
+  const ni = (id, f, v) => `<input type="number" min="0" max="20" inputmode="numeric" data-ms="${id}|${f}" value="${v || 0}" style="width:50px;text-align:center;padding:5px">`;
+  openModal(`<div class="modal-head"><h3>Súmula — vs ${esc(m.opponent)}</h3></div><p class="small muted" style="margin-bottom:10px">Marque quem jogou e informe gols, assistências e cartões de cada atleta.</p><div class="tn-tbl"><table><thead><tr><th>Atleta</th><th>Jogou</th><th>⚽</th><th>🅰️</th><th><i class="tn-cy"></i></th><th><i class="tn-cr"></i></th></tr></thead><tbody>${ath.map((a) => { const e = msEntry(m, a.id); return `<tr><td>${esc(a.name)}</td><td><input type="checkbox" data-ms="${a.id}|played" ${msPlayed(e) ? "checked" : ""}></td><td>${ni(a.id, "goals", e.goals)}</td><td>${ni(a.id, "assists", e.assists)}</td><td>${ni(a.id, "yellow", e.yellow)}</td><td>${ni(a.id, "red", e.red)}</td></tr>`; }).join("")}</tbody></table></div><div class="form-actions" style="margin-top:12px"><button class="btn" data-action="closeModal">Cancelar</button><button class="btn btn-gold" data-action="mtStatsSave" data-id="${m.id}">Salvar súmula</button></div>`);
+};
+Actions.mtStatsSave = async (el) => {
+  needStaff(); const m = Store.get("matches", el.dataset.id); if (!m) return; const by = {};
+  $$("[data-ms]").forEach((i) => { const [id, f] = i.dataset.ms.split("|"); (by[id] = by[id] || {})[f] = f === "played" ? i.checked : Math.max(0, Math.min(20, Math.round(Number(i.value) || 0))); });
+  const keep = (m.scorers || []).filter((x) => !(x.athleteId in by));
+  const scorers = [...keep, ...Object.entries(by).map(([athleteId, e]) => ({ athleteId, goals: e.goals || 0, assists: e.assists || 0, yellow: e.yellow || 0, red: e.red || 0, played: !!e.played || e.goals > 0 || e.assists > 0 || e.yellow > 0 || e.red > 0 })).filter((x) => x.played)];
+  await Store.save("matches", Object.assign({}, m, { scorers })); closeModal(); toast("Súmula salva.", "ok");
 };
 Actions.mtArt = (el) => {
   const m = Store.get("matches", el.dataset.id); if (!m) return; const o = outcome(m); 
@@ -8296,12 +8304,17 @@ const curKid = () => { const l = myKids(); return l.find((a) => a.id === ui.jrKi
 const kidChips = () => { const l = myKids(); return l.length > 1 ? `<div class="chips" style="margin-bottom:14px">${l.map((a) => `<button class="chip ${a.id === curKid().id ? "on" : ""}" data-action="jrKid" data-id="${a.id}">${esc(a.name.split(" ")[0])}</button>`).join("")}</div>` : ""; };
 Actions.jrKid = (el) => { ui.jrKid = el.dataset.id; ui.wr = 0; renderView(); };
 const attDated = (a) => state.attendance.filter((r) => r.athleteId === a.id).map((r) => ({ r, d: (Store.get("trainings", r.trainingId) || {}).date || "" })).filter((x) => x.d).sort((x, y) => x.d.localeCompare(y.d));
+function athMatchTot(a, year) {
+  const t = { games: 0, goals: 0, assists: 0, yellow: 0, red: 0 };
+  state.matches.filter((m) => !year || String(m.date).startsWith(year)).forEach((m) => { const e = msEntry(m, a.id); if (!msPlayed(e)) return; t.games++; t.goals += Number(e.goals) || 0; t.assists += Number(e.assists) || 0; t.yellow += Number(e.yellow) || 0; t.red += Number(e.red) || 0; });
+  return t;
+}
 function athStats(a, year) {
   const rec = attDated(a).filter((x) => !year || x.d.startsWith(year)), pres = rec.filter((x) => x.r.status === "presente"), falt = rec.filter((x) => x.r.status === "falta");
   let best = 0, cur = 0; rec.forEach((x) => { if (x.r.status === "presente") { cur++; best = Math.max(best, cur); } else if (x.r.status === "falta") cur = 0; });
   const goals = state.matches.filter((m) => !year || String(m.date).startsWith(year)).reduce((s, m) => s + ((m.scorers || []).find((x) => x.athleteId === a.id) || { goals: 0 }).goals, 0);
   const h = ((a.card || {}).hist || []).filter((x) => !year || String(x.d).startsWith(year)), ach = state.achievements.filter((x) => x.athleteId === a.id && (!year || String(x.date).startsWith(year))), bonus = state.punishments.filter((x) => x.athleteId === a.id && x.kind === "up" && (!year || String(x.date).startsWith(year)));
-  return { p: pres.length, f: falt.length, pct: pres.length + falt.length ? Math.round((pres.length / (pres.length + falt.length)) * 100) : null, best, goals, h, ach, bonus: bonus.length, badges: autoBadges(a).filter((b) => b.got).length, refs: refCount(a.id) };
+  const mt = athMatchTot(a, year); return { games: mt.games, assists: mt.assists, yellow: mt.yellow, red: mt.red, p: pres.length, f: falt.length, pct: pres.length + falt.length ? Math.round((pres.length / (pres.length + falt.length)) * 100) : null, best, goals, h, ach, bonus: bonus.length, badges: autoBadges(a).filter((b) => b.got).length, refs: refCount(a.id) };
 }
 const refCount = (id) => { const s = S().refs; return Number(s && s[id]) || state.athletes.filter((x) => x.refBy === id).length; };
 function journeyEvents(a) {
@@ -8330,7 +8343,9 @@ function wrSlides(a, year) {
   sl.push({ big: s.p, t: s.p === 1 ? "treino em campo" : "treinos em campo", x: s.p ? "Cada presença conta. É assim que se vira craque." : "O ano ainda tem treino pela frente!" });
   if (s.pct !== null) sl.push({ big: s.pct + "%", t: "de presença", x: s.pct >= 90 ? "Assiduidade de craque! 🥇" : s.pct >= 70 ? "Uma ótima frequência. Dá para chegar aos 90%!" : "No próximo ano, vamos subir esse número juntos." });
   if (s.best >= 2) sl.push({ big: s.best, t: "treinos seguidos", x: "Sua maior sequência sem faltar. 🔥" });
+  if (s.games) sl.push({ big: s.games, t: s.games === 1 ? "jogo disputado" : "jogos disputados", x: "Vestir a camisa do Chute de Ouro é motivo de orgulho. 👕" });
   if (s.goals) sl.push({ big: s.goals, t: s.goals === 1 ? "gol marcado" : "gols marcados", x: "Cada gol, uma comemoração!" });
+  if (s.assists) sl.push({ big: s.assists, t: s.assists === 1 ? "assistência" : "assistências", x: "Jogar para o time também é craque. 🅰️" });
   if (s.h.length) { const first = s.h[0].o, last = s.h[s.h.length - 1].o; sl.push({ big: last, t: "geral da sua carta", x: s.h.length > 1 ? (last >= first ? `Subiu ${last - first} pontos no ano. Evolução à vista! 📈` : "Um ano de aprendizado. A volta por cima vem aí!") : "Sua carta de craque já está no jogo. 🃏" }); }
   const conq = s.ach.length + s.badges + s.bonus; if (conq) sl.push({ big: conq, t: conq === 1 ? "conquista" : "conquistas", x: "Selos, bonificações e reconhecimentos do ano. 🏅" });
   if (s.refs) sl.push({ big: s.refs, t: s.refs === 1 ? "amigo trazido" : "amigos trazidos", x: "O clube cresce com quem convida. 🤝" });
@@ -8367,7 +8382,7 @@ VIEWS.referrals = {
   sy("responsavel", "myathletes", [["journey", "🧭", "Jornada do meu filho"], ["wrapped", "🎬", "Retrospectiva"]]);
   sy("diretoria", "athletes", [["referrals", "🤝", "Indicações"]]); sy("comissao", "athletes", [["referrals", "🤝", "Indicações"]]); }
 /* ===================== CERIMÔNIA DE PREMIAÇÃO ===================== */
-const CE_CATS = [["art", "⚽", "Artilheiro do ano"], ["ass", "🥇", "Mais assíduo"], ["evo", "📈", "Maior evolução"], ["fair", "🤝", "Fair play"], ["emb", "🌟", "Embaixador (amigos trazidos)"], ["conq", "🏅", "Mais conquistas"], ["craque", "👑", "Craque do ano"]];
+const CE_CATS = [["art", "⚽", "Artilheiro do ano"], ["ass", "🥇", "Mais assíduo"], ["evo", "📈", "Maior evolução"], ["fair", "🤝", "Fair play"], ["emb", "🌟", "Embaixador (amigos trazidos)"], ["gar", "🅰️", "Garçom do ano (assistências)"], ["conq", "🏅", "Mais conquistas"], ["craque", "👑", "Craque do ano"]];
 const ceCfg = () => Object.assign({ year: 2027, pub: false, cats: {}, snap: [] }, S().ceremony || {});
 function ceAuto(year) {
   const y = String(year), out = {}, best = (arr) => arr.filter((x) => x.n > 0).sort((p, q) => q.n - p.n)[0];
@@ -8376,6 +8391,7 @@ function ceAuto(year) {
   b = rows.filter((r) => r.s.p + r.s.f >= 10 && r.s.pct !== null).map((r) => ({ a: r.a, n: r.s.pct * 1000 + r.s.p })).sort((p, q) => q.n - p.n)[0]; if (b) out.ass = { a: b.a.id, v: Math.floor(b.n / 1000) + "% de presença" };
   b = best(rows.filter((r) => r.s.h.length > 1).map((r) => ({ a: r.a, n: r.s.h[r.s.h.length - 1].o - r.s.h[0].o }))); if (b) out.evo = { a: b.a.id, v: "+" + b.n + " na carta" };
   b = best(rows.map((r) => ({ a: r.a, n: r.s.bonus }))); if (b) out.fair = { a: b.a.id, v: b.n + (b.n === 1 ? " bonificação" : " bonificações") };
+  b = best(rows.map((r) => ({ a: r.a, n: r.s.assists }))); if (b) out.gar = { a: b.a.id, v: b.n + (b.n === 1 ? " assistência" : " assistências") };
   b = best(rows.map((r) => ({ a: r.a, n: r.s.refs }))); if (b) out.emb = { a: b.a.id, v: b.n + (b.n === 1 ? " amigo trazido" : " amigos trazidos") };
   b = best(rows.map((r) => ({ a: r.a, n: r.s.ach.length }))); if (b) out.conq = { a: b.a.id, v: b.n + (b.n === 1 ? " reconhecimento" : " reconhecimentos") };
   return out;
@@ -8428,6 +8444,26 @@ function renderPubCe() {
 }
 { const _rp10 = renderPublic; renderPublic = function () { _rp10(); renderPubCe(); }; }
 { const d = MENUS.diretoria; if (d && !d.some((x) => x[0] === "ceremony")) { d.push(["ceremony", "🏆", "Cerimônia de premiação"]); const g = (MENU_GROUPS.diretoria || []).find((x) => x[0] === "site"); if (g && !g[2].includes("ceremony")) g[2].push("ceremony"); } }
+/* ===================== ESTATÍSTICAS DA TEMPORADA ===================== */
+function lastRed(a) { const l = state.matches.filter((m) => msPlayed(msEntry(m, a.id)) || (m.base === a.base)).sort((x, y) => String(y.date).localeCompare(String(x.date)))[0]; return !!(l && Number(msEntry(l, a.id).red) > 0); }
+VIEWS.stats = {
+  render() {
+    const staff = Auth.isStaff(), yrs = [...new Set(state.matches.map((m) => String(m.date).slice(0, 4)).filter((y) => /^\d{4}$/.test(y)))].sort().reverse(), y = ui.stY === undefined ? (yrs[0] || "") : ui.stY;
+    const sel = `<label class="small">Temporada <select data-change="statsYear"><option value="">Todas</option>${yrs.map((x) => `<option ${x === y ? "selected" : ""}>${x}</option>`).join("")}</select></label>`;
+    const rowOf = (a) => { const t = athMatchTot(a, y), f = freq(a.id), sus = lastRed(a); return { a, t, f, sus }; };
+    if (staff) {
+      const rows = visibleAthletes().map(rowOf).sort((p, q) => q.t.goals - p.t.goals || q.t.assists - p.t.assists || norm(p.a.name).localeCompare(norm(q.a.name)));
+      const T = rows.reduce((o, r) => ({ g: o.g + r.t.goals, a: o.a + r.t.assists, y: o.y + r.t.yellow, r: o.r + r.t.red }), { g: 0, a: 0, y: 0, r: 0 });
+      return `<div class="toolbar"><span class="grow muted small">Totais da temporada por atleta. Lance gols, assistências e cartões em <b>Resultados & Jogos › Súmula</b>; presença vem da Frequência.</span>${sel}</div><div class="kpis"><div class="kpi"><small>Gols</small><b>${T.g}</b></div><div class="kpi"><small>Assistências</small><b>${T.a}</b></div><div class="kpi"><small>Amarelos</small><b>${T.y}</b></div><div class="kpi"><small>Vermelhos</small><b>${T.r}</b></div></div>
+      <div class="tn-tbl" style="margin-top:12px"><table><thead><tr><th>Atleta</th><th>Jogos</th><th>⚽</th><th>🅰️</th><th><i class="tn-cy"></i></th><th><i class="tn-cr"></i></th><th>Pres.</th><th>Faltas</th><th>%</th></tr></thead><tbody>${rows.map((r) => `<tr><td>${esc(r.a.name)}${r.sus ? ' <span class="tag bad" title="Cartão vermelho no último jogo">⛔ suspenso</span>' : ""}</td><td>${r.t.games}</td><td><b>${r.t.goals}</b></td><td>${r.t.assists}</td><td>${r.t.yellow}</td><td>${r.t.red}</td><td>${r.f.p}</td><td>${r.f.f}</td><td>${r.f.pct === null ? "—" : r.f.pct + "%"}</td></tr>`).join("") || '<tr><td colspan="9" class="muted">Sem atletas.</td></tr>'}</tbody></table></div>`;
+    }
+    const a = curKid(); if (!a) return '<div class="empty">Nenhum atleta vinculado.</div>'; const r = rowOf(a);
+    return `${kidChips()}<div class="toolbar"><h3 class="grow" style="margin:0">📊 Estatísticas de ${esc(a.name.split(" ")[0])}</h3>${sel}</div>${r.sus ? '<div class="alert warn small" style="margin-bottom:12px">⛔ Cartão vermelho no último jogo: atenção à suspensão.</div>' : ""}<div class="kpis"><div class="kpi"><small>Jogos</small><b>${r.t.games}</b></div><div class="kpi"><small>Gols</small><b>${r.t.goals}</b></div><div class="kpi"><small>Assistências</small><b>${r.t.assists}</b></div><div class="kpi"><small>Amarelos</small><b>${r.t.yellow}</b></div><div class="kpi"><small>Vermelhos</small><b>${r.t.red}</b></div></div><div class="kpis" style="margin-top:10px"><div class="kpi"><small>Presenças</small><b>${r.f.p}</b></div><div class="kpi"><small>Faltas</small><b>${r.f.f}</b></div><div class="kpi"><small>Justificadas</small><b>${r.f.j}</b></div><div class="kpi"><small>Frequência</small><b>${r.f.pct === null ? "—" : r.f.pct + "%"}</b></div></div>`;
+  },
+};
+Changes.statsYear = (el) => { ui.stY = el.value; renderView(); };
+{ const ad = (r, after, it) => { const m = MENUS[r]; if (m && !m.some((x) => x[0] === it[0])) { const i = m.findIndex((x) => x[0] === after); m.splice(i >= 0 ? i + 1 : m.length, 0, it); } };
+  ad("atleta", "profile", ["stats", "📊", "Minhas estatísticas"]); ad("responsavel", "myathletes", ["stats", "📊", "Estatísticas do atleta"]); ad("diretoria", "matches", ["stats", "📊", "Estatísticas"]); ad("comissao", "matches", ["stats", "📊", "Estatísticas"]); }
 /* ===================== GRÁFICOS DO CAIXA ===================== */
 VIEWS.cashCharts = {
   render() {
