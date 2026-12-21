@@ -683,6 +683,7 @@ body:has(#app:not([hidden])) .snow,body:has(#app:not([hidden])) #xmasLights{disp
 .tn-fee{border:1px solid var(--gold,#d4af37);border-radius:12px;padding:12px 14px;margin:0 0 14px;background:rgba(212,175,55,.07);display:grid;gap:8px}
 .tn-fee-r{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:4px 0;border-top:1px solid rgba(255,255,255,.08)}.tn-fee-r span{flex:1;min-width:120px}.tn-fee-r b.ok{color:#4ade80}.tn-fee-r b.pend{color:#facc15}
 .tn-rules{border:1px solid rgba(255,255,255,.12);border-radius:12px;padding:10px 14px;margin:0 0 14px}.tn-rules summary{cursor:pointer;font-weight:700;color:var(--gold,#d4af37)}.tn-rules div{margin-top:8px;font-size:.92rem;line-height:1.5}
+.bl-g{border:1px solid rgba(255,255,255,.1);border-radius:12px;padding:10px 12px;margin:8px 0}.bl-t{display:flex;gap:8px;align-items:center;justify-content:center;flex-wrap:wrap}.bl-t b{flex:1;min-width:90px;text-align:center}.bl-t i{opacity:.6}.bl-s{display:flex;gap:8px;align-items:center;justify-content:center;flex-wrap:wrap;margin-top:8px}
 /* eleição */
 .el-t{margin:0 0 10px;font-size:1.25rem}
 .el-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px}
@@ -7921,6 +7922,96 @@ Actions.vidAdd = () => {
   async onSubmit(v) { const id = ytId(v.u); if (!id) throw new Error("Link do YouTube inválido."); const l = S().studyVideos || []; if (l.some((x) => x.u === id)) throw new Error("Esse vídeo já está na lista."); await Store.save("settings", { studyVideos: [...l, { u: id, t: v.t.trim(), c: v.c, d: (v.d || "").trim() }] }); closeModal(); toast("Vídeo adicionado.", "ok"); renderView(); } });
 };
 Actions.vidDel = async (el) => { needDir(); if (!(await confirmDialog("Remover este vídeo?"))) return; await Store.save("settings", { studyVideos: (S().studyVideos || []).filter((x) => x.u !== el.dataset.id) }); renderView(); };
+
+/* ===================== BOLÃO (grátis, só atletas e diretoria) ===================== */
+const blList = () => (Array.isArray(S().boloes) ? S().boloes : []);
+const blSave = (l) => Store.save("settings", { boloes: l });
+const blDone = (g) => g.sa !== null && g.sa !== undefined && g.sa !== "" && g.sb !== null && g.sb !== undefined && g.sb !== "";
+const blLocked = (g) => blDone(g) || (g.lock && Date.now() >= new Date(g.lock).getTime());
+function blPts(p, g) {
+  if (!p || !blDone(g)) return 0; const sa = Number(g.sa), sb = Number(g.sb);
+  if (p.sa === sa && p.sb === sb) return 5;
+  return Math.sign(p.sa - p.sb) === Math.sign(sa - sb) ? 2 : 0;
+}
+function blRank(b, rows) {
+  const by = {}, gm = Object.fromEntries(b.games.map((g) => [g.id, g]));
+  rows.forEach((r) => { const g = gm[r.game]; if (!g || !blDone(g)) return; const o = (by[r.voter] = by[r.voter] || { name: r.name, me: r.me, pts: 0, ex: 0, n: 0 }); const p = blPts(r, g); o.pts += p; o.n++; if (p === 5) o.ex++; });
+  return Object.values(by).sort((a, b2) => b2.pts - a.pts || b2.ex - a.ex || a.name.localeCompare(b2.name, "pt-BR"));
+}
+async function blLoad(id) {
+  ui.bl = ui.bl || {}; if (!(Cloud.ready && Cloud.sb && navigator.onLine)) { ui.bl[id] = { off: true }; return; }
+  try {
+    const [m, a] = await Promise.all([Cloud.sb.rpc("bolao_meus", { p_bolao: id }), Cloud.sb.rpc("bolao_todos", { p_bolao: id })]);
+    ui.bl[id] = { mine: m.data || {}, all: a.data || [], err: m.error || a.error ? "Não foi possível carregar o bolão agora." : "" };
+  } catch (e) { ui.bl[id] = { err: "Não foi possível carregar o bolão agora." }; }
+  if (ui.view === "bolao") renderView();
+}
+function blGameHTML(b, g, st) {
+  const mine = (st.mine || {})[g.id], done = blDone(g), lk = blLocked(g), open = b.open && !lk;
+  const when = g.lock ? `<small class="muted">Palpites até ${new Date(g.lock).toLocaleString("pt-BR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" })}</small>` : "";
+  const inp = (k, v) => `<input type="number" min="0" max="30" inputmode="numeric" data-bl${k}="${g.id}" value="${v === undefined ? "" : v}" style="width:56px;text-align:center" ${open ? "" : "disabled"}>`;
+  return `<div class="bl-g"><div class="bl-t"><b>${esc(g.a)}</b>${inp("a", mine ? mine.sa : undefined)}<i>x</i>${inp("b", mine ? mine.sb : undefined)}<b>${esc(g.b)}</b></div><div class="bl-s">${done ? `<span class="tag ok">Resultado ${g.sa} x ${g.sb}</span>${mine ? `<span class="tag">${blPts(mine, g)} pts</span>` : '<span class="tag">sem palpite</span>'}` : lk ? '<span class="tag">Palpites encerrados</span>' : when}${open ? `<button class="btn btn-xs btn-gold" data-action="blPick" data-b="${b.id}" data-g="${g.id}">${mine ? "Atualizar palpite" : "Palpitar"}</button>` : ""}</div></div>`;
+}
+function blBoxHTML(b, dir) {
+  const st = (ui.bl || {})[b.id];
+  if (!st) { blLoad(b.id); return `<p class="muted small">Carregando…</p>`; }
+  if (st.off) return `<p class="muted small">É preciso estar online para palpitar e ver o ranking.</p>`;
+  const rk = blRank(b, st.all || []);
+  return `${st.err ? `<div class="alert">${esc(st.err)}</div>` : ""}<div class="bl-games">${b.games.map((g) => blGameHTML(b, g, st)).join("") || '<div class="empty">Sem jogos.</div>'}</div>
+  <h4 class="tn-rh">Ranking</h4>${rk.length ? `<div class="tn-tbl"><table><thead><tr><th>#</th><th>Participante</th><th>Pts</th><th>Placar exato</th><th>Jogos</th></tr></thead><tbody>${rk.map((x, i) => `<tr class="${i === 0 ? "lead" : ""}"><td>${i + 1}</td><td>${esc(x.name)}${x.me ? " (você)" : ""}</td><td><b>${x.pts}</b></td><td>${x.ex}</td><td>${x.n}</td></tr>`).join("")}</tbody></table></div>` : '<p class="muted small">O ranking aparece quando saírem os primeiros resultados.</p>'}`;
+}
+VIEWS.bolao = {
+  render() {
+    const dir = Auth.isDir(), l = blList().filter((b) => dir || b.open || true);
+    return `<div class="toolbar"><span class="grow muted small">🎯 Bolão grátis, sem dinheiro. Palpite o placar: <b>placar exato = 5 pts</b>, <b>acertar quem ganha (ou empate) = 2 pts</b>. Só atletas e diretoria participam. Você vê os palpites dos outros só depois do resultado.</span>${dir ? '<button class="btn btn-gold" data-action="blNew">+ Novo bolão</button>' : ""}</div>
+    ${[...l].reverse().map((b) => `<div class="card" style="margin-bottom:18px"><div class="toolbar"><h3 class="grow" style="margin:0">${esc(b.title)} ${b.open ? '<span class="tag ok">Aberto</span>' : '<span class="tag">Encerrado</span>'}</h3>${dir ? `<button class="btn btn-xs" data-action="blSync" data-b="${b.id}">↻ Resultados dos torneios</button><button class="btn btn-xs" data-action="blToggle" data-b="${b.id}">${b.open ? "Encerrar" : "Reabrir"}</button><button class="btn btn-xs btn-danger" data-action="blDel" data-b="${b.id}">Excluir</button>` : ""}</div>${b.prize ? `<p class="small" style="margin:6px 0">🏆 Prêmio: <b>${esc(b.prize)}</b></p>` : ""}${blBoxHTML(b, dir)}${dir ? `<div class="bl-adm"><h4 class="tn-rh">Resultados (diretoria)</h4>${b.games.map((g) => `<div class="tn-fee-r"><span>${esc(g.a)} x ${esc(g.b)}</span><b class="${blDone(g) ? "ok" : "pend"}">${blDone(g) ? g.sa + " x " + g.sb : "Sem resultado"}</b><button class="btn btn-xs" data-action="blRes" data-b="${b.id}" data-g="${g.id}">Lançar resultado</button></div>`).join("")}</div>` : ""}</div>`).join("") || '<div class="empty">Nenhum bolão no momento.</div>'}`;
+  },
+};
+Actions.blPick = async (el) => {
+  const g = el.dataset.g, a = document.querySelector(`[data-bla="${g}"]`), b = document.querySelector(`[data-blb="${g}"]`); if (!a || !b) return;
+  const sa = Math.round(Number(a.value)), sb = Math.round(Number(b.value));
+  if (a.value === "" || b.value === "" || !(sa >= 0 && sa <= 30 && sb >= 0 && sb <= 30)) return toast("Preencha os dois placares (0 a 30).", "err");
+  if (!(Cloud.ready && Cloud.sb && navigator.onLine)) return toast("Sem conexão com a internet. Tente de novo.", "err");
+  const { error } = await Cloud.sb.rpc("bolao_palpitar", { p_bolao: el.dataset.b, p_game: g, p_sa: sa, p_sb: sb });
+  if (error) return toast(error.message.replace(/^.*?: /, ""), "err");
+  const st = ui.bl[el.dataset.b]; if (st) { st.mine = st.mine || {}; st.mine[g] = { sa, sb }; } toast("Palpite salvo!", "ok"); renderView();
+};
+Actions.blNew = () => {
+  needDir(); const T = tnList().map((t) => ({ t, ms: t.fx.filter((m) => m.a && m.b && !blDone({ sa: m.sa, sb: m.sb })) })).filter((x) => x.ms.length), opts = [];
+  T.forEach(({ t, ms }) => ms.forEach((m) => opts.push([t.id + "|" + m.id, `${t.name}: ${tnName(t, m.a)} x ${tnName(t, m.b)}${m.r !== undefined ? " (rodada " + (m.r + 1) + ")" : ""}`])));
+  openForm({ title: "Novo bolão (grátis)", fields: [
+    { name: "title", label: "Nome do bolão", required: true, full: true, placeholder: "Ex.: Bolão da rodada 3" },
+    { name: "prize", label: "Prêmio simbólico (opcional)", full: true, placeholder: "Ex.: Troféu + destaque no site" },
+    ...(opts.length ? [{ name: "pick", label: "Jogos dos torneios internos (ainda sem resultado)", type: "checks", options: opts, value: [], full: true }] : []),
+    { name: "custom", label: "Outros jogos / eventos (um por linha: Time A x Time B)", type: "textarea", value: "", full: true, placeholder: "Sub-11 x Sub-13\nChute de Ouro x Amigos da Vila" },
+    { name: "lockDate", label: "Palpites até (data, opcional)", type: "date", value: "" }, { name: "lockTime", label: "Horário limite", type: "time", value: "" }],
+  async onSubmit(v) {
+    const lock = v.lockDate ? new Date(v.lockDate + "T" + (v.lockTime || "23:59") + ":00").toISOString() : "", games = [];
+    (v.pick || []).forEach((k) => { const [tid, mid] = k.split("|"), t = tnList().find((x) => x.id === tid), m = t && t.fx.find((x) => x.id === mid); if (m) games.push({ id: "g" + games.length, a: tnName(t, m.a), b: tnName(t, m.b), lock, tn: tid, m: mid, sa: null, sb: null }); });
+    String(v.custom || "").split("\n").map((x) => x.trim()).filter(Boolean).forEach((ln) => { const p = ln.split(/\s+x\s+/i); if (p.length === 2 && p[0].trim() && p[1].trim()) games.push({ id: "g" + games.length, a: p[0].trim().slice(0, 40), b: p[1].trim().slice(0, 40), lock, sa: null, sb: null }); });
+    if (!games.length) throw new Error("Escolha ou escreva ao menos 1 jogo (formato: Time A x Time B).");
+    if (games.length > 30) throw new Error("No máximo 30 jogos por bolão.");
+    await blSave([...blList(), { id: "bl_" + Date.now().toString(36), title: v.title.trim(), prize: String(v.prize || "").trim().slice(0, 120), open: true, games, created: todayISO() }]); closeModal(); toast("Bolão aberto. Atletas e diretoria já podem palpitar.", "ok"); renderView();
+  } });
+};
+Actions.blRes = (el) => {
+  needDir(); const b = blList().find((x) => x.id === el.dataset.b), g = b && b.games.find((x) => x.id === el.dataset.g); if (!g) return;
+  openForm({ title: `${g.a} x ${g.b}`, fields: [{ name: "sa", label: g.a + " (gols)", type: "number", value: blDone(g) ? g.sa : "" }, { name: "sb", label: g.b + " (gols)", type: "number", value: blDone(g) ? g.sb : "" }],
+  async onSubmit(v) {
+    const n = (x) => (x === "" || x === null || x === undefined ? null : Math.max(0, Math.round(Number(x)))), sa = n(v.sa), sb = n(v.sb); if ((sa === null) !== (sb === null)) throw new Error("Preencha os dois placares ou deixe os dois em branco.");
+    await blSave(blList().map((x) => (x.id === b.id ? Object.assign({}, x, { games: x.games.map((y) => (y.id === g.id ? Object.assign({}, y, { sa, sb }) : y)) }) : x))); closeModal(); toast("Resultado salvo. O ranking foi atualizado.", "ok"); if (ui.bl) delete ui.bl[b.id]; renderView();
+  } });
+};
+Actions.blSync = async (el) => {
+  needDir(); const b = blList().find((x) => x.id === el.dataset.b); if (!b) return; let n = 0;
+  const games = b.games.map((g) => { if (!g.tn) return g; const t = tnList().find((x) => x.id === g.tn), m = t && t.fx.find((x) => x.id === g.m); if (m && blDone({ sa: m.sa, sb: m.sb }) && (g.sa !== m.sa || g.sb !== m.sb)) { n++; return Object.assign({}, g, { sa: m.sa, sb: m.sb }); } return g; });
+  if (!n) return toast("Nenhum resultado novo nos torneios.", "ok");
+  await blSave(blList().map((x) => (x.id === b.id ? Object.assign({}, x, { games }) : x))); if (ui.bl) delete ui.bl[b.id]; toast(n + " resultado(s) atualizado(s).", "ok"); renderView();
+};
+Actions.blToggle = async (el) => { needDir(); await blSave(blList().map((x) => (x.id === el.dataset.b ? Object.assign({}, x, { open: !x.open }) : x))); renderView(); };
+Actions.blDel = async (el) => { needDir(); if (!(await confirmDialog("Excluir este bolão e o ranking?"))) return; await blSave(blList().filter((x) => x.id !== el.dataset.b)); renderView(); toast("Bolão excluído.", "ok"); };
+{ const a = MENUS.atleta, d = MENUS.diretoria; if (a && !a.some((x) => x[0] === "bolao")) { const i = a.findIndex((x) => x[0] === "study"); a.splice(i >= 0 ? i + 1 : a.length, 0, ["bolao", "🎯", "Bolão"]); }
+  if (d && !d.some((x) => x[0] === "bolao")) { d.push(["bolao", "🎯", "Bolão"]); const g = (MENU_GROUPS.diretoria || []).find((x) => x[0] === "site"); if (g && !g[2].includes("bolao")) g[2].push("bolao"); } }
 
 /* ===================== GRÁFICOS DO CAIXA ===================== */
 VIEWS.cashCharts = {
