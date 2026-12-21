@@ -693,6 +693,8 @@ body:has(#app:not([hidden])) .snow,body:has(#app:not([hidden])) #xmasLights{disp
 .im-map{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;align-items:center}.im-b{border-radius:50%;background:radial-gradient(circle at 30% 25%,rgba(212,175,55,.55),rgba(212,175,55,.14));border:1px solid var(--gold,#d4af37);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:6px;box-sizing:border-box;animation:imIn .5s both}.im-b b{font-size:1.5rem;line-height:1;color:#fff}.im-b span{font-size:.7rem;line-height:1.15;margin-top:3px;color:#f3e7b5;word-break:break-word}.im-b.o{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.3)}@keyframes imIn{from{opacity:0;transform:scale(.6)}to{opacity:1;transform:none}}@media(prefers-reduced-motion:reduce){.im-b{animation:none}}
 .cv-card{max-width:440px;margin:auto;text-align:center;padding:26px 20px;border:2px solid var(--gold,#d4af37);border-radius:20px;background:radial-gradient(circle at 50% 0,rgba(212,175,55,.22),#0a0a0a 65%);color:#fff;box-shadow:0 0 26px rgba(212,175,55,.2)}
 .cv-k{display:block;letter-spacing:.2em;font-size:.68rem;color:var(--gold,#d4af37);margin-bottom:10px}.cv-card h2{margin:0 0 14px;font-size:1.7rem;line-height:1.15}.cv-w{margin:4px 0;font-size:1rem}.cv-d{margin:12px 0;font-size:.9rem;color:#ddd}.cv-p{margin:16px 0;padding:8px;border-radius:10px;background:rgba(212,175,55,.14);font-weight:700;font-size:.9rem}.cv-f{display:flex;gap:8px;align-items:center;justify-content:center;margin-top:8px}.cv-f img{width:30px;height:30px;object-fit:contain}
+.bd-conf{position:fixed;inset:0;z-index:1;overflow:hidden;pointer-events:none}.bd-conf i{position:absolute;top:-14px;width:8px;height:13px;border-radius:2px;animation:bdFall 3.4s linear infinite}@keyframes bdFall{to{transform:translateY(520px) rotate(600deg);opacity:.3}}
+.nu-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}.nu-c{border:1px solid var(--line,rgba(255,255,255,.12));border-radius:14px;padding:14px}.nu-i{font-size:1.8rem}.nu-c h4{margin:6px 0 4px;color:var(--gold,#d4af37)}.nu-c p{margin:0;font-size:.9rem;line-height:1.45}
 /* eleição */
 .el-t{margin:0 0 10px;font-size:1.25rem}
 .el-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px}
@@ -7401,7 +7403,7 @@ function stMarkers(mode) {
 const stU = () => (ui.study = ui.study || { mode: "campo", tab: "pos", form: { campo: "4-4-2", quadra: "1-2-1" }, pos: { campo: "GOL", quadra: "GOL" }, qz: {} });
 function studyHTML() {
   const u = stU(), m = u.mode, D = ST[m];
-  const tabs = [["pos", "Posições"], ["reg", "Regras"], ["vid", "Vídeos"], ["quiz", "Quiz"], ["pdf", "PDFs"]];
+  const tabs = [["pos", "Posições"], ["reg", "Regras"], ["vid", "Vídeos"], ["quiz", "Quiz"], ["nut", "Nutrição"], ["pdf", "PDFs"]];
   let body = "";
   if (u.tab === "pos") {
     const f = u.form[m], k = u.pos[m], P = D.pos[k];
@@ -7421,6 +7423,8 @@ function studyHTML() {
     body = quizHTML(m);
   } else if (u.tab === "vid") {
     body = videosHTML();
+  } else if (u.tab === "nut") {
+    body = nutriHTML();
   } else {
     body = `<p class="muted" style="margin-bottom:14px">Materiais prontos para baixar, imprimir ou mandar no grupo do time.</p><div class="st-pdfs">${ST_PDF.map(([f, md, , t, d]) => `<a class="st-pdf" href="estudos/${f}.pdf" download="Chute de Ouro - ${esc(t)}.pdf" target="_blank" rel="noopener"><span class="st-pdfi" style="background:${ST[md].cor}">PDF</span><b>${esc(t)}</b><small>${esc(d)}</small><em>Baixar</em></a>`).join("")}</div>`;
   }
@@ -8222,6 +8226,50 @@ function renderPubImpact() {
   box.innerHTML = `<div class="im-map">${items.map((x, i) => `<div class="im-b ${x.o ? "o" : ""}" style="width:${sz(x.n)}px;height:${sz(x.n)}px;animation-delay:${i * 60}ms"><b>${x.n}</b><span>${esc(x.b)}</span></div>`).join("")}</div><p class="muted small" style="text-align:center;margin-top:14px">${d.t} atletas de ${d.k} bairros. Bairros com poucos atletas ficam agrupados em “Outros bairros” para proteger a privacidade das crianças.</p>`;
 }
 { const _rp9 = renderPublic; renderPublic = function () { _rp9(); renderPubImpact(); }; }
+/* ===================== PARABÉNS NO DIA DO ANIVERSÁRIO ===================== */
+function bdayGreet() {
+  const me = Auth.me(); if (!me) return; const td = todayISO().slice(5, 10);
+  const kids = me.role === "atleta" ? [myAthlete()].filter(Boolean) : me.role === "responsavel" ? state.athletes.filter((a) => (a.guardianIds || []).includes(me.id)) : [];
+  for (const a of kids) {
+    if (!a.birth || String(a.birth).slice(5, 10) !== td) continue; const key = "cdo_bd_" + a.id + "_" + todayISO(); try { if (localStorage.getItem(key)) continue; localStorage.setItem(key, "1"); } catch (e) { }
+    const age = new Date().getFullYear() - Number(String(a.birth).slice(0, 4)), first = String(a.name).split(" ")[0], own = me.role === "atleta";
+    const msg = own ? `Hoje o dia é seu! A família Chute de Ouro deseja muita saúde, alegria e gols. Continue treinando com garra! ⚽` : `Hoje ${first} completa ${age} anos! Obrigado por confiar no Chute de Ouro. Parabéns à família! 💛`;
+    const conf = Array.from({ length: 36 }, (_, i) => `<i style="left:${(i * 2.8 + Math.random() * 2).toFixed(1)}%;background:${["#d4af37", "#fff", "#ef4444", "#22c55e", "#3b82f6"][i % 5]};animation-delay:${(Math.random() * 2).toFixed(2)}s"></i>`).join("");
+    const wa = "https://wa.me/?text=" + encodeURIComponent(`🎂 Hoje ${own ? "faço" : first + " faz"} ${age} anos! Obrigado, Chute de Ouro FC! ⚽💛`);
+    setTimeout(() => openModal(`<div class="bd-conf">${conf}</div><div style="text-align:center;padding:6px 4px"><div style="font-size:54px">🎂</div><h2 style="margin:6px 0">${own ? "Parabéns, " + esc(first) + "!" : "Hoje é aniversário de " + esc(first) + "!"}</h2><p style="font-size:1.1rem;color:var(--gold,#d4af37);font-weight:800;margin:0 0 10px">${age} anos</p><p style="margin:0 0 16px">${esc(msg)}</p><div class="pill-row" style="justify-content:center"><a class="btn btn-gold" href="${wa}" target="_blank" rel="noopener">📲 Compartilhar</a><button class="btn" data-action="closeModal">Fechar</button></div></div>`), 900);
+    break;
+  }
+}
+{ const _oa9 = openApp; openApp = function () { const r = _oa9.apply(this, arguments); try { bdayGreet(); } catch (e) { } return r; }; }
+/* ===================== DICAS DE NUTRIÇÃO (área do atleta) ===================== */
+const NU_DEF = [
+  ["💧", "Beba água o dia todo", "Não espere sentir sede. Leve uma garrafinha para o treino e beba aos poucos, antes, durante e depois."],
+  ["🍌", "Antes do treino", "Cerca de 1 a 2 horas antes, um lanche leve: banana, pão com queijo ou fruta com iogurte. Evite comer muito de uma vez."],
+  ["🥪", "Depois do treino", "Coma algo em até 1 hora: um sanduíche, fruta, ovo ou arroz com feijão ajudam o corpo a se recuperar."],
+  ["🍳", "Não pule o café da manhã", "É a energia do dia. Pão, fruta, leite ou ovo deixam você mais atento na escola e no treino."],
+  ["🍎", "Frutas e verduras", "Coloque cor no prato. Frutas, legumes e verduras dão vitaminas que protegem o corpo e ajudam na imunidade."],
+  ["🥤", "Cuidado com refrigerante e frituras", "No dia do jogo, evite refrigerante, salgadinhos e frituras. Pesam no estômago e atrapalham o fôlego."],
+  ["😴", "Durma bem", "O corpo cresce e se recupera dormindo. Procure dormir cedo, principalmente na véspera de jogo."],
+  ["☀️", "Dias de calor", "Beba mais água, use boné nos intervalos e procure sombra. Se sentir tontura ou mal-estar, avise o técnico na hora."]];
+const nuList = () => (Array.isArray(S().nutri) && S().nutri.length ? S().nutri : NU_DEF.map(([i, t, d]) => ({ i, t, d })));
+function nutriHTML() {
+  return `<p class="muted" style="margin-bottom:14px">Dicas simples para render mais e crescer forte. Converse com seus pais e, se tiver alguma condição de saúde, com um profissional.</p><div class="nu-grid">${nuList().map((x) => `<article class="nu-c"><div class="nu-i">${esc(x.i || "🥗")}</div><h4>${esc(x.t)}</h4><p>${esc(x.d)}</p></article>`).join("")}</div>`;
+}
+VIEWS.nutri = {
+  render() {
+    const cust = Array.isArray(S().nutri) && S().nutri.length;
+    return `<div class="toolbar"><span class="grow muted small">Dicas que o atleta vê em <b>Estudos › Nutrição</b>. ${cust ? "Você personalizou a lista." : "Hoje aparece a lista padrão; ao adicionar uma dica, ela vira sua."}</span><button class="btn btn-gold" data-action="nuNew">+ Nova dica</button>${cust ? '<button class="btn" data-action="nuReset">Voltar ao padrão</button>' : ""}</div>
+    <div class="list">${nuList().map((x, k) => `<div class="item"><div style="flex:1"><b>${esc(x.i || "🥗")} ${esc(x.t)}</b><div class="small muted">${esc(x.d)}</div></div><div class="row-actions"><button class="btn btn-xs btn-danger" data-action="nuDel" data-k="${k}">Excluir</button></div></div>`).join("")}</div>`;
+  },
+};
+const nuSave = (l) => Store.save("settings", { nutri: l });
+Actions.nuNew = () => {
+  needDir(); openForm({ title: "Nova dica de nutrição", fields: [{ name: "i", label: "Emoji", value: "🥗" }, { name: "t", label: "Título", required: true, full: true }, { name: "d", label: "Texto", type: "textarea", required: true, full: true, value: "" }],
+  async onSubmit(v) { await nuSave([...nuList(), { i: String(v.i || "🥗").trim().slice(0, 4), t: v.t.trim().slice(0, 60), d: v.d.trim().slice(0, 300) }]); closeModal(); toast("Dica salva.", "ok"); renderView(); } });
+};
+Actions.nuDel = async (el) => { needDir(); if (!(await confirmDialog("Excluir esta dica?"))) return; const l = nuList().filter((_, k) => k !== Number(el.dataset.k)); await nuSave(l.length ? l : []); renderView(); };
+Actions.nuReset = async () => { needDir(); if (!(await confirmDialog("Voltar para a lista padrão de dicas?"))) return; await nuSave([]); renderView(); };
+{ const d = MENUS.diretoria; if (d && !d.some((x) => x[0] === "nutri")) { d.push(["nutri", "🥗", "Dicas de nutrição"]); const g = (MENU_GROUPS.diretoria || []).find((x) => x[0] === "site"); if (g && !g[2].includes("nutri")) g[2].push("nutri"); } }
 /* ===================== GRÁFICOS DO CAIXA ===================== */
 VIEWS.cashCharts = {
   render() {
