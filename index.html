@@ -698,6 +698,14 @@ body:has(#app:not([hidden])) .snow,body:has(#app:not([hidden])) #xmasLights{disp
 .jr-tl{position:relative;padding-left:34px}.jr-tl:before{content:"";position:absolute;left:14px;top:4px;bottom:4px;width:2px;background:linear-gradient(var(--gold,#d4af37),rgba(212,175,55,.1))}.jr-e{position:relative;margin:0 0 16px;display:flex;gap:10px}.jr-e>i{position:absolute;left:-34px;top:0;width:30px;height:30px;border-radius:50%;background:#111;border:2px solid var(--gold,#d4af37);display:flex;align-items:center;justify-content:center;font-style:normal;font-size:.9rem}.jr-e small{display:block;color:var(--gold,#d4af37);font-size:.72rem}.jr-e b{display:block}.jr-e span{font-size:.85rem;color:#bbb}
 .wr-wrap{max-width:420px;margin:auto}.wr-dots{display:flex;gap:4px;margin-bottom:10px}.wr-dots i{flex:1;height:4px;border-radius:2px;background:rgba(255,255,255,.18)}.wr-dots i.on{background:var(--gold,#d4af37)}
 .wr-s{min-height:420px;border-radius:22px;padding:28px 22px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;background:radial-gradient(circle at 50% 0,#3a2f0b,#0b0b0b 70%);border:1px solid rgba(212,175,55,.5);cursor:pointer;animation:wrIn .4s both}.wr-s small{letter-spacing:.14em;text-transform:uppercase;opacity:.75;font-size:.7rem}.wr-big{font-size:5.2rem;font-weight:900;line-height:1;margin:14px 0 6px;color:var(--gold,#d4af37)}.wr-s h2{margin:0 0 10px}.wr-s p{margin:0;max-width:300px}.wr-s em{margin-top:22px;font-size:.75rem;opacity:.6;font-style:normal}@keyframes wrIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}@media(prefers-reduced-motion:reduce){.wr-s{animation:none}}
+.ce-stage{position:fixed;inset:0;z-index:99999;background:radial-gradient(circle at 50% 30%,#3a2f0b,#050505 70%);color:#fff;display:flex;align-items:center;justify-content:center;text-align:center;cursor:pointer;overflow:hidden}
+.ce-c{position:relative;z-index:2;padding:24px;max-width:900px;animation:ceIn .6s both}.ce-c small{letter-spacing:.25em;color:var(--gold,#d4af37);font-size:clamp(.7rem,2vw,1rem)}.ce-c h1{font-size:clamp(2rem,7vw,4.6rem);margin:12px 0;line-height:1.05}.ce-c p{font-size:clamp(1rem,2.6vw,1.6rem);color:#ddd;margin:8px 0}
+.ce-ico{font-size:clamp(4rem,14vw,8rem);margin:10px 0}.ce-cd{margin-top:22px!important;color:var(--gold,#d4af37)!important}.ce-n{display:block;font-size:clamp(4rem,16vw,9rem);color:var(--gold,#d4af37);animation:cePulse .9s infinite}
+.ce-win .ce-ph{width:clamp(130px,26vw,240px);height:clamp(130px,26vw,240px);border-radius:50%;object-fit:cover;border:5px solid var(--gold,#d4af37);margin:16px auto;display:block;box-shadow:0 0 50px rgba(212,175,55,.55)}.ce-ini{display:flex!important;align-items:center;justify-content:center;font-size:clamp(3rem,9vw,6rem);font-weight:900;background:#161208;color:var(--gold,#d4af37)}.ce-v{color:var(--gold,#d4af37)!important;font-weight:800}
+.ce-conf{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:1}.ce-conf i{position:absolute;top:-16px;width:10px;height:16px;border-radius:2px;animation:ceFall linear infinite}
+.ce-x{position:absolute;top:14px;right:14px;z-index:3;background:rgba(255,255,255,.12);border:0;color:#fff;width:42px;height:42px;border-radius:50%;font-size:1.1rem;cursor:pointer}
+@keyframes ceIn{from{opacity:0;transform:scale(.9)}to{opacity:1;transform:none}}@keyframes cePulse{50%{transform:scale(1.15)}}@keyframes ceFall{to{transform:translateY(110vh) rotate(720deg)}}@media(prefers-reduced-motion:reduce){.ce-c,.ce-n,.ce-conf i{animation:none}}
+.ce-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:14px}.ce-card{border:1px solid var(--gold,#d4af37);border-radius:16px;padding:16px;text-align:center;background:rgba(212,175,55,.06);display:flex;flex-direction:column;gap:6px;align-items:center}.ce-card img,.ce-ini2{width:92px;height:92px;border-radius:50%;object-fit:cover;border:3px solid var(--gold,#d4af37)}.ce-ini2{display:flex;align-items:center;justify-content:center;font-weight:900;font-size:1.6rem;background:#161208;color:var(--gold,#d4af37)}.ce-card small{color:var(--gold,#d4af37)}.ce-card span{font-size:.85rem;color:#bbb}
 /* eleição */
 .el-t{margin:0 0 10px;font-size:1.25rem}
 .el-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px}
@@ -1070,6 +1078,14 @@ if(c.state==="running")start();else if(c.resume){c.resume().then(start).catch(fu
     <div class="container">
       <div class="sec-head"><span class="eyebrow">Onde atuamos</span><h2>Mapa de impacto</h2><p>De quais bairros vêm os atletas do Chute de Ouro.</p></div>
       <div id="pubImp"></div>
+    </div>
+  </section>
+
+  <!-- PREMIAÇÃO -->
+  <section class="block" id="premiacao" hidden>
+    <div class="container">
+      <div class="sec-head"><span class="eyebrow">Reconhecimento</span><h2>Premiação</h2><p>Os atletas que marcaram o ano no Chute de Ouro.</p></div>
+      <div id="pubCe"></div>
     </div>
   </section>
 
@@ -8350,6 +8366,68 @@ VIEWS.referrals = {
   sy("atleta", "profile", [["journey", "🧭", "Minha jornada"], ["wrapped", "🎬", "Retrospectiva"], ["refer", "🤝", "Traga um amigo"]]);
   sy("responsavel", "myathletes", [["journey", "🧭", "Jornada do meu filho"], ["wrapped", "🎬", "Retrospectiva"]]);
   sy("diretoria", "athletes", [["referrals", "🤝", "Indicações"]]); sy("comissao", "athletes", [["referrals", "🤝", "Indicações"]]); }
+/* ===================== CERIMÔNIA DE PREMIAÇÃO ===================== */
+const CE_CATS = [["art", "⚽", "Artilheiro do ano"], ["ass", "🥇", "Mais assíduo"], ["evo", "📈", "Maior evolução"], ["fair", "🤝", "Fair play"], ["emb", "🌟", "Embaixador (amigos trazidos)"], ["conq", "🏅", "Mais conquistas"], ["craque", "👑", "Craque do ano"]];
+const ceCfg = () => Object.assign({ year: 2027, pub: false, cats: {}, snap: [] }, S().ceremony || {});
+function ceAuto(year) {
+  const y = String(year), out = {}, best = (arr) => arr.filter((x) => x.n > 0).sort((p, q) => q.n - p.n)[0];
+  const rows = state.athletes.map((a) => ({ a, s: athStats(a, y) }));
+  let b = best(rows.map((r) => ({ a: r.a, n: r.s.goals }))); if (b) out.art = { a: b.a.id, v: b.n + (b.n === 1 ? " gol" : " gols") };
+  b = rows.filter((r) => r.s.p + r.s.f >= 10 && r.s.pct !== null).map((r) => ({ a: r.a, n: r.s.pct * 1000 + r.s.p })).sort((p, q) => q.n - p.n)[0]; if (b) out.ass = { a: b.a.id, v: Math.floor(b.n / 1000) + "% de presença" };
+  b = best(rows.filter((r) => r.s.h.length > 1).map((r) => ({ a: r.a, n: r.s.h[r.s.h.length - 1].o - r.s.h[0].o }))); if (b) out.evo = { a: b.a.id, v: "+" + b.n + " na carta" };
+  b = best(rows.map((r) => ({ a: r.a, n: r.s.bonus }))); if (b) out.fair = { a: b.a.id, v: b.n + (b.n === 1 ? " bonificação" : " bonificações") };
+  b = best(rows.map((r) => ({ a: r.a, n: r.s.refs }))); if (b) out.emb = { a: b.a.id, v: b.n + (b.n === 1 ? " amigo trazido" : " amigos trazidos") };
+  b = best(rows.map((r) => ({ a: r.a, n: r.s.ach.length }))); if (b) out.conq = { a: b.a.id, v: b.n + (b.n === 1 ? " reconhecimento" : " reconhecimentos") };
+  return out;
+}
+function ceResolve(c) { const au = ceAuto(c.year); return CE_CATS.map(([id, ico, t]) => { const o = c.cats[id] || {}, w = o.w !== undefined ? o.w : (au[id] || {}).a || "", a = w ? Store.get("athletes", w) : null; return { id, ico, t, a, v: o.v !== undefined ? o.v : (au[id] || {}).v || "", auto: au[id] }; }); }
+function ceSnap(c) { return ceResolve(c).filter((x) => x.a).map((x) => ({ ico: x.ico, t: x.t, n: pubName(x.a), p: imageOk(x.a) && x.a.photo && !/^data:/.test(x.a.photo) ? x.a.photo : "", v: x.v })); }
+async function ceSave(c) { if (c.pub) c.snap = ceSnap(c); await Store.save("settings", { ceremony: c }); }
+VIEWS.ceremony = {
+  render() {
+    const c = ceCfg(), res = ceResolve(c), ok = res.filter((x) => x.a).length;
+    return `<div class="toolbar"><span class="grow muted small">Monte a premiação do ano. As sugestões vêm dos dados (gols, presença, carta, bonificações, indicações). Você pode trocar qualquer vencedor. <b>Craque do ano</b> é escolha da diretoria.</span><label class="small">Ano <select data-change="ceYear">${[2026, 2027, 2028, 2029, 2030].map((y) => `<option ${y === Number(c.year) ? "selected" : ""}>${y}</option>`).join("")}</select></label></div>
+    <div class="list">${res.map((x) => `<div class="item" style="align-items:center"><div style="flex:1;min-width:180px"><b>${x.ico} ${esc(x.t)}</b><div class="small muted">${x.a ? esc(x.v || "") : "Sem sugestão automática"}</div></div><div class="row-actions"><b class="small">${x.a ? esc(x.a.name) : "—"}</b><button class="btn btn-xs" data-action="ceEdit" data-id="${x.id}">Escolher</button></div></div>`).join("")}</div>
+    <div class="pill-row" style="margin-top:16px"><button class="btn btn-gold" data-action="cePlay" ${ok ? "" : "disabled"}>▶ Iniciar cerimônia (telão)</button><button class="btn" data-action="cePub">${c.pub ? "🔒 Tirar do site" : "📣 Publicar vencedores no site"}</button></div><p class="muted small" style="margin-top:10px">Na cerimônia: toque ou use espaço/seta para avançar, Esc para sair. O site público mostra o nome completo só de quem tem autorização de imagem; os demais aparecem com iniciais.</p>`;
+  },
+};
+Changes.ceYear = async (el) => { needDir(); const c = ceCfg(); c.year = Number(el.value); c.cats = {}; await ceSave(c); renderView(); };
+Actions.ceEdit = (el) => {
+  needDir(); const c = ceCfg(), r = ceResolve(c).find((x) => x.id === el.dataset.id); if (!r) return;
+  openForm({ title: r.ico + " " + r.t, fields: [{ name: "w", label: "Vencedor", type: "select", options: [["", "— Ninguém —"], ...[...state.athletes].sort((p, q) => String(p.name).localeCompare(String(q.name), "pt-BR")).map((a) => [a.id, a.name])], value: r.a ? r.a.id : "", full: true }, { name: "v", label: "Destaque (texto curto, ex.: 12 gols)", value: r.v || "", full: true }],
+  async onSubmit(v) { c.cats = Object.assign({}, c.cats, { [r.id]: { w: v.w, v: String(v.v || "").trim().slice(0, 60) } }); await ceSave(c); closeModal(); toast("Salvo.", "ok"); renderView(); } });
+};
+Actions.cePub = async () => { needDir(); const c = ceCfg(); c.pub = !c.pub; await ceSave(c); toast(c.pub ? "Vencedores publicados no site." : "Removido do site.", "ok"); renderView(); };
+function ceStage(items, year) {
+  const old = $("#ceStage"); if (old) old.remove();
+  const el = document.createElement("div"); el.id = "ceStage"; el.className = "ce-stage"; document.body.appendChild(el); document.body.style.overflow = "hidden";
+  let i = -1, ph = 0, tm = null; const total = items.length;
+  const conf = () => Array.from({ length: 70 }, (_, k) => `<i style="left:${Math.random() * 100}%;background:${["#d4af37", "#fff", "#ef4444", "#22c55e", "#3b82f6", "#facc15"][k % 6]};animation-delay:${(Math.random() * 1.5).toFixed(2)}s;animation-duration:${(2.5 + Math.random() * 2).toFixed(1)}s"></i>`).join("");
+  const draw = () => {
+    clearTimeout(tm);
+    if (i < 0) el.innerHTML = `<div class="ce-c"><img src="logo-dark.png" alt="" width="110"><small>CHUTE DE OURO FC</small><h1>Cerimônia de Premiação ${year}</h1><p>Toque para começar</p></div>`;
+    else if (i >= total) el.innerHTML = `<div class="ce-conf">${conf()}</div><div class="ce-c"><div style="font-size:84px">🏆</div><h1>Parabéns a todos!</h1><p>Obrigado por fazer o Chute de Ouro um clube campeão em ${year}.</p></div>`;
+    else {
+      const x = items[i];
+      if (ph === 0) { el.innerHTML = `<div class="ce-c"><small>CATEGORIA ${i + 1} DE ${total}</small><div class="ce-ico">${x.ico}</div><h1>${esc(x.t)}</h1><p class="ce-cd">E o vencedor é…</p><b class="ce-n" id="ceN">3</b></div>`; let n = 3; const tick = () => { n--; if (n <= 0) { ph = 1; draw(); return; } const e = $("#ceN"); if (e) e.textContent = n; tm = setTimeout(tick, 900); }; tm = setTimeout(tick, 900); }
+      else el.innerHTML = `<div class="ce-conf">${conf()}</div><div class="ce-c ce-win"><small>${x.ico} ${esc(x.t)}</small>${x.p ? `<img class="ce-ph" src="${esc(x.p)}" alt="">` : `<div class="ce-ph ce-ini">${esc(initials(x.n))}</div>`}<h1>${esc(x.n)}</h1>${x.v ? `<p class="ce-v">${esc(x.v)}</p>` : ""}</div>`;
+    }
+    el.insertAdjacentHTML("beforeend", '<button class="ce-x" aria-label="Sair">✕</button>');
+  };
+  const next = () => { if (i >= total) return close(); if (i >= 0 && ph === 0) { ph = 1; draw(); return; } i++; ph = 0; draw(); };
+  const close = () => { clearTimeout(tm); document.removeEventListener("keydown", key); el.remove(); document.body.style.overflow = ""; };
+  const key = (e) => { if (e.key === "Escape") close(); else if ([" ", "Enter", "ArrowRight"].includes(e.key)) { e.preventDefault(); next(); } };
+  el.addEventListener("click", (e) => { if (e.target.closest(".ce-x")) close(); else next(); }); document.addEventListener("keydown", key); draw();
+}
+Actions.cePlay = () => { const c = ceCfg(), items = ceResolve(c).filter((x) => x.a).map((x) => ({ ico: x.ico, t: x.t, n: x.a.name, p: x.a.photo || "", v: x.v })); if (!items.length) return toast("Defina ao menos um vencedor.", "err"); ceStage(items, c.year); };
+Actions.cePlayPub = () => { const c = ceCfg(); if (c.snap && c.snap.length) ceStage(c.snap, c.year); };
+function renderPubCe() {
+  const sec = $("#premiacao"), box = $("#pubCe"); if (!sec || !box) return; const c = S().ceremony; sec.hidden = !(c && c.pub && c.snap && c.snap.length); if (sec.hidden) return;
+  box.innerHTML = `<div class="ce-grid">${c.snap.map((x) => `<article class="ce-card">${x.p ? `<img src="${esc(x.p)}" alt="" loading="lazy" data-fallback="hide">` : `<div class="ce-ini2">${esc(initials(x.n))}</div>`}<small>${x.ico} ${esc(x.t)}</small><b>${esc(x.n)}</b>${x.v ? `<span>${esc(x.v)}</span>` : ""}</article>`).join("")}</div><p style="text-align:center;margin-top:16px"><button class="btn btn-gold" data-action="cePlayPub">▶ Assistir à cerimônia</button></p>`;
+  const h = sec.querySelector("h2"); if (h) h.textContent = "Premiação " + c.year;
+}
+{ const _rp10 = renderPublic; renderPublic = function () { _rp10(); renderPubCe(); }; }
+{ const d = MENUS.diretoria; if (d && !d.some((x) => x[0] === "ceremony")) { d.push(["ceremony", "🏆", "Cerimônia de premiação"]); const g = (MENU_GROUPS.diretoria || []).find((x) => x[0] === "site"); if (g && !g[2].includes("ceremony")) g[2].push("ceremony"); } }
 /* ===================== GRÁFICOS DO CAIXA ===================== */
 VIEWS.cashCharts = {
   render() {
