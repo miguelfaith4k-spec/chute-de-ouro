@@ -682,6 +682,7 @@ body:has(#app:not([hidden])) .snow,body:has(#app:not([hidden])) #xmasLights{disp
 .tn-sum{margin:10px 2px 2px;font-size:.85rem;color:rgba(255,255,255,.8)}.tn-rule{margin:2px;font-size:.75rem;color:var(--mut,#9a9a9a)}
 .tn-fee{border:1px solid var(--gold,#d4af37);border-radius:12px;padding:12px 14px;margin:0 0 14px;background:rgba(212,175,55,.07);display:grid;gap:8px}
 .tn-fee-r{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:4px 0;border-top:1px solid rgba(255,255,255,.08)}.tn-fee-r span{flex:1;min-width:120px}.tn-fee-r b.ok{color:#4ade80}.tn-fee-r b.pend{color:#facc15}
+.tn-rules{border:1px solid rgba(255,255,255,.12);border-radius:12px;padding:10px 14px;margin:0 0 14px}.tn-rules summary{cursor:pointer;font-weight:700;color:var(--gold,#d4af37)}.tn-rules div{margin-top:8px;font-size:.92rem;line-height:1.5}
 /* eleição */
 .el-t{margin:0 0 10px;font-size:1.25rem}
 .el-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px}
@@ -7556,7 +7557,7 @@ VIEWS.tournaments = {
   render() {
     const l = tnList(), dir = Auth.isDir();
     return `<div class="toolbar"><span class="grow muted small">Torneios internos aparecem no site para todo mundo acompanhar. Só a diretoria lança placares.</span>${dir ? '<button class="btn btn-gold" data-action="tnNew">+ Novo torneio</button><button class="btn" data-action="x1New">⚔️ Novo X1</button>' : ""}</div>
-    ${[...l].reverse().map((t) => `<div class="card" style="margin-bottom:18px"><div class="toolbar"><h3 class="grow" style="margin:0">${esc(t.name)} <span class="tag">${t.open === false ? "RASCUNHO · " : ""}${t.x1 ? "X1 · " : ""}${t.format === "mata" ? "Mata-mata" : "Pontos corridos"}</span></h3>${dir ? `<button class="btn btn-xs ${t.open === false ? "btn-gold" : ""}" data-action="tnOpen" data-t="${t.id}">${t.open === false ? "🔓 Abrir campeonato" : "🔒 Ocultar do público"}</button>${t.format === "liga" ? `<button class="btn btn-xs" data-action="tnSort" data-t="${t.id}">🎲 Rodadas/sorteio</button><button class="btn btn-xs" data-action="tnGame" data-t="${t.id}">+ Jogo</button>` : ""}<button class="btn btn-xs" data-action="tnFee" data-t="${t.id}">💰 Inscrição</button><button class="btn btn-xs" data-action="tnCfg" data-t="${t.id}">⚙️ Pontuação</button><button class="btn btn-xs btn-danger" data-action="tnDel" data-t="${t.id}">Excluir</button>` : ""}</div>${tnChampion(t) ? `<div class="tn-champ">Campeão: <b>${esc(tnChampion(t))}</b></div>` : ""}${tnHTML(t, dir)}</div>`).join("") || '<div class="empty">Nenhum torneio criado.</div>'}`;
+    ${[...l].reverse().map((t) => `<div class="card" style="margin-bottom:18px"><div class="toolbar"><h3 class="grow" style="margin:0">${esc(t.name)} <span class="tag">${t.open === false ? "RASCUNHO · " : ""}${t.x1 ? "X1 · " : ""}${t.format === "mata" ? "Mata-mata" : "Pontos corridos"}</span></h3>${dir ? `<button class="btn btn-xs ${t.open === false ? "btn-gold" : ""}" data-action="tnOpen" data-t="${t.id}">${t.open === false ? "🔓 Abrir campeonato" : "🔒 Ocultar do público"}</button>${t.format === "liga" ? `<button class="btn btn-xs" data-action="tnSort" data-t="${t.id}">🎲 Rodadas/sorteio</button><button class="btn btn-xs" data-action="tnGame" data-t="${t.id}">+ Jogo</button>` : ""}<button class="btn btn-xs" data-action="tnFee" data-t="${t.id}">💰 Inscrição</button><button class="btn btn-xs" data-action="tnRules" data-t="${t.id}">📜 Regulamento</button><button class="btn btn-xs" data-action="tnCfg" data-t="${t.id}">⚙️ Pontuação</button><button class="btn btn-xs btn-danger" data-action="tnDel" data-t="${t.id}">Excluir</button>` : ""}</div>${tnChampion(t) ? `<div class="tn-champ">Campeão: <b>${esc(tnChampion(t))}</b></div>` : ""}${tnHTML(t, dir)}</div>`).join("") || '<div class="empty">Nenhum torneio criado.</div>'}`;
   },
 };
 function tnLigaFx(ids, rounds, mode) {
@@ -7694,10 +7695,23 @@ Actions.tnFeePix = (el) => {
   const t = tnList().find((x) => x.id === el.dataset.t); if (!t || !tnFeeOn(t)) return; const tm = el.dataset.tm ? t.teams.find((x) => x.id === el.dataset.tm) : null, p = tnFeePay(t, tm);
   openModal(`<div class="modal-head"><h3>Inscrição — ${esc(t.name)}</h3></div><div style="text-align:center">${pixBox(p, 240)}<p style="margin:10px 0 2px;font-size:22px;font-weight:900;color:var(--gold)">${brl(t.fee.value)}</p><p class="small muted">${tm ? "Time/jogador: " + esc(tm.name) + " · " : ""}Pague pelo app do banco (Pix › Copia e cola ou Ler QR Code) e envie o comprovante para a diretoria.</p><div class="pill-row" style="justify-content:center"><button class="btn btn-gold" data-action="rfCopy" data-v="${esc(p)}">📋 Copiar Pix copia e cola</button><button class="btn" data-action="closeModal">Fechar</button></div></div>`);
 };
+const tnCashId = (t, tm) => "tnfee_" + String(t.id).replace(/[^A-Za-z0-9]/g, "") + "_" + tm.id;
+async function tnCashSync(t, tm) {
+  const id = tnCashId(t, tm);
+  if (tm.paid && tnFeeOn(t)) await Store.save("treasury", { id, type: "entrada", desc: `Inscrição no torneio: ${t.name}`, amount: Number(t.fee.value), date: todayISO(), category: "Torneios", public: true, ref: t.id }, { silent: true });
+  else if (Store.get("treasury", id)) await Store.remove("treasury", id);
+}
 Actions.tnFeePaid = async (el) => {
-  needDir(); const t = tnList().find((x) => x.id === el.dataset.t); if (!t) return;
-  await tnSave(tnList().map((x) => (x.id === t.id ? Object.assign({}, x, { teams: x.teams.map((m) => (m.id === el.dataset.tm ? Object.assign({}, m, { paid: !m.paid }) : m)) }) : x))); renderView();
+  needDir(); const t = tnList().find((x) => x.id === el.dataset.t); if (!t) return; let tm;
+  await tnSave(tnList().map((x) => (x.id === t.id ? Object.assign({}, x, { teams: x.teams.map((m) => (m.id === el.dataset.tm ? (tm = Object.assign({}, m, { paid: !m.paid })) : m)) }) : x)));
+  if (tm) await tnCashSync(t, tm); toast(tm && tm.paid ? "Pago e lançado no caixa." : "Pagamento desmarcado e retirado do caixa.", "ok"); renderView();
 };
+Actions.tnRules = (el) => {
+  needDir(); const t = tnList().find((x) => x.id === el.dataset.t); if (!t) return;
+  openForm({ title: "Regulamento — " + t.name, fields: [{ name: "rules", label: "Regras do torneio (aparece no site, em “Regulamento”)", type: "textarea", value: t.rules || "", full: true, placeholder: "1. Cada partida terá 2 tempos de 15 min.\n2. Atraso acima de 10 min = W.O.\n3. Cartão vermelho: 1 jogo de suspensão.\n4. Critérios de desempate: ..." }],
+  async onSubmit(v) { const rules = String(v.rules || "").trim().slice(0, 6000); await tnSave(tnList().map((x) => (x.id === t.id ? Object.assign({}, x, { rules }) : x))); closeModal(); toast(rules ? "Regulamento salvo." : "Regulamento removido.", "ok"); renderView(); } });
+};
+{ const _h2 = tnHTML; tnHTML = function (t, admin) { return (t.rules ? `<details class="tn-rules"><summary>📜 Regulamento</summary><div>${esc(t.rules).replace(/\n/g, "<br>")}</div></details>` : "") + _h2(t, admin); }; }
 Actions.tnFee = (el) => {
   needDir(); const t = tnList().find((x) => x.id === el.dataset.t); if (!t) return; const f = t.fee || {};
   openForm({ title: "Taxa de inscrição", fields: [
@@ -7708,7 +7722,9 @@ Actions.tnFee = (el) => {
   async onSubmit(v) {
     const val = Number(String(v.value || "0").replace(/\./g, "").replace(",", ".")); if (!isFinite(val) || val < 0 || val > 10000) throw new Error("Valor inválido.");
     const fee = val > 0 ? { value: val, desc: String(v.desc || "").trim().slice(0, 400), deadline: v.deadline || "", pixKey: String(v.pixKey || "").trim() || PIX_DEFAULT.key } : null;
-    await tnSave(tnList().map((x) => (x.id === t.id ? Object.assign({}, x, { fee }) : x))); closeModal(); toast(fee ? "Taxa salva." : "Cobrança removida.", "ok"); renderView();
+    const nt = Object.assign({}, t, { fee }); await tnSave(tnList().map((x) => (x.id === t.id ? nt : x)));
+    for (const tm of nt.teams.filter((m) => m.paid)) await tnCashSync(nt, tm);
+    closeModal(); toast(fee ? "Taxa salva. Pagamentos já marcados foram atualizados no caixa." : "Cobrança removida e retirada do caixa.", "ok"); renderView();
   } });
 };
 Actions.tnOpen = async (el) => {
@@ -7741,7 +7757,7 @@ Actions.tnGame = (el) => {
     await tnSave(tnList().map((x) => (x.id === t.id ? Object.assign({}, x, { fx, rounds: Math.max(x.rounds || 0, r + 1) }) : x))); closeModal(); toast("Jogo salvo.", "ok"); renderView();
   } });
 };
-Actions.tnDel = async (el) => { needDir(); if (!(await confirmDialog("Excluir este torneio e todos os placares?"))) return; await tnSave(tnList().filter((t) => t.id !== el.dataset.t)); renderView(); toast("Torneio excluído.", "ok"); };
+Actions.tnDel = async (el) => { needDir(); if (!(await confirmDialog("Excluir este torneio e todos os placares?"))) return; const old = tnList().find((t) => t.id === el.dataset.t); await tnSave(tnList().filter((t) => t.id !== el.dataset.t)); if (old) for (const tm of old.teams.filter((m) => m.paid)) await tnCashSync(Object.assign({}, old, { fee: null }), tm); renderView(); toast("Torneio excluído.", "ok"); };
 Actions.tnScore = (el) => {
   needDir(); const t = tnList().find((x) => x.id === el.dataset.t); if (!t) return; const raw = t.fx.find((x) => x.id === el.dataset.m); const m = t.format === "mata" ? tnResolve(t).find((x) => x.id === el.dataset.m) : raw; if (!raw || !m) return;
   const fields = [{ name: "sa", label: tnName(t, m.a) + " (gols)", type: "number", value: raw.sa ?? "" }, { name: "sb", label: tnName(t, m.b) + " (gols)", type: "number", value: raw.sb ?? "" }, { name: "ya", label: "Amarelos · " + tnName(t, m.a), type: "number", value: raw.ya ?? "" }, { name: "yb", label: "Amarelos · " + tnName(t, m.b), type: "number", value: raw.yb ?? "" }, { name: "ra", label: "Vermelhos · " + tnName(t, m.a), type: "number", value: raw.ra ?? "" }, { name: "rb", label: "Vermelhos · " + tnName(t, m.b), type: "number", value: raw.rb ?? "" },
