@@ -8921,8 +8921,9 @@ async function loadNums() {
   } catch (e) { ui.numsBusy = false; }
 }
 setInterval(() => { if (!document.hidden) loadNums(); }, 60000);
+const TRN_BASE = 611;
 function renderPubNum() {
-  const box = $("#pubNum"), sec = $("#numeros"); if (!box || !sec) return; loadNums(); const n = ui.nums || S().numbers || {};
+  const box = $("#pubNum"), sec = $("#numeros"); if (!box || !sec) return; loadNums(); const n = Object.assign({}, ui.nums || S().numbers || {}); n.trn = (Number(n.trn) || 0) + TRN_BASE; /* 611 treinos já realizados antes do sistema + os do calendário */
   const cards = [[Number(String(clubCfg().founded || "2023-01-28").slice(0, 4)), "Ano de fundação", 1], [n.atl, "Atletas atendidos"], [n.trn, "Treinos realizados"], [n.pres, "Presenças registradas"], [state.matches.length, "Jogos disputados"], [state.bases.length, "Bases de treino"]].filter(([v]) => Number(v) > 0).slice(0, 4);
   sec.hidden = !(Number(n.atl) > 0); if (sec.hidden) return;
   box.innerHTML = cards.map(([v, l, c]) => `<div class="num-card"><b data-to="${Number(v)}" ${c ? 'data-plain="1"' : ""}>${Number(v)}</b><span>${l}</span></div>`).join("");
