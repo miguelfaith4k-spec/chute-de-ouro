@@ -8773,6 +8773,136 @@ Actions.ambOff = async () => { needDir(); await Store.save("settings", { ambassa
 { const ad = (r, after, it) => { const m = MENUS[r]; if (m && !m.some((x) => x[0] === it[0])) { const i = m.findIndex((x) => x[0] === after); m.splice(i >= 0 ? i + 1 : m.length, 0, it); } };
   ad("diretoria", "supporters", ["wishlist", "🎁", "Lista de necessidades"]); ad("diretoria", "wishlist", ["ambassador", "🌟", "Atleta embaixador"]);
   const g = (MENU_GROUPS.diretoria || []).find((x) => x[0] === "site"); if (g) ["wishlist", "ambassador"].forEach((k) => { if (!g[2].includes(k)) g[2].push(k); }); }
+/* ===================== COMPETIÇÕES · PDI · CARGOS DA COMISSÃO ===================== */
+/* ---- calendário de competições da temporada ---- */
+const CD_STATUS = [["aguardando", "⏳ Aguardando"], ["inscrito", "📝 Inscrito"], ["andamento", "▶️ Em andamento"], ["classificado", "✅ Classificado"], ["eliminado", "❌ Eliminado"], ["campeao", "🏆 Campeão"], ["encerrado", "🏁 Encerrado"]];
+const cdList = () => (Array.isArray(S().competitions) ? S().competitions : []).slice();
+const cdSave = (l) => Store.save("settings", { competitions: l });
+const cdLabel = (k) => (CD_STATUS.find((x) => x[0] === k) || CD_STATUS[0])[1];
+const cdFields = (c = {}) => [
+  { name: "name", label: "Competição", required: true, value: c.name || "", placeholder: "Ex.: Copa Itaitinga Sub-14", full: true },
+  { name: "cat", label: "Categoria", value: c.cat || "", placeholder: "Ex.: Sub-14" }, { name: "local", label: "Local", value: c.local || "" },
+  { name: "start", label: "Início", type: "date", required: true, value: c.start || "" }, { name: "end", label: "Fim (opcional)", type: "date", value: c.end || "" },
+  { name: "phase", label: "Fase atual", value: c.phase || "", placeholder: "Ex.: Fase de grupos, Oitavas, Final" },
+  { name: "status", label: "Situação", type: "select", options: CD_STATUS.map((x) => [x[0], x[1]]), value: c.status || "aguardando" },
+  { name: "note", label: "Observações (opcional)", type: "textarea", value: c.note || "", full: true }];
+function cdBuild(v, old) {
+  const name = String(v.name || "").trim(); if (!name) throw new Error("Informe o nome da competição.");
+  if (!v.start) throw new Error("Informe a data de início."); if (v.end && v.end < v.start) throw new Error("O fim não pode ser antes do início.");
+  return Object.assign({}, old || {}, { id: old ? old.id : "cp_" + Date.now().toString(36), name: name.slice(0, 80), cat: String(v.cat || "").trim().slice(0, 30), local: String(v.local || "").trim().slice(0, 80), start: v.start, end: v.end || "", phase: String(v.phase || "").trim().slice(0, 50), status: v.status || "aguardando", note: String(v.note || "").trim().slice(0, 300) });
+}
+function cdItem(c, dir) {
+  const when = c.end && c.end !== c.start ? `${fmtDate(c.start)} a ${fmtDate(c.end)}` : fmtDate(c.start);
+  return `<div class="item"><div style="flex:1"><b>${esc(c.name)}</b>${c.cat ? ` <span class="small muted">· ${esc(c.cat)}</span>` : ""}<div class="small muted">📅 ${when}${c.local ? " · 📍 " + esc(c.local) : ""}${c.phase ? " · " + esc(c.phase) : ""}</div>${c.note ? `<div class="small">${esc(c.note)}</div>` : ""}</div><span class="tag ${c.status === "campeao" || c.status === "classificado" ? "ok" : c.status === "eliminado" ? "bad" : ""}">${cdLabel(c.status)}</span>${dir ? `<button class="btn btn-xs" data-action="cdEdit" data-id="${esc(c.id)}">Editar</button><button class="btn btn-xs btn-danger" data-action="cdDel" data-id="${esc(c.id)}" aria-label="Excluir">✕</button>` : ""}</div>`;
+}
+VIEWS.competitions = {
+  render() {
+    needStaff(); const dir = Auth.isDir(), t = todayISO(), l = cdList().sort((a, b) => String(a.start).localeCompare(String(b.start)));
+    const nxt = l.filter((c) => (c.end || c.start) >= t && c.status !== "encerrado" && c.status !== "eliminado"), old = l.filter((c) => !nxt.includes(c)).reverse();
+    const k = (s) => l.filter((c) => c.status === s).length;
+    return `<div class="toolbar"><span class="grow muted small">Calendário de competições da temporada. ${dir ? "Só a diretoria altera." : "Só a diretoria altera; você pode consultar."}</span>${dir ? '<button class="btn btn-gold" data-action="cdNew">+ Nova competição</button>' : ""}</div>
+    <div class="kpis"><div class="kpi"><small>Competições</small><b>${l.length}</b></div><div class="kpi"><small>A disputar</small><b>${nxt.length}</b></div><div class="kpi"><small>Classificado</small><b>${k("classificado")}</b></div><div class="kpi"><small>Títulos</small><b>${k("campeao")}</b></div></div>
+    <h4 style="margin:14px 0 8px">Próximas e em andamento</h4><div class="list">${nxt.map((c) => cdItem(c, dir)).join("") || '<div class="empty">Nenhuma competição cadastrada.</div>'}</div>
+    ${old.length ? `<h4 style="margin:18px 0 8px">Já disputadas</h4><div class="list">${old.map((c) => cdItem(c, dir)).join("")}</div>` : ""}`;
+  },
+};
+Actions.cdNew = () => { needDir(); openForm({ title: "Nova competição", fields: cdFields(), async onSubmit(v) { await cdSave([...cdList(), cdBuild(v)]); closeModal(); toast("Competição adicionada.", "ok"); renderView(); } }); };
+Actions.cdEdit = (el) => { needDir(); const c = cdList().find((x) => x.id === el.dataset.id); if (!c) return; openForm({ title: "Editar competição", fields: cdFields(c), async onSubmit(v) { await cdSave(cdList().map((x) => (x.id === c.id ? cdBuild(v, c) : x))); closeModal(); toast("Salvo.", "ok"); renderView(); } }); };
+Actions.cdDel = async (el) => { needDir(); if (!(await confirmDialog("Excluir esta competição do calendário?"))) return; await cdSave(cdList().filter((x) => x.id !== el.dataset.id)); renderView(); };
+
+/* ---- plano de desenvolvimento individual (PDI) ---- */
+const pdiQ = (d) => { const t = d || todayISO(); return t.slice(0, 4) + "-T" + Math.ceil(Number(t.slice(5, 7)) / 3); };
+const pdiQLabel = (q) => `${String(q).slice(6)}º trimestre de ${String(q).slice(0, 4)}`;
+const pdiNow = (a) => (a && a.pdi && a.pdi.q === pdiQ() ? a.pdi : null);
+const pdiDays = (iso) => Math.round((new Date(todayISO() + "T12:00:00") - new Date(iso + "T12:00:00")) / 864e5);
+function pdiState(a) { const p = pdiNow(a); if (!p) return ["bad", "sem plano"]; const ref = p.upd || p.created || ""; if (ref && pdiDays(ref) > 35) return ["warn", "atualizar"]; return ["ok", "em dia"]; }
+function pdiHTML(a, edit) {
+  if (!a) return '<div class="empty">Nenhum atleta.</div>'; const p = pdiNow(a), q = pdiQ();
+  const head = `<div class="toolbar"><b class="grow">🎯 ${esc(a.name)} · ${pdiQLabel(q)}</b>${edit ? `<button class="btn btn-gold btn-sm" data-action="pdiSet" data-id="${a.id}">${p ? "Editar metas" : "+ Definir metas"}</button>${p ? `<button class="btn btn-sm" data-action="pdiProg" data-id="${a.id}">Atualizar progresso</button>` : ""}` : ""}</div>`;
+  if (!p) return head + `<div class="empty">${edit ? "Este atleta ainda não tem metas neste trimestre." : "A comissão técnica ainda vai definir as suas metas deste trimestre."}</div>`;
+  const last = (p.log || []).slice(-1)[0];
+  return head + `<div class="list">${p.goals.map((g, i) => `<div class="item pdi-g"><div style="flex:1"><b>${i + 1}. ${esc(g.t)}</b><div class="pct" style="margin-top:6px"><div class="bar"><i style="width:${Number(g.pct) || 0}%"></i></div><b>${Number(g.pct) || 0}%</b></div></div></div>`).join("")}</div>
+  <p class="small muted" style="margin-top:8px">${p.upd ? "Última atualização: " + fmtDate(p.upd) + "." : "Ainda sem atualização de progresso."}${last && last.n ? `<br>💬 Comissão: ${esc(last.n)}` : ""}</p>
+  ${(a.pdiHist || []).length ? `<details style="margin-top:10px"><summary class="small muted">Trimestres anteriores</summary>${a.pdiHist.slice().reverse().map((h) => `<div class="small" style="margin-top:6px"><b>${pdiQLabel(h.q)}</b>: ${h.goals.map((g) => esc(g.t) + " (" + (Number(g.pct) || 0) + "%)").join(" · ")}</div>`).join("")}</details>` : ""}`;
+}
+VIEWS.pdi = {
+  render() {
+    if (!Auth.isStaff()) { const k = curKid(); return `${kidChips()}<div class="card">${pdiHTML(k, false)}</div>`; }
+    const list = visibleAthletes().slice().sort((x, y) => norm(x.name).localeCompare(norm(y.name))); if (!list.length) return '<div class="empty">Nenhum atleta.</div>';
+    const aid = list.some((a) => a.id === ui.pdiA) ? ui.pdiA : list[0].id; ui.pdiA = aid; const sem = list.filter((a) => pdiState(a)[0] !== "ok").length;
+    return `<div class="alert info small" style="margin-bottom:12px">Metas do trimestre e progresso mensal. O atleta e o responsável veem este plano. ${sem ? `<b>${sem} de ${list.length}</b> precisam de plano ou atualização.` : "Todos os planos estão em dia. 👏"}</div>
+    <div class="toolbar"><select class="grow" data-change="pdiAthlete" aria-label="Atleta">${list.map((a) => `<option value="${a.id}" ${a.id === aid ? "selected" : ""}>${esc(a.name)} — ${pdiState(a)[1]}</option>`).join("")}</select></div>
+    <div class="card">${pdiHTML(Store.get("athletes", aid), true)}</div>`;
+  },
+};
+Changes.pdiAthlete = (el) => { ui.pdiA = el.value; renderView(); };
+Actions.pdiSet = (el) => {
+  needStaff(); const a = Store.get("athletes", el.dataset.id); if (!a) return; const p = pdiNow(a), g = (p && p.goals) || [];
+  openForm({ title: "Metas de " + a.name.split(" ")[0] + " · " + pdiQLabel(pdiQ()), intro: '<p class="small muted">Defina 2 ou 3 metas simples e observáveis, como "melhorar o passe com o pé esquerdo". O atleta e o responsável veem.</p>',
+    fields: [1, 2, 3].map((n) => ({ name: "g" + n, label: "Meta " + n + (n < 3 ? "" : " (opcional)"), required: n < 3, value: (g[n - 1] || {}).t || "", full: true })),
+    async onSubmit(v) {
+      const ts = [v.g1, v.g2, v.g3].map((x) => String(x || "").trim().slice(0, 120)).filter(Boolean); if (ts.length < 2) throw new Error("Defina pelo menos 2 metas.");
+      const goals = ts.map((t, i) => ({ id: "g" + (i + 1), t, pct: p && g[i] && g[i].t === t ? Number(g[i].pct) || 0 : 0 }));
+      const rec = Object.assign({}, a, { pdi: Object.assign({ created: todayISO(), log: [], upd: "" }, p || {}, { q: pdiQ(), goals }) });
+      if (a.pdi && a.pdi.q !== pdiQ()) { rec.pdiHist = [...(a.pdiHist || []), { q: a.pdi.q, goals: a.pdi.goals }].slice(-8); rec.pdi = { q: pdiQ(), goals, created: todayISO(), log: [], upd: "" }; }
+      await Store.save("athletes", rec); closeModal(); toast("Metas salvas.", "ok"); renderView();
+    } });
+};
+Actions.pdiProg = (el) => {
+  needStaff(); const a = Store.get("athletes", el.dataset.id), p = pdiNow(a); if (!p) return;
+  openForm({ title: "Progresso de " + a.name.split(" ")[0], intro: '<p class="small muted">Informe de 0 a 100 o quanto cada meta já foi alcançada. Atualize uma vez por mês.</p>',
+    fields: [...p.goals.map((g, i) => ({ name: "p" + i, label: g.t, type: "number", value: Number(g.pct) || 0, full: true })), { name: "n", label: "Recado para o atleta (opcional)", type: "textarea", value: "", full: true }],
+    async onSubmit(v) {
+      const goals = p.goals.map((g, i) => { const n = Math.round(Number(v["p" + i])); if (!(n >= 0 && n <= 100)) throw new Error("O progresso vai de 0 a 100."); return Object.assign({}, g, { pct: n }); });
+      const pdi = Object.assign({}, p, { goals, upd: todayISO(), log: [...(p.log || []), { d: todayISO(), p: goals.map((g) => g.pct), n: String(v.n || "").trim().slice(0, 200) }].slice(-12) });
+      await Store.save("athletes", Object.assign({}, a, { pdi })); closeModal(); toast("Progresso atualizado.", "ok"); renderView();
+    } });
+};
+
+/* ---- comissão técnica: cargos, responsabilidades e escala dos jogos ---- */
+const CARGOS = [
+  ["tec", "Técnico (Treinador)", "Comanda treinos e jogos, define escalação e o jeito de jogar da equipe e responde tecnicamente pelo grupo."],
+  ["aux", "Auxiliar Técnico", "Apoia o técnico nos treinos e jogos, conduz atividades em grupos e assume o comando na ausência do técnico."],
+  ["gol", "Preparador de Goleiros", "Faz o treino específico dos goleiros, acompanha a evolução deles e orienta posicionamento e saída de bola."],
+  ["fis", "Preparador Físico", "Planeja a preparação física e a prevenção de lesões, controla a carga dos treinos e acompanha a recuperação."],
+  ["ana", "Analista de Desempenho", "Reúne e analisa dados e vídeos de treinos e jogos, produz relatórios e estuda os adversários."],
+  ["sup", "Supervisor Geral / Gerente de Futebol", "Faz a ligação entre comissão e diretoria, organiza logística, calendário e documentos e zela pela conduta e pela proteção dos atletas."]];
+const cgDuty = (c) => String((S().staffDuties || {})[c[0]] || c[2]);
+const cgIsStaff = (p) => (p.group || "Diretoria") === "Comissão Técnica";
+const cgPeople = (c) => state.team.filter((p) => cgIsStaff(p) && norm(p.role || "") === norm(c[1]));
+function cgPerson(p, dir) { return `<div class="item">${avatar(p.name, p.photo, 40)}<div style="flex:1"><b>${esc(p.name)}</b>${p.bio ? `<div class="small muted">${esc(p.bio)}</div>` : ""}</div>${dir ? `<button class="btn btn-xs" data-action="tmEdit" data-id="${p.id}">Editar</button><button class="btn btn-xs btn-danger" data-action="tmDel" data-id="${p.id}" aria-label="Remover">✕</button>` : ""}</div>`; }
+VIEWS.staffRoles = {
+  render() {
+    needStaff(); const dir = Auth.isDir(), t = todayISO(), known = new Set(), staff = state.team.filter(cgIsStaff);
+    const games = state.trainings.filter((x) => x.kind === "Jogo" && x.date >= t).sort((a, b) => (a.date + (a.time || "")).localeCompare(b.date + (b.time || ""))).slice(0, 8);
+    const body = CARGOS.map((c, i) => { const ppl = cgPeople(c); ppl.forEach((p) => known.add(p.id));
+      return `<div class="card" style="margin-bottom:12px"><div class="toolbar"><b class="grow">${i + 1}. ${esc(c[1])}</b>${dir ? `<button class="btn btn-xs" data-action="cgDuty" data-k="${c[0]}">✏️ Responsabilidades</button><button class="btn btn-xs btn-gold" data-action="cgAdd" data-k="${c[0]}">+ Pessoa</button>` : ""}</div><p class="small muted" style="margin:0 0 8px">${esc(cgDuty(c))}</p><div class="list">${ppl.map((p) => cgPerson(p, dir)).join("") || '<div class="small muted">Cargo ainda sem responsável.</div>'}</div></div>`; }).join("");
+    const outros = staff.filter((p) => !known.has(p.id));
+    return `<div class="toolbar"><span class="grow muted small">Cargos da comissão técnica. As pessoas também aparecem na seção “Nossa equipe” do site, em ordem de cargo.</span></div>${body}
+    ${outros.length ? `<div class="card" style="margin-bottom:12px"><b>Outras funções</b><div class="list" style="margin-top:8px">${outros.map((p) => `<div class="item">${avatar(p.name, p.photo, 40)}<div style="flex:1"><b>${esc(p.name)}</b><div class="small muted">${esc(p.role || "")}</div></div>${dir ? `<button class="btn btn-xs" data-action="tmEdit" data-id="${p.id}">Editar</button>` : ""}</div>`).join("")}</div></div>` : ""}
+    <h4 style="margin:18px 0 8px">Escala dos próximos jogos</h4><div class="list">${games.map((g) => { const who = (g.staff || []).map((id) => Store.get("team", id)).filter(Boolean); return `<div class="item"><div style="flex:1"><b>${fmtDate(g.date)}${g.time ? " · " + esc(g.time) : ""} · ${esc(g.title || "Jogo")}</b><div class="small muted">${who.length ? who.map((p) => esc(p.name) + " (" + esc(p.role || "") + ")").join(" · ") : "Sem escala definida."}</div></div><button class="btn btn-xs" data-action="cgScale" data-id="${g.id}">Escalar</button></div>`; }).join("") || '<div class="empty">Nenhum jogo agendado. Cadastre jogos em Treinamentos (tipo “Jogo”).</div>'}</div>`;
+  },
+};
+Actions.cgAdd = (el) => {
+  needDir(); const i = CARGOS.findIndex((c) => c[0] === el.dataset.k), c = CARGOS[i]; if (!c) return;
+  openForm({ title: "Adicionar · " + c[1], fields: [{ name: "name", label: "Nome", required: true }, { name: "photo", label: "Foto", type: "image", round: true, max: 600, full: true }, { name: "birth", label: "Aniversário (opcional)", type: "date" }, { name: "bio", label: "Frase curta (opcional)", type: "textarea" }],
+    async onSubmit(v) { await Store.save("team", { name: v.name.trim(), role: c[1], group: "Comissão Técnica", order: String(10 + i), photo: v.photo || "", birth: v.birth || "", bio: (v.bio || "").trim() }); closeModal(); toast("Adicionado.", "ok"); renderView(); } });
+};
+Actions.cgDuty = (el) => {
+  needDir(); const c = CARGOS.find((x) => x[0] === el.dataset.k); if (!c) return;
+  openForm({ title: "Responsabilidades · " + c[1], fields: [{ name: "d", label: "O que este cargo faz", type: "textarea", required: true, value: cgDuty(c), full: true }],
+    async onSubmit(v) { await Store.save("settings", { staffDuties: Object.assign({}, S().staffDuties || {}, { [c[0]]: String(v.d || "").trim().slice(0, 400) }) }); closeModal(); toast("Salvo.", "ok"); renderView(); } });
+};
+Actions.cgScale = (el) => {
+  needStaff(); const g = Store.get("trainings", el.dataset.id); if (!g) return; const staff = state.team.filter(cgIsStaff);
+  if (!staff.length) return toast("Cadastre a comissão técnica primeiro (botão “+ Pessoa” em cada cargo).", "err");
+  openForm({ title: "Escala · " + fmtDate(g.date) + " · " + (g.title || "Jogo"), fields: [{ name: "ids", label: "Quem vai ao jogo", type: "checks", value: g.staff || [], options: staff.map((p) => [p.id, `${p.name} — ${p.role || ""}`]) }],
+    async onSubmit(v) { await Store.save("trainings", Object.assign({}, g, { staff: [].concat(v.ids || []).filter(Boolean) }), { silent: true }); closeModal(); toast("Escala salva.", "ok"); renderView(); } });
+};
+{ const add = (role, key, ico, label, group, after) => { const mn = MENUS[role]; if (mn && !mn.some((x) => x[0] === key)) { const i = after ? mn.findIndex((x) => x[0] === after) : -1; mn.splice(i >= 0 ? i + 1 : mn.length, 0, [key, ico, label]); } const g = (MENU_GROUPS[role] || []).find((x) => x[0] === group); if (g && !g[2].includes(key)) g[2].push(key); };
+  for (const r of ["diretoria", "comissao"]) { add(r, "competitions", "🏅", "Calendário de competições", "treinos", "matches"); add(r, "pdi", "🎯", "Plano individual (PDI)", "atleta", "evolution"); add(r, "staffRoles", "🧑‍🏫", "Cargos da comissão", "pessoas", "athletes"); }
+  add("responsavel", "pdi", "🎯", "Plano individual (PDI)", "atleta", "evolution"); add("atleta", "pdi", "🎯", "Meu plano (PDI)", null, "study"); }
+
 /* ===================== GRÁFICOS DO CAIXA ===================== */
 VIEWS.cashCharts = {
   render() {
