@@ -2,7 +2,7 @@
    - index.html: rede primeiro (pega atualizações), cache se offline
    - arquivos estáticos e biblioteca do Supabase (CDN): cache primeiro
    - API/Auth/Realtime/Storage do Supabase: nunca em cache (dados sensíveis) */
-const VERSION = "cdo-v116";
+const VERSION = "cdo-v117";
 const SHELL = ["./", "./index.html", "./manifest.json", "./logo-dark.png", "./logo-light.png", "./logo-natal.png", "./papai-noel.png", "./links.html", "./icon-192.png", "./icon-512.png", "./jsQR.js", "./jspdf.umd.min.js", "./jspdf.plugin.autotable.min.js", "./uniforme-branco.jpg", "./uniforme-preto.jpg", "./uniforme-titular.jpg", "./uniforme-reserva.jpg", "./uniforme-apoiador.jpg", "./uniforme-goleiro.jpg"];
 
 self.addEventListener("install", (e) => {
@@ -14,6 +14,7 @@ self.addEventListener("activate", (e) => {
 self.addEventListener("fetch", (e) => {
   const req = e.request;
   if (req.method !== "GET") return;
+  if (/\.mp3$/i.test(new URL(req.url).pathname) || req.headers.has("range")) return; // áudio/vídeo: deixa a rede responder (Safari exige Range)
   const url = new URL(req.url);
   if (/supabase\.(co|in)$/.test(url.hostname) || url.pathname.startsWith("/rest/") || url.pathname.startsWith("/auth/")) return;
 
