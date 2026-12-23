@@ -731,6 +731,12 @@ body:has(#app:not([hidden])) .snow,body:has(#app:not([hidden])) #xmasLights{disp
 @keyframes rcrun{from{left:4%}to{left:84%}}
 @keyframes rcpulse{50%{box-shadow:0 0 0 5px rgba(212,175,55,.35)}}
 @media (prefers-reduced-motion:reduce){.rc-ball,.rc-pl,.rc-d.today{animation:none}.rc-ball{display:none}}
+.bell{position:relative;font-size:18px}.bell-n{position:absolute;top:-4px;right:-4px;min-width:18px;height:18px;padding:0 4px;border-radius:99px;background:var(--bad);color:#fff;font:800 11px/18px var(--head,inherit);text-align:center}
+.bell-list{max-height:60vh;overflow:auto}.bell-i{width:100%;display:flex;align-items:center;gap:10px;cursor:pointer;color:inherit;font:inherit;text-align:left}.bell-i.new{border-color:var(--gold);background:var(--gold-soft)}.bell-ic{font-size:22px}
+.pod-card{margin-top:14px}.pod{display:flex;align-items:flex-end;justify-content:center;gap:8px}.pod-c{flex:1;max-width:140px;display:flex;flex-direction:column;align-items:center;text-align:center;min-width:0}
+.pod-c.empty{visibility:hidden}.pod-n{font-size:.82rem;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-top:6px}.pod-v{font-size:.72rem;color:var(--muted);margin-bottom:6px}
+.pod-b{width:100%;display:flex;align-items:flex-start;justify-content:center;border-radius:10px 10px 0 0;font-size:26px;padding-top:6px;background:linear-gradient(180deg,rgba(212,175,55,.35),rgba(212,175,55,.08));border:1px solid rgba(212,175,55,.4);border-bottom:0}
+.pod-c.p1 .pod-b{height:96px}.pod-c.p2 .pod-b{height:70px}.pod-c.p3 .pod-b{height:52px}
 /* eleição */
 .el-t{margin:0 0 10px;font-size:1.25rem}
 .el-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px}
@@ -8902,6 +8908,62 @@ Actions.cgScale = (el) => {
 { const add = (role, key, ico, label, group, after) => { const mn = MENUS[role]; if (mn && !mn.some((x) => x[0] === key)) { const i = after ? mn.findIndex((x) => x[0] === after) : -1; mn.splice(i >= 0 ? i + 1 : mn.length, 0, [key, ico, label]); } const g = (MENU_GROUPS[role] || []).find((x) => x[0] === group); if (g && !g[2].includes(key)) g[2].push(key); };
   for (const r of ["diretoria", "comissao"]) { add(r, "competitions", "🏅", "Calendário de competições", "treinos", "matches"); add(r, "pdi", "🎯", "Plano individual (PDI)", "atleta", "evolution"); add(r, "staffRoles", "🧑‍🏫", "Cargos da comissão", "pessoas", "athletes"); }
   add("responsavel", "pdi", "🎯", "Plano individual (PDI)", "atleta", "evolution"); add("atleta", "pdi", "🎯", "Meu plano (PDI)", null, "study"); }
+
+/* ===================== PÓDIO DE INDICAÇÕES · SINO DA DIRETORIA ===================== */
+/* ---- pódio "traga um amigo" ---- */
+function refTopSnapshot(full) {
+  const by = {}; state.athletes.forEach((x) => { if (x.refBy) by[x.refBy] = (by[x.refBy] || 0) + 1; });
+  return Object.entries(by).map(([id, c]) => ({ a: state.athletes.find((x) => x.id === id), c })).filter((x) => x.a && x.a.name)
+    .sort((p, q) => q.c - p.c || String(p.a.name).localeCompare(String(q.a.name), "pt-BR")).slice(0, 3)
+    .map(({ a, c }) => { const w = String(a.name).trim().split(/\s+/); return { n: full || imageOk(a) ? (w.length > 1 ? w[0] + " " + w[w.length - 1][0] + "." : w[0]) : w.map((x) => x[0].toUpperCase() + ".").join(" "), c, p: (full || imageOk(a)) && a.photo && !/^data:/.test(a.photo) ? a.photo : "" }; });
+}
+function refPodiumHTML(rows, full) {
+  if (!rows.length) return `<div class="card" style="margin-top:14px;text-align:center"><b>🏆 Pódio dos indicadores</b><p class="muted small" style="margin:8px 0 0">Ainda não há indicações. Quem trouxer o primeiro amigo estreia no pódio!</p></div>`;
+  const slot = (i, cls, medal) => { const r = rows[i]; return r ? `<div class="pod-c ${cls}"><div class="pod-a">${avatar(r.n, r.p, i === 0 ? 62 : 50)}</div><b class="pod-n">${esc(r.n)}</b><span class="pod-v">${r.c} ${r.c === 1 ? "amigo" : "amigos"}</span><div class="pod-b"><span>${medal}</span></div></div>` : `<div class="pod-c ${cls} empty"><div class="pod-b"><span>${medal}</span></div></div>`; };
+  return `<div class="card pod-card"><h3 style="text-align:center;margin:0 0 4px">🏆 Pódio dos indicadores</h3><p class="muted small" style="text-align:center;margin:0 0 12px">Quem mais trouxe amigos para o clube${full ? "" : ""}.</p><div class="pod">${slot(1, "p2", "🥈")}${slot(0, "p1", "🥇")}${slot(2, "p3", "🥉")}</div></div>`;
+}
+{ const ft = (S) => S; const _ref = VIEWS.referrals.render;
+  VIEWS.referrals.render = function () { const h = _ref.apply(this, arguments); return refPodiumHTML(refTopSnapshot(true), true) + h; };
+  const _r2 = VIEWS.refer.render;
+  VIEWS.refer.render = function () { const h = _r2.apply(this, arguments); if (Auth.role() === "responsavel") return h; const top = Auth.isDir() ? refTopSnapshot(true) : Array.isArray(S().refTop) ? S().refTop : []; return h + refPodiumHTML(top); }; }
+{ const _bs = bdaySync;
+  bdaySync = async function (force) {
+    try { if (Auth.isDir() && state.athletes.length) { const t = refTopSnapshot(); if (JSON.stringify(t) !== JSON.stringify(S().refTop || [])) await Store.save("settings", { refTop: t }); } } catch (e) { console.warn("refTop falhou", e); }
+    return _bs.apply(this, arguments);
+  }; }
+
+/* ---- sino de notificações da diretoria ---- */
+const bellKey = () => "cdo_bell_seen_" + ((Auth.me() || {}).id || "x");
+const bellSeen = () => { try { return localStorage.getItem(bellKey()) || new Date(Date.now() - 7 * 864e5).toISOString(); } catch (e) { return new Date(Date.now() - 7 * 864e5).toISOString(); } };
+const bellMark = () => { try { localStorage.setItem(bellKey(), new Date().toISOString()); } catch (e) {} };
+function bellItems() {
+  const since = new Date(Date.now() - 60 * 864e5).toISOString(), out = [];
+  const add = (ts, ico, t, x, view) => { if (ts && ts >= since) out.push({ ts, ico, t, x, view }); };
+  sgList().forEach((s) => add(s.createdAt, "📝", "Nova inscrição: " + (s.name || "sem nome"), (s.birth ? categoryOf(s.birth) + " · " : "") + (s.status === "pendente" ? "aguardando aprovação" : s.status === "aprovado" ? "aprovada" : "descartada"), "signups"));
+  state.contributions.forEach((c) => add(c.createdAt, "💛", `Nova contribuição #${c.seq || ""}: ${brl(c.amount || 0)}`, `${c.name || ""} · ${c.status === "aguardando" ? "aguardando confirmação" : c.status || ""}`, "treasury"));
+  state.uniforms.forEach((u) => add(u.createdAt, "👕", `Novo pedido na loja #${u.seq || ""}`, [u.name || u.customer || u.buyer || "", u.status === "novo" ? "novo" : u.status || ""].filter(Boolean).join(" · "), "shop"));
+  state.contacts.forEach((c) => add(c.createdAt, "💬", "Mensagem/ocorrência registrada", [c.subject, c.title].filter(Boolean).join(" · "), "contacts"));
+  state.users.forEach((u) => { if (u.role === "diretoria" || u.role === "comissao") add(u.createdAt, "🔑", "Novo acesso da equipe: " + (u.name || ""), ROLE_LABEL[u.role] || "", "users"); });
+  return out.sort((a, b) => String(b.ts).localeCompare(String(a.ts))).slice(0, 50);
+}
+const bellUnread = () => { const s = bellSeen(); return bellItems().filter((x) => x.ts > s).length; };
+function bellRender() {
+  const top = $(".main-top"), anchor = $("#topUser"); if (!top || !anchor) return; let b = $("#bellBtn");
+  if (!Auth.me() || !Auth.isDir()) { if (b) b.remove(); return; }
+  if (!b) { b = document.createElement("button"); b.id = "bellBtn"; b.className = "btn btn-icon bell"; b.setAttribute("data-action", "bellOpen"); top.insertBefore(b, anchor); }
+  const n = bellUnread(); b.setAttribute("aria-label", n ? `Notificações: ${n} novas` : "Notificações");
+  b.innerHTML = `🔔${n ? `<span class="bell-n">${n > 99 ? "99+" : n}</span>` : ""}`;
+}
+{ const _ra = renderApp; renderApp = function () { const r = _ra.apply(this, arguments); try { bellRender(); } catch (e) { console.warn(e); } return r; }; }
+Actions.bellOpen = () => {
+  needDir(); const seen = bellSeen(), l = bellItems(); const ago = (ts) => { const m = Math.max(0, Math.round((Date.now() - new Date(ts)) / 6e4)); return m < 1 ? "agora" : m < 60 ? m + " min" : m < 1440 ? Math.round(m / 60) + " h" : fmtDate(String(ts).slice(0, 10)); };
+  openModal(`<div class="modal-head"><h3>🔔 Notificações</h3></div><p class="small muted" style="margin:0 0 10px">Inscrições, contribuições, pedidos da loja e outras novidades dos últimos 60 dias. Toque para abrir.</p>
+    <div class="list bell-list">${l.map((x) => `<button class="item bell-i ${x.ts > seen ? "new" : ""}" data-action="bellGo" data-v="${x.view}"><span class="bell-ic">${x.ico}</span><span style="flex:1;text-align:left"><b>${esc(x.t)}</b>${x.x ? `<span class="small muted" style="display:block">${esc(x.x)}</span>` : ""}</span><small class="muted">${ago(x.ts)}</small></button>`).join("") || '<div class="empty">Nada de novo por aqui. 🎉</div>'}</div>
+    <div class="form-actions"><button class="btn" data-action="closeModal">Fechar</button></div>`, "wide");
+  bellMark(); bellRender();
+};
+Actions.bellGo = (el) => { closeModal(); if (VIEWS[el.dataset.v]) Actions.nav({ dataset: { view: el.dataset.v } }); };
+setInterval(() => { try { if (Auth.me() && Auth.isDir() && !document.hidden) bellRender(); } catch (e) {} }, 60000);
 
 /* ===================== GRÁFICOS DO CAIXA ===================== */
 VIEWS.cashCharts = {
