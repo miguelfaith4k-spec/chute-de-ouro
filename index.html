@@ -8919,7 +8919,7 @@ function refTopSnapshot(full) {
     .map(({ a, c }) => { const w = String(a.name).trim().split(/\s+/); return { n: full || imageOk(a) ? (w.length > 1 ? w[0] + " " + w[w.length - 1][0] + "." : w[0]) : w.map((x) => x[0].toUpperCase() + ".").join(" "), c, p: (full || imageOk(a)) && a.photo && !/^data:/.test(a.photo) ? a.photo : "" }; });
 }
 function refPodiumHTML(rows, full) {
-  if (!rows.length) return `<div class="card" style="margin-top:14px;text-align:center"><b>🏆 Pódio dos indicadores</b><p class="muted small" style="margin:8px 0 0">Ainda não há indicações. Quem trouxer o primeiro amigo estreia no pódio!</p></div>`;
+  if (!rows.length) return `<div class="card" style="margin-top:14px;text-align:center"><b>🏆 Pódio dos indicadores</b><p class="muted small" style="margin:8px 0 0">Ainda não há indicações. Quem trouxer o primeiro amigo estreia no pódio!</p>${refPrizeHTML()}</div>`;
   const slot = (i, cls, medal) => { const r = rows[i]; return r ? `<div class="pod-c ${cls}"><div class="pod-a">${avatar(r.n, r.p, i === 0 ? 62 : 50)}</div><b class="pod-n">${esc(r.n)}</b><span class="pod-v">${r.c} ${r.c === 1 ? "amigo" : "amigos"}</span><div class="pod-b"><span>${medal}</span></div></div>` : `<div class="pod-c ${cls} empty"><div class="pod-b"><span>${medal}</span></div></div>`; };
   return `<div class="card pod-card"><h3 style="text-align:center;margin:0 0 4px">🏆 Pódio dos indicadores</h3><p class="muted small" style="text-align:center;margin:0 0 12px">Quem mais trouxe amigos para o clube${full ? "" : ""}.</p><div class="pod">${slot(1, "p2", "🥈")}${slot(0, "p1", "🥇")}${slot(2, "p3", "🥉")}</div>${refPrizeHTML()}</div>`;
 }
