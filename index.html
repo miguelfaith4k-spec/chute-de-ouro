@@ -8923,14 +8923,15 @@ function refPodiumHTML(rows, full) {
   const slot = (i, cls, medal) => { const r = rows[i]; return r ? `<div class="pod-c ${cls}"><div class="pod-a">${avatar(r.n, r.p, i === 0 ? 62 : 50)}</div><b class="pod-n">${esc(r.n)}</b><span class="pod-v">${r.c} ${r.c === 1 ? "amigo" : "amigos"}</span><div class="pod-b"><span>${medal}</span></div></div>` : `<div class="pod-c ${cls} empty"><div class="pod-b"><span>${medal}</span></div></div>`; };
   return `<div class="card pod-card"><h3 style="text-align:center;margin:0 0 4px">🏆 Pódio dos indicadores</h3><p class="muted small" style="text-align:center;margin:0 0 12px">Quem mais trouxe amigos para o clube${full ? "" : ""}.</p><div class="pod">${slot(1, "p2", "🥈")}${slot(0, "p1", "🥇")}${slot(2, "p3", "🥉")}</div>${refPrizeHTML()}</div>`;
 }
+const refPrizeCfg = () => Object.assign({ p1: "R$ 50,00", p2: "R$ 25,00", p3: "Certificado de participação" }, S().refPrize || {});
 function refPrizeHTML() {
-  const z = S().refPrize || {}, l = [["🥇", z.p1], ["🥈", z.p2], ["🥉", z.p3]].filter((x) => x[1]), dir = Auth.isDir();
+  const z = refPrizeCfg(), l = [["🥇", z.p1], ["🥈", z.p2], ["🥉", z.p3]].filter((x) => x[1]), dir = Auth.isDir();
   const btn = dir ? `<button class="btn btn-xs" data-action="refPrize" style="margin-top:8px">${l.length ? "✏️ Editar premiação" : "🎁 Definir premiação"}</button>` : "";
   if (!l.length) return dir ? `<div style="text-align:center;margin-top:12px">${btn}</div>` : "";
   return `<div class="pod-prize"><b>🎁 Premiação</b>${l.map((x) => `<div>${x[0]} ${esc(x[1])}</div>`).join("")}${z.until ? `<div class="small muted">Vale até ${fmtDate(z.until)}.</div>` : ""}${btn}</div>`;
 }
 Actions.refPrize = () => {
-  needDir(); const z = S().refPrize || {};
+  needDir(); const z = refPrizeCfg();
   openForm({ title: "Premiação do pódio", intro: '<p class="small muted">Aparece abaixo do pódio, para os atletas e a diretoria. Deixe em branco o que não tiver prêmio.</p>',
     fields: [{ name: "p1", label: "🥇 1º lugar", value: z.p1 || "", full: true }, { name: "p2", label: "🥈 2º lugar", value: z.p2 || "", full: true }, { name: "p3", label: "🥉 3º lugar", value: z.p3 || "", full: true }, { name: "until", label: "Vale até (opcional)", type: "date", value: z.until || "" }],
     async onSubmit(v) { const c = (x) => String(x || "").trim().slice(0, 100); await Store.save("settings", { refPrize: { p1: c(v.p1), p2: c(v.p2), p3: c(v.p3), until: v.until || "" } }); closeModal(); toast("Premiação salva.", "ok"); renderView(); } });
