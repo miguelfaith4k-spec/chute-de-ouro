@@ -794,10 +794,7 @@ body:has(#app:not([hidden])) .snow,body:has(#app:not([hidden])) #xmasLights{disp
 @keyframes imfin{from{opacity:0;transform:translate(-50%,-50%) scale(.3)}to{opacity:1;transform:translate(-50%,-50%) scale(1)}}@keyframes imfpulse{50%{box-shadow:0 0 0 7px rgba(255,255,255,.5),0 0 30px rgba(246,215,122,1)}}
 @keyframes imfidle{50%{transform:translate(-50%,-62%)}}@keyframes imfkick{0%{transform:translate(-50%,-50%) rotate(0) scale(1)}40%{transform:translate(-50%,-90%) rotate(240deg) scale(1.4)}100%{transform:translate(-50%,-50%) rotate(720deg) scale(1)}}@keyframes imfgrow{from{width:0}}
 @media (prefers-reduced-motion:reduce){.imf-p,.imf-ball,.imf-p.sel .imf-sh,.imf-rb i{animation:none}.imf-ball{transition:none}}
-#bgm{position:fixed;left:12px;bottom:80px;z-index:700;width:46px;height:46px;border-radius:50%;border:1px solid var(--gold);background:rgba(9,9,11,.88);color:#fff;font-size:20px;cursor:pointer;display:grid;place-items:center;box-shadow:0 6px 18px rgba(0,0,0,.45);-webkit-tap-highlight-color:transparent}#bgm[hidden]{display:none}
-#bgm.on{background:var(--grad);box-shadow:0 0 0 0 rgba(246,215,122,.6);animation:bgmpulse 2s ease-out infinite}#bgm.hint{animation:bgmhint 1.4s ease-in-out infinite}#bgm.hint::after{content:"Tocar música";position:absolute;left:54px;white-space:nowrap;font-size:12px;font-weight:800;background:var(--gold);color:#111;padding:5px 10px;border-radius:99px}
 @keyframes bgmpulse{70%{box-shadow:0 0 0 12px rgba(246,215,122,0)}100%{box-shadow:0 0 0 0 rgba(246,215,122,0)}}@keyframes bgmhint{50%{transform:scale(1.12)}}
-@media (prefers-reduced-motion:reduce){#bgm.on,#bgm.hint{animation:none}}
 /* ===== cartaz de Natal (25/12) ===== */
 .xposter,.nyc,#nyfab{display:none}
 html.xmas.xday #xcount{display:none}
@@ -9622,25 +9619,6 @@ Actions.planGen = () => { needDir(); openForm({ title: "Gerar dias de treino", s
 
 document.addEventListener("click", (e) => { const side = $("#side"); if (side && side.classList.contains("open") && e.target.classList && e.target.classList.contains("main")) { side.classList.remove("open"); $("#app").classList.remove("menu-open"); } });
 </script>
-<script>/* música de fundo do site (musica.mp3, instrumental natalino de composição própria, livre de direitos): começa no primeiro toque (os navegadores bloqueiam som automático), toca o tempo todo e tem botão para pausar */
-(function(){
-var a=new Audio("musica.mp3?v=3");a.loop=true;a.preload="auto";a.volume=0;
-var KEY="cdo_bgm",TARGET=0.5,fade,started=false;
-var btn=document.createElement("button");btn.id="bgm";btn.type="button";btn.setAttribute("aria-label","Música do site");document.body.appendChild(btn);
-function off(){try{return localStorage.getItem(KEY)==="off"}catch(e){return false}}
-function setOff(v){try{v?localStorage.setItem(KEY,"off"):localStorage.removeItem(KEY)}catch(e){}}
-function paint(){var on=!a.paused;btn.className=(on?"on":"")+(!started&&!off()?" hint":"");btn.textContent=on?"🔊":(off()?"🔇":"🎵");btn.title=on?"Pausar a música":"Tocar a música"}
-function fadeTo(v,ms,done){clearInterval(fade);var s=a.volume,t0=Date.now();fade=setInterval(function(){var k=Math.min(1,(Date.now()-t0)/ms);a.volume=Math.max(0,Math.min(1,s+(v-s)*k));if(k>=1){clearInterval(fade);if(done)done()}},50)}
-function play(fast){var p=a.play();if(p&&p.then)p.then(function(){started=true;fadeTo(TARGET,fast?600:2500);paint()}).catch(paint);else{started=true;paint()}}
-function auto(){if(off()||started)return;play(false)}
-btn.addEventListener("click",function(){if(!a.paused){setOff(true);fadeTo(0,350,function(){a.pause();paint()})}else{setOff(false);started=true;play(true)}});
-var first=function(){if(!started&&!off()&&a.paused){play(false)}if(started||off()){["touchend","click","keydown"].forEach(function(e){document.removeEventListener(e,first,true)})}};
-["touchend","click","keydown"].forEach(function(e){document.addEventListener(e,first,true)});
-document.addEventListener("visibilitychange",function(){if(!document.hidden&&started&&!off()&&a.paused){a.play().catch(function(){})}paint()});
-setInterval(function(){if(started&&a.paused&&!off()&&!document.hidden){a.play().catch(function(){})}paint()},1500);
-a.addEventListener("play",paint);a.addEventListener("pause",paint);
-auto();paint();
-})();
-</script>
+
 </body>
 </html>
