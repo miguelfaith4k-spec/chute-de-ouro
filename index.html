@@ -9482,10 +9482,10 @@ Actions.planGen = () => { needDir(); openForm({ title: "Gerar dias de treino", s
 
 document.addEventListener("click", (e) => { const side = $("#side"); if (side && side.classList.contains("open") && e.target.classList && e.target.classList.contains("main")) { side.classList.remove("open"); $("#app").classList.remove("menu-open"); } });
 </script>
-<script>/* música de fundo do site (musica.mp3, composição própria, livre de direitos): começa no primeiro toque (os navegadores bloqueiam som automático), toca o tempo todo e tem botão para pausar */
+<script>/* música de fundo do site (musica.mp3, instrumental natalino de composição própria, livre de direitos): começa no primeiro toque (os navegadores bloqueiam som automático), toca o tempo todo e tem botão para pausar */
 (function(){
-var a=new Audio("musica.mp3?v=2");a.loop=true;a.preload="auto";a.volume=0;
-var KEY="cdo_bgm",TARGET=0.9,fade,started=false;
+var a=new Audio("musica.mp3?v=3");a.loop=true;a.preload="auto";a.volume=0;
+var KEY="cdo_bgm",TARGET=0.5,fade,started=false;
 var btn=document.createElement("button");btn.id="bgm";btn.type="button";btn.setAttribute("aria-label","Música do site");document.body.appendChild(btn);
 function off(){try{return localStorage.getItem(KEY)==="off"}catch(e){return false}}
 function setOff(v){try{v?localStorage.setItem(KEY,"off"):localStorage.removeItem(KEY)}catch(e){}}
