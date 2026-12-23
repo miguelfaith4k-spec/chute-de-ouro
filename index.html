@@ -754,6 +754,28 @@ body:has(#app:not([hidden])) .snow,body:has(#app:not([hidden])) #xmasLights{disp
 .bd-b-in{position:relative;z-index:2;display:flex;align-items:center;gap:14px;padding:22px 16px 14px}.bd-b-in .hatw{margin-top:14px}
 .bd-card.hoje .hat{--hw:34px;top:2px;z-index:3}.bd-card.hoje .bd-ph{margin-top:12px}
 @media (prefers-reduced-motion:reduce){.cf,.bln,.bd-ttl,.bd-hero{animation:none}.cf{top:20px}.bln{bottom:20px}}
+.sx-rv{opacity:0;transform:translateY(18px);transition:opacity .6s ease,transform .6s ease;transition-delay:calc(var(--i,0)*70ms)}.sx-rv.in{opacity:1;transform:none}
+.sx-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:0 0 18px}.sx-stats>div{text-align:center;padding:14px 6px;border-radius:14px;border:1px solid rgba(246,215,122,.35);background:linear-gradient(160deg,rgba(246,215,122,.14),rgba(246,215,122,.02))}
+.sx-stats b{display:block;font-size:2rem;line-height:1.1;color:var(--gold);font-family:var(--head)}.sx-stats span{display:block;font-size:.64rem;color:var(--muted);text-transform:uppercase;letter-spacing:.02em;overflow-wrap:anywhere}
+.sx-marq{overflow:hidden;margin:0 -4px 22px;padding:6px 0;-webkit-mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent);mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent)}
+.sx-track{display:flex;gap:12px;width:max-content;animation:sxmarq 32s linear infinite}.sx-marq:hover .sx-track{animation-play-state:paused}@keyframes sxmarq{to{transform:translateX(-50%)}}
+.sx-mi{display:inline-flex;align-items:center;gap:8px;padding:8px 16px;border-radius:99px;border:1px solid var(--line);background:var(--card);white-space:nowrap}.sx-mi img{height:24px;width:auto;max-width:60px;object-fit:contain}.sx-mi b{font-size:.85rem}
+.sx-tier{margin:20px 0 12px;font-weight:800;color:var(--gold);text-transform:uppercase;letter-spacing:1px;font-size:13px;text-align:center}
+.sx-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(46%,170px),1fr));gap:14px;margin-bottom:6px}.sx-grid.big{grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr))}
+.sx-card{--rx:0deg;--ry:0deg;--mx:50%;--my:50%;position:relative;overflow:hidden;display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;padding:18px 14px;border-radius:16px;border:1px solid var(--line);background:var(--card);color:var(--txt);text-decoration:none;transform:perspective(700px) rotateX(var(--rx)) rotateY(var(--ry));transition:transform .15s ease,border-color .25s,box-shadow .25s,opacity .6s}
+.sx-card.sx-rv:not(.in){transform:translateY(18px)}.sx-card:hover{border-color:var(--gold);box-shadow:0 14px 34px rgba(212,175,55,.2)}.sx-card.big{padding:24px 16px;border-color:rgba(246,215,122,.4);background:linear-gradient(160deg,rgba(246,215,122,.12),var(--card) 55%)}
+.sx-shine{position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle at var(--mx) var(--my),rgba(255,255,255,.18),transparent 55%);opacity:0;transition:opacity .25s}.sx-card:hover .sx-shine{opacity:1}
+.sx-logo{height:74px;display:grid;place-items:center}.sx-card.big .sx-logo{height:96px}.sx-logo img{max-height:100%;max-width:100%;object-fit:contain}.sx-logo .ph{width:64px;height:64px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 30% 25%,#f6d77a,#d4af37 55%,#a87908);color:#111;font-weight:900;font-size:1.2rem}
+.sx-card b{font-size:.95rem}.sx-card small{color:var(--muted);line-height:1.35}.sx-go{margin-top:2px;font-size:.78rem;font-weight:800;color:var(--gold)}
+.sx-cta{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-top:26px;padding:22px;border-radius:18px;border:1px solid var(--gold);background:linear-gradient(120deg,rgba(246,215,122,.2),rgba(245,158,11,.08))}.sx-cta h3{margin:0 0 4px}.sx-cta p{margin:0;color:var(--muted);max-width:46ch}.sx-btns{display:flex;gap:10px;flex-wrap:wrap}
+.sx-empty{text-align:center;padding:26px 14px;border:1px dashed var(--line);border-radius:16px}.sx-big{font-size:54px}.sx-empty h3{margin:6px 0}.sx-empty p{margin:0;color:var(--muted)}
+.sx-lvls{display:grid;gap:12px}.sx-lvl{border:1px solid var(--lv);border-radius:16px;padding:14px;background:linear-gradient(160deg,color-mix(in srgb,var(--lv) 14%,transparent),transparent 65%)}.sx-lh{display:flex;align-items:center;gap:10px;margin-bottom:10px}.sx-lh b{color:var(--lv);font-size:1.05rem}.sx-lh small{color:var(--muted);margin-left:auto}.sx-medal{font-size:28px}
+.sx-chips{display:flex;flex-wrap:wrap;gap:8px}.sx-chip{cursor:pointer;border:1px solid var(--lv);background:rgba(255,255,255,.04);color:var(--txt);border-radius:99px;padding:7px 14px;font:inherit;font-size:.85rem;font-weight:700;transition:transform .15s,background .2s}.sx-chip:hover{transform:translateY(-2px) scale(1.04);background:color-mix(in srgb,var(--lv) 22%,transparent)}.sx-chip:active{transform:scale(.95)}
+.sx-slider{margin-top:18px}.sx-val{font-size:2.2rem;font-family:var(--head);color:var(--gold)}.sx-lvname{font-weight:800;margin-top:2px}.sx-slider input[type=range]{width:100%;margin:14px 0 6px;accent-color:var(--gold)}
+.sx-track2{position:relative;height:8px;border-radius:9px;background:#26262d;margin:6px 6px 22px}.sx-track2 i{position:absolute;left:0;top:0;bottom:0;border-radius:9px;transition:width .2s}.sx-track2 span{position:absolute;top:12px;transform:translateX(-50%);font-size:14px}
+.sx-pts{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),1fr));gap:12px;margin-top:12px}.sx-pt{padding:14px;border-radius:14px;border:1px solid var(--line);background:var(--card)}.sx-pt b{display:block}.sx-city{font-size:.75rem;color:var(--muted)}.sx-pt p{margin:8px 0 0;font-size:.88rem;color:var(--gold)}
+.sx-bp{position:fixed;width:8px;height:8px;border-radius:2px;pointer-events:none;z-index:9999;animation:sxburst .85s ease-out forwards}@keyframes sxburst{to{transform:translate(var(--dx),var(--dy)) rotate(540deg);opacity:0}}
+@media (prefers-reduced-motion:reduce){.sx-track{animation:none;overflow-x:auto}.sx-rv{opacity:1;transform:none;transition:none}}
 /* eleição */
 .el-t{margin:0 0 10px;font-size:1.25rem}
 .el-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px}
@@ -1214,7 +1236,7 @@ if(c.state==="running")start();else if(c.resume){c.resume().then(start).catch(fu
 
   <section class="block" id="patrocinadores">
     <div class="container">
-      <div class="sec-head"><span class="eyebrow">Quem acredita no sonho</span><h2>Patrocinadores & Apoiadores</h2></div>
+      <div class="sec-head"><span class="eyebrow">Quem acredita no sonho</span><h2>Patrocinadores & Apoiadores</h2><p>Empresas e pessoas que jogam junto com o Chute de Ouro.</p></div>
       <div id="pubSponsors"></div>
     </div>
   </section>
@@ -9094,6 +9116,69 @@ VIEWS.yearGoals = {
 { const ad = (r, it, after, group) => { const m = MENUS[r]; if (m && !m.some((x) => x[0] === it[0])) { const i = m.findIndex((x) => x[0] === after); m.splice(i >= 0 ? i + 1 : m.length, 0, it); } const g = (MENU_GROUPS[r] || []).find((x) => x[0] === group); if (g && !g[2].includes(it[0])) g[2].push(it[0]); };
   ad("atleta", ["myYear", "🎯", "Minha meta do ano"], "journey"); ad("diretoria", ["yearGoals", "🎯", "Metas do ano dos atletas"], "evolution", "atleta"); ad("comissao", ["yearGoals", "🎯", "Metas do ano dos atletas"], "evolution", "atleta"); }
 
+/* ===================== PATROCÍNIOS E APOIADORES (visual novo, interativo) ===================== */
+const sxReduced = () => matchMedia("(prefers-reduced-motion:reduce)").matches;
+const sxWa = (txt) => "https://wa.me/" + ucWaNumber() + "?text=" + encodeURIComponent(txt);
+function sxCard(x, big, i) {
+  const inner = `<span class="sx-shine"></span><div class="sx-logo">${x.logo ? `<img src="${esc(x.logo)}" alt="${esc(x.name)}" loading="lazy" data-fallback="hide">` : `<span class="ph">${esc(initials(x.name))}</span>`}</div><b>${esc(x.name)}</b>${x.description ? `<small>${esc(x.description)}</small>` : ""}${x.url ? '<span class="sx-go">Visitar ↗</span>' : ""}`;
+  const cls = "sx-card sx-rv" + (big ? " big" : ""), st = `style="--i:${i}"`;
+  return x.url ? `<a class="${cls}" ${st} href="${esc(x.url)}" target="_blank" rel="noopener sponsored">${inner}</a>` : `<div class="${cls}" ${st}>${inner}</div>`;
+}
+function sxReveal(root) {
+  const els = [...root.querySelectorAll(".sx-rv")]; if (!els.length) return;
+  if (!("IntersectionObserver" in window) || sxReduced()) { els.forEach((e) => e.classList.add("in")); return; }
+  const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } }), { threshold: 0.15 });
+  els.forEach((e) => io.observe(e));
+}
+function sxCount(root) {
+  root.querySelectorAll(".sx-n[data-to]").forEach((b) => {
+    const to = Number(b.dataset.to) || 0; if (sxReduced() || !("IntersectionObserver" in window)) { b.textContent = to; return; } b.textContent = "0";
+    const io = new IntersectionObserver((es) => es.forEach((e) => { if (!e.isIntersecting) return; io.unobserve(b); const t0 = performance.now(); (function f(t) { const k = Math.min(1, (t - t0) / 1200); b.textContent = Math.round(to * (1 - Math.pow(1 - k, 3))); if (k < 1) requestAnimationFrame(f); })(t0); }), { threshold: 0.4 }); io.observe(b);
+  });
+}
+function renderPubSponsorsX() {
+  const box = $("#pubSponsors"); if (!box) return;
+  const sp = state.sponsors, pat = sp.filter((x) => (x.tier || "apoiador") === "patrocinador"), apo = sp.filter((x) => (x.tier || "apoiador") !== "patrocinador"), nSup = spList().length, nPt = ptList().length;
+  const join = sxWa("Olá! Quero patrocinar o Chute de Ouro FC e colocar minha marca no projeto. Podem me passar as informações? ⚽");
+  const cta = `<div class="sx-cta sx-rv"><div><h3>Sua marca em campo ⚽</h3><p>Patrocine uma escola social de futebol e apareça para toda a comunidade de Itaitinga. Você ajuda crianças e jovens e ainda fortalece o seu negócio.</p></div><div class="sx-btns"><a class="btn btn-gold" href="${join}" target="_blank" rel="noopener">🏢 Quero patrocinar</a><button class="btn" data-action="contribOpen">💛 Quero apoiar</button></div></div>`;
+  if (!sp.length) { box.innerHTML = `<div class="sx-empty sx-rv"><div class="sx-big">🏟️</div><h3>Esta vaga é sua!</h3><p>Ainda não temos patrocinadores no mural. Seja o primeiro a apoiar o sonho dos nossos atletas.</p></div>${cta}`; sxReveal(box); return; }
+  const marq = sp.length >= 3 ? `<div class="sx-marq" aria-hidden="true"><div class="sx-track">${[...sp, ...sp].map((x) => `<span class="sx-mi">${x.logo ? `<img src="${esc(x.logo)}" alt="" loading="lazy" data-fallback="hide">` : "⚽"}<b>${esc(x.name)}</b></span>`).join("")}</div></div>` : "";
+  box.innerHTML = `<div class="sx-stats sx-rv"><div><b class="sx-n" data-to="${pat.length}">${pat.length}</b><span>Patrocinadores</span></div><div><b class="sx-n" data-to="${apo.length + nSup}">${apo.length + nSup}</b><span>Apoiadores</span></div><div><b class="sx-n" data-to="${nPt}">${nPt}</b><span>Parceiros</span></div></div>${marq}
+  ${pat.length ? `<p class="sx-tier">🏆 Patrocinadores</p><div class="sx-grid big">${pat.map((x, i) => sxCard(x, true, i)).join("")}</div>` : ""}
+  ${apo.length ? `<p class="sx-tier">💛 Apoiadores</p><div class="sx-grid">${apo.map((x, i) => sxCard(x, false, i)).join("")}</div>` : ""}${cta}`;
+  sxReveal(box); sxCount(box);
+}
+if (!window.__sxTilt) { window.__sxTilt = 1;
+  document.addEventListener("pointermove", (e) => { if (sxReduced() || e.pointerType === "touch") return; const c = e.target.closest && e.target.closest(".sx-card"); if (!c) return; const r = c.getBoundingClientRect(), x = (e.clientX - r.left) / r.width - 0.5, y = (e.clientY - r.top) / r.height - 0.5; c.style.setProperty("--rx", (-y * 10).toFixed(1) + "deg"); c.style.setProperty("--ry", (x * 12).toFixed(1) + "deg"); c.style.setProperty("--mx", (x * 100 + 50).toFixed(0) + "%"); c.style.setProperty("--my", (y * 100 + 50).toFixed(0) + "%"); });
+  document.addEventListener("pointerout", (e) => { const c = e.target.closest && e.target.closest(".sx-card"); if (c && !c.contains(e.relatedTarget)) { c.style.setProperty("--rx", "0deg"); c.style.setProperty("--ry", "0deg"); } }); }
+function sxBurst(el) {
+  if (sxReduced() || !el) return; const r = el.getBoundingClientRect(), cols = ["#f6d77a", "#ef4444", "#38bdf8", "#22c55e", "#fff", "#f59e0b"];
+  for (let i = 0; i < 16; i++) { const s = document.createElement("i"), a = (i / 16) * Math.PI * 2, d = 40 + Math.random() * 40; s.className = "sx-bp"; s.style.cssText = `left:${r.left + r.width / 2}px;top:${r.top + r.height / 2}px;background:${cols[i % cols.length]};--dx:${Math.cos(a) * d}px;--dy:${Math.sin(a) * d - 20}px`; document.body.appendChild(s); setTimeout(() => s.remove(), 900); }
+}
+Actions.sxThanks = (el) => { sxBurst(el); toast("💛 Obrigado, " + (el.dataset.n || "") + "! Você faz a diferença.", "ok"); };
+const SX_MED = { ouro: "🥇", prata: "🥈", bronze: "🥉" };
+function sxLevelOf(v) { return SP_LV.find((l) => v >= l[0]) || SP_LV[2]; }
+function sxSlider(v) {
+  const lv = sxLevelOf(v), nx = [...SP_LV].reverse().find((l) => l[0] > v), pct = Math.min(100, Math.round((v / 300) * 100));
+  return { val: "R$ " + v, lv: `${SX_MED[lv[1]]} Nível ${lv[2]}`, color: lv[3], pct, msg: nx ? `Faltam R$ ${nx[0] - v} para o nível ${nx[2]} ${SX_MED[nx[1]]}.` : "Nível máximo! Você é uma estrela do clube. 🌟" };
+}
+Inputs.sxRange = (el) => {
+  const o = sxSlider(Number(el.value)), root = el.closest(".sx-slider"); if (!root) return;
+  root.querySelector("#sxVal").textContent = o.val; const l = root.querySelector("#sxLv"); l.textContent = o.lv; l.style.color = o.color; root.querySelector("#sxBar").style.width = o.pct + "%"; root.querySelector("#sxBar").style.background = o.color; root.querySelector("#sxMsg").textContent = o.msg;
+};
+renderPubSup = function () {
+  const sec = $("#apoiadores"), box = $("#pubSup"); if (!sec || !box) return; const l = spList(), pts = ptList(); sec.hidden = false;
+  const lvls = SP_LV.map((lv) => ({ lv, names: l.filter((s) => spLevel(s)[1] === lv[1]).map((s) => s.name) })).filter((x) => x.names.length), o = sxSlider(50);
+  box.innerHTML = `${l.length ? `<div class="sx-lvls">${lvls.map((x) => `<div class="sx-lvl sx-rv" style="--lv:${x.lv[3]}"><div class="sx-lh"><span class="sx-medal">${SX_MED[x.lv[1]]}</span><b>${x.lv[2]}</b><small>${x.names.length} ${x.names.length === 1 ? "apoiador" : "apoiadores"}</small></div><div class="sx-chips">${x.names.map((n, i) => `<button class="sx-chip" style="--i:${i}" data-action="sxThanks" data-n="${esc(n)}">⭐ ${esc(n)}</button>`).join("")}</div></div>`).join("")}</div><p class="small muted" style="text-align:center;margin:8px 0 0">Toque em um nome para agradecer. 💛</p>` : `<div class="sx-empty sx-rv"><div class="sx-big">⭐</div><h3>O mural espera pelo seu nome</h3><p>Seja a primeira pessoa a apoiar e apareça aqui com o seu cartão de apoiador.</p></div>`}
+  <div class="card sx-slider sx-rv"><h3 style="margin:0 0 4px;text-align:center">🎯 Descubra o seu nível de apoiador</h3><p class="small muted" style="text-align:center;margin:0 0 12px">Mexa na barra e veja onde o seu apoio chega.</p>
+    <div style="text-align:center"><b id="sxVal" class="sx-val">${o.val}</b><div id="sxLv" class="sx-lvname" style="color:${o.color}">${o.lv}</div></div>
+    <input type="range" id="sxRange" min="10" max="500" step="10" value="50" data-input="sxRange" aria-label="Valor do apoio"><div class="sx-track2"><i id="sxBar" style="width:${o.pct}%;background:${o.color}"></i><span style="left:33%">🥈</span><span style="left:100%">🥇</span></div>
+    <p id="sxMsg" class="small" style="text-align:center;margin:10px 0">${o.msg}</p><p class="small muted" style="text-align:center;margin:0 0 12px">Seu nome no mural (se você autorizar), cartão com QR Code e benefícios com parceiros.</p><div style="text-align:center"><button class="btn btn-gold" data-action="contribOpen">💛 Quero apoiar</button></div></div>
+  ${l.length ? `<div class="card sx-rv" style="margin-top:16px;text-align:center"><b>Já é apoiador?</b><p class="small muted" style="margin:4px 0 10px">Digite o número do seu cartão para ver e usar seus benefícios.</p><div class="pill-row" style="justify-content:center"><input id="spCode" maxlength="6" placeholder="Ex.: K7M2QX" style="text-transform:uppercase;width:140px;text-align:center"><button class="btn btn-gold" data-action="spFind">Ver meu cartão</button></div></div>` : ""}
+  ${pts.length ? `<h3 class="tn-title" style="margin-top:22px;text-align:center">🎁 Parceiros com desconto para apoiadores</h3><div class="sx-pts">${pts.map((p, i) => `<div class="sx-pt sx-rv" style="--i:${i}"><b>${esc(p.name)}</b>${p.city ? `<span class="sx-city">📍 ${esc(p.city)}</span>` : ""}<p>${esc(p.benefit)}</p></div>`).join("")}</div>` : ""}`;
+  sxReveal(box);
+};
+{ const _rp = renderPublic; renderPublic = function () { _rp(); renderPubSponsorsX(); }; }
 /* ===================== GRÁFICOS DO CAIXA ===================== */
 VIEWS.cashCharts = {
   render() {
