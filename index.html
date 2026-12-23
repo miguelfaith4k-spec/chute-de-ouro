@@ -776,6 +776,24 @@ body:has(#app:not([hidden])) .snow,body:has(#app:not([hidden])) #xmasLights{disp
 .sx-pts{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),1fr));gap:12px;margin-top:12px}.sx-pt{padding:14px;border-radius:14px;border:1px solid var(--line);background:var(--card)}.sx-pt b{display:block}.sx-city{font-size:.75rem;color:var(--muted)}.sx-pt p{margin:8px 0 0;font-size:.88rem;color:var(--gold)}
 .sx-bp{position:fixed;width:8px;height:8px;border-radius:2px;pointer-events:none;z-index:9999;animation:sxburst .85s ease-out forwards}@keyframes sxburst{to{transform:translate(var(--dx),var(--dy)) rotate(540deg);opacity:0}}
 @media (prefers-reduced-motion:reduce){.sx-track{animation:none;overflow-x:auto}.sx-rv{opacity:1;transform:none;transition:none}}
+.imf-stats{display:grid;grid-template-columns:1fr 1fr 1.4fr;gap:10px;margin-bottom:14px}.imf-stats>div{text-align:center;padding:12px 6px;border-radius:14px;border:1px solid rgba(246,215,122,.35);background:linear-gradient(160deg,rgba(246,215,122,.14),rgba(246,215,122,.02));min-width:0}
+.imf-stats b{display:block;font-size:1.7rem;line-height:1.1;color:var(--gold);font-family:var(--head)}.imf-stats .imf-t{font-size:1rem;line-height:1.3;padding-top:6px;overflow-wrap:anywhere}.imf-stats span{font-size:.64rem;color:var(--muted);text-transform:uppercase;letter-spacing:.03em}
+.imf-tabs{display:flex;gap:8px;justify-content:center;margin-bottom:14px;flex-wrap:wrap}.imf-tabs button{cursor:pointer;border:1px solid var(--line);background:var(--card);color:var(--txt);border-radius:99px;padding:8px 16px;font:inherit;font-weight:800;font-size:.85rem}.imf-tabs button.on{background:var(--grad);color:#111;border-color:transparent}
+.imf{position:relative;width:100%;max-width:430px;aspect-ratio:4/5;margin:0 auto;border-radius:16px;overflow:hidden;border:3px solid #e8f5e9;box-shadow:0 14px 40px rgba(0,0,0,.45);background:repeating-linear-gradient(0deg,#1d7d3b 0 10%,#25914a 10% 20%)}
+.imf-l{position:absolute;border:2px solid rgba(255,255,255,.7);pointer-events:none}.imf-l.ctr{left:0;right:0;top:50%;height:0;border-width:2px 0 0}.imf-l.circ{left:50%;top:50%;width:26%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%}
+.imf-l.boxt{left:24%;right:24%;top:0;height:16%;border-top:0}.imf-l.boxb{left:24%;right:24%;bottom:0;height:16%;border-bottom:0}.imf-l.goalt{left:40%;right:40%;top:0;height:5%;border-top:0}.imf-l.goalb{left:40%;right:40%;bottom:0;height:5%;border-bottom:0}
+.imf-p{position:absolute;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:3px;background:none;border:0;padding:0;cursor:pointer;color:#fff;font:inherit;z-index:2;animation:imfin .5s both;animation-delay:var(--d)}
+.imf-sh{width:var(--s);height:var(--s);border-radius:50% 50% 42% 42%;display:grid;place-items:center;background:linear-gradient(160deg,#f6d77a,#d4af37 55%,#a87908);color:#111;font:900 calc(var(--s)*.42)/1 var(--head);box-shadow:0 4px 10px rgba(0,0,0,.45),inset 0 -4px 8px rgba(0,0,0,.18);border:2px solid #fff6;transition:transform .2s,box-shadow .2s}
+.imf-p.o .imf-sh{background:linear-gradient(160deg,#e5e7eb,#9ca3af);color:#111}.imf-p em{font-style:normal;font-size:.62rem;font-weight:800;max-width:84px;line-height:1.15;text-align:center;text-shadow:0 1px 3px #000,0 0 6px #000;overflow-wrap:anywhere}
+.imf-p:hover .imf-sh{transform:scale(1.12)}.imf-p.sel .imf-sh{transform:scale(1.2);box-shadow:0 0 0 4px rgba(255,255,255,.85),0 0 24px rgba(246,215,122,.95);animation:imfpulse 1.2s ease-in-out infinite}
+.imf-ball{position:absolute;transform:translate(-50%,-50%);font-size:24px;z-index:3;pointer-events:none;transition:left .7s cubic-bezier(.3,.8,.3,1),top .7s cubic-bezier(.3,.8,.3,1);filter:drop-shadow(0 3px 3px rgba(0,0,0,.5));animation:imfidle 1.6s ease-in-out infinite}.imf-ball.kick{animation:imfkick .7s ease}
+.imf-i{margin-top:14px;text-align:center;padding:14px;border-radius:14px;border:1px solid var(--line);background:var(--card)}.imf-i.on{border-color:var(--gold);background:linear-gradient(160deg,rgba(246,215,122,.14),var(--card))}.imf-i b{display:block;font-size:1.05rem}.imf-i span{display:block;margin-top:4px;color:var(--muted);font-size:.88rem}.imf-i strong{color:var(--gold);font-size:1.15rem}
+.imf-bar{height:7px;border-radius:9px;background:#26262d;margin-top:10px;overflow:hidden}.imf-bar i{display:block;height:100%;background:var(--grad);border-radius:9px;transition:width .6s}
+.imf-r{display:grid;grid-template-columns:34px minmax(0,1fr) 38px;align-items:center;gap:4px 10px;padding:10px 12px;margin-bottom:8px;border-radius:12px;border:1px solid var(--line);background:var(--card)}.imf-r:nth-child(-n+3){border-color:rgba(246,215,122,.45)}.imf-m{font-size:1.4rem;text-align:center}.imf-r b{font-size:.92rem;overflow-wrap:anywhere}.imf-r strong{text-align:right;color:var(--gold);font-size:1.1rem}
+.imf-rb{grid-column:2/3;grid-row:2;height:8px;border-radius:9px;background:#26262d;overflow:hidden}.imf-rb i{display:block;height:100%;width:var(--w);background:var(--grad);border-radius:9px;animation:imfgrow .9s ease both;animation-delay:var(--d)}.imf-r .imf-m{grid-row:1/3}.imf-r strong{grid-row:1/3;grid-column:3}
+@keyframes imfin{from{opacity:0;transform:translate(-50%,-50%) scale(.3)}to{opacity:1;transform:translate(-50%,-50%) scale(1)}}@keyframes imfpulse{50%{box-shadow:0 0 0 7px rgba(255,255,255,.5),0 0 30px rgba(246,215,122,1)}}
+@keyframes imfidle{50%{transform:translate(-50%,-62%)}}@keyframes imfkick{0%{transform:translate(-50%,-50%) rotate(0) scale(1)}40%{transform:translate(-50%,-90%) rotate(240deg) scale(1.4)}100%{transform:translate(-50%,-50%) rotate(720deg) scale(1)}}@keyframes imfgrow{from{width:0}}
+@media (prefers-reduced-motion:reduce){.imf-p,.imf-ball,.imf-p.sel .imf-sh,.imf-rb i{animation:none}.imf-ball{transition:none}}
 /* eleição */
 .el-t{margin:0 0 10px;font-size:1.25rem}
 .el-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px}
@@ -1165,7 +1183,7 @@ if(c.state==="running")start();else if(c.resume){c.resume().then(start).catch(fu
   <!-- MAPA DE IMPACTO -->
   <section class="block alt" id="impacto" hidden>
     <div class="container">
-      <div class="sec-head"><span class="eyebrow">Onde atuamos</span><h2>Mapa de impacto</h2><p>De quais bairros vêm os atletas do Chute de Ouro.</p></div>
+      <div class="sec-head"><span class="eyebrow">Onde atuamos</span><h2>Mapa de impacto</h2><p>Cada camisa é um bairro. Toque para ver de onde vêm os atletas do Chute de Ouro.</p></div>
       <div id="pubImp"></div>
     </div>
   </section>
@@ -9179,6 +9197,40 @@ renderPubSup = function () {
   sxReveal(box);
 };
 { const _rp = renderPublic; renderPublic = function () { _rp(); renderPubSponsorsX(); }; }
+/* ===================== MAPA DE IMPACTO: campo de futebol interativo ===================== */
+const IM_SLOTS = [[50, 15], [24, 26], [76, 26], [50, 41], [26, 52], [74, 52], [13, 70], [37, 73], [63, 73], [87, 70]], IM_GK = [50, 90];
+function imModel() {
+  const d = S().impact; if (!d || !(d.t >= 3) || !(((d.l || []).length) || d.o)) return null;
+  const l = (d.l || []).slice().sort((a, b) => b.n - a.n), field = l.slice(0, IM_SLOTS.length), extra = l.slice(IM_SLOTS.length), rest = (d.o || 0) + extra.reduce((t, x) => t + x.n, 0);
+  const pts = field.map((x, i) => ({ b: x.b, n: x.n, x: IM_SLOTS[i][0], y: IM_SLOTS[i][1] }));
+  if (rest) pts.push({ b: "Outros bairros", n: rest, x: IM_GK[0], y: IM_GK[1], o: 1 });
+  return { d, pts, all: [...l, ...(d.o ? [{ b: "Outros bairros", n: d.o, o: 1 }] : [])], max: Math.max(1, ...pts.map((p) => p.n)) };
+}
+function imInfoHTML(m, i) {
+  if (i == null || !m.pts[i]) return `<div class="imf-i"><b>🏟️ ${m.d.t} atletas</b><span>vindos de ${m.d.k} ${m.d.k === 1 ? "bairro" : "bairros"}. Toque numa camisa para ver o bairro.</span></div>`;
+  const p = m.pts[i], pct = Math.round((p.n / m.d.t) * 100);
+  return `<div class="imf-i on"><b>📍 ${esc(p.b)}</b><span><strong>${p.n}</strong> ${p.n === 1 ? "atleta" : "atletas"} · ${pct}% do nosso time${i === 0 && !p.o ? " · 🏆 maior bairro!" : ""}</span><div class="imf-bar"><i style="width:${pct}%"></i></div></div>`;
+}
+function imSelect(i) {
+  const m = ui.imModel, box = $("#pubImp"); if (!m || !box) return; ui.imSel = i; const p = m.pts[i];
+  box.querySelectorAll(".imf-p").forEach((e) => e.classList.toggle("sel", Number(e.dataset.i) === i));
+  const ball = box.querySelector(".imf-ball"); if (ball && p) { ball.style.left = Math.min(92, p.x + 7) + "%"; ball.style.top = Math.min(94, p.y + 5) + "%"; ball.classList.add("kick"); setTimeout(() => ball.classList.remove("kick"), 700); }
+  const info = box.querySelector("#imInfo"); if (info) info.innerHTML = imInfoHTML(m, i);
+}
+renderPubImpact = function () {
+  const sec = $("#impacto"), box = $("#pubImp"); if (!sec || !box) return; const m = imModel(); sec.hidden = !m; if (!m) return; ui.imModel = m;
+  const top = m.all.find((x) => !x.o) || m.all[0], sz = (n) => Math.round(38 + 24 * Math.sqrt(n / m.max));
+  const sel = ui.imSel != null && m.pts[ui.imSel] ? ui.imSel : null, tab = ui.imTab || "campo";
+  box.innerHTML = `<div class="imf-stats"><div><b>${m.d.t}</b><span>Atletas</span></div><div><b>${m.d.k}</b><span>Bairros</span></div><div><b class="imf-t">${esc(top.b)}</b><span>Maior bairro</span></div></div>
+  <div class="imf-tabs"><button class="${tab === "campo" ? "on" : ""}" data-action="imTab" data-t="campo">⚽ Campo</button><button class="${tab === "rank" ? "on" : ""}" data-action="imTab" data-t="rank">🏅 Artilheiros dos bairros</button></div>
+  <div class="imf-pane" id="imCampo" ${tab === "campo" ? "" : "hidden"}><div class="imf"><i class="imf-l ctr"></i><i class="imf-l circ"></i><i class="imf-l boxt"></i><i class="imf-l boxb"></i><i class="imf-l goalt"></i><i class="imf-l goalb"></i>
+    ${m.pts.map((p, i) => `<button class="imf-p ${p.o ? "o" : ""} ${sel === i ? "sel" : ""}" data-action="imPick" data-i="${i}" style="left:${p.x}%;top:${p.y}%;--s:${sz(p.n)}px;--d:${i * 70}ms" aria-label="${esc(p.b)}: ${p.n} atletas"><span class="imf-sh">${p.n}</span><em>${esc(p.b)}</em></button>`).join("")}
+    <span class="imf-ball" style="left:${sel != null ? Math.min(92, m.pts[sel].x + 7) : 50}%;top:${sel != null ? Math.min(94, m.pts[sel].y + 5) : 50}%">⚽</span></div><div id="imInfo">${imInfoHTML(m, sel)}</div></div>
+  <div class="imf-pane" id="imRank" ${tab === "rank" ? "" : "hidden"}>${m.all.map((x, i) => `<div class="imf-r" style="--w:${Math.round((x.n / m.all[0].n) * 100)}%;--d:${i * 60}ms"><span class="imf-m">${x.o ? "🏘️" : ["🥇", "🥈", "🥉"][i] || i + 1}</span><b>${esc(x.b)}</b><div class="imf-rb"><i></i></div><strong>${x.n}</strong></div>`).join("")}</div>
+  <p class="muted small" style="text-align:center;margin:12px 0 0">Mostramos só bairros com 3 ou mais atletas. Os demais ficam juntos em “Outros bairros”, para proteger a privacidade das crianças.</p>`;
+};
+Actions.imPick = (el) => imSelect(Number(el.dataset.i));
+Actions.imTab = (el) => { ui.imTab = el.dataset.t; const b = $("#pubImp"); if (!b) return; b.querySelectorAll(".imf-tabs button").forEach((x) => x.classList.toggle("on", x.dataset.t === ui.imTab)); $("#imCampo").hidden = ui.imTab !== "campo"; $("#imRank").hidden = ui.imTab !== "rank"; };
 /* ===================== GRÁFICOS DO CAIXA ===================== */
 VIEWS.cashCharts = {
   render() {
