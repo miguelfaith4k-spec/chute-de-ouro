@@ -7837,7 +7837,7 @@ VIEWS.tournaments = {
   render() {
     const l = tnList(), dir = Auth.isDir();
     return `<div class="toolbar"><span class="grow muted small">Torneios internos aparecem no site para todo mundo acompanhar. Só a diretoria lança placares.</span>${dir ? '<button class="btn btn-gold" data-action="tnNew">+ Novo torneio</button><button class="btn" data-action="x1New">⚔️ Novo X1</button>' : ""}</div>
-    ${[...l].reverse().map((t) => `<div class="card" style="margin-bottom:18px"><div class="toolbar"><h3 class="grow" style="margin:0">${esc(t.name)} <span class="tag">${t.open === false ? "RASCUNHO · " : ""}${t.x1 ? "X1 · " : ""}${t.format === "mata" ? "Mata-mata" : "Pontos corridos"}</span></h3>${dir ? `<button class="btn btn-xs ${t.open === false ? "btn-gold" : ""}" data-action="tnOpen" data-t="${t.id}">${t.open === false ? "🔓 Abrir campeonato" : "🔒 Ocultar do público"}</button>${t.format === "liga" ? `<button class="btn btn-xs" data-action="tnSort" data-t="${t.id}">🎲 Rodadas/sorteio</button><button class="btn btn-xs" data-action="tnGame" data-t="${t.id}">+ Jogo</button>` : ""}<button class="btn btn-xs" data-action="tnFee" data-t="${t.id}">💰 Inscrição</button><button class="btn btn-xs" data-action="tnRules" data-t="${t.id}">📜 Regulamento</button><button class="btn btn-xs" data-action="tnCfg" data-t="${t.id}">⚙️ Pontuação</button><button class="btn btn-xs btn-danger" data-action="tnDel" data-t="${t.id}">Excluir</button>` : ""}</div>${tnChampion(t) ? `<div class="tn-champ">Campeão: <b>${esc(tnChampion(t))}</b></div>` : ""}${tnHTML(t, dir)}</div>`).join("") || '<div class="empty">Nenhum torneio criado.</div>'}`;
+    ${[...l].reverse().map((t) => `<div class="card" style="margin-bottom:18px"><div class="toolbar"><h3 class="grow" style="margin:0">${esc(t.name)} <span class="tag">${t.open === false ? "RASCUNHO · " : ""}${t.x1 ? "X1 · " : ""}${t.format === "mata" ? "Mata-mata" : "Pontos corridos"}</span></h3>${dir ? `<button class="btn btn-xs ${t.open === false ? "btn-gold" : ""}" data-action="tnOpen" data-t="${t.id}">${t.open === false ? "🔓 Abrir campeonato" : "🔒 Ocultar do público"}</button>${t.format === "liga" ? `<button class="btn btn-xs" data-action="tnSort" data-t="${t.id}">🎲 Rodadas/sorteio</button><button class="btn btn-xs" data-action="tnGame" data-t="${t.id}">+ Jogo</button>` : ""}<button class="btn btn-xs" data-action="tnEdit" data-t="${t.id}">✏️ Editar</button><button class="btn btn-xs" data-action="tnTeams" data-t="${t.id}">👥 Times</button><button class="btn btn-xs" data-action="tnFee" data-t="${t.id}">💰 Inscrição</button><button class="btn btn-xs" data-action="tnRules" data-t="${t.id}">📜 Regulamento</button><button class="btn btn-xs" data-action="tnCfg" data-t="${t.id}">⚙️ Pontuação</button><button class="btn btn-xs btn-danger" data-action="tnDel" data-t="${t.id}">Excluir</button>` : ""}</div>${tnChampion(t) ? `<div class="tn-champ">Campeão: <b>${esc(tnChampion(t))}</b></div>` : ""}${tnHTML(t, dir)}</div>`).join("") || '<div class="empty">Nenhum torneio criado.</div>'}`;
   },
 };
 function tnLigaFx(ids, rounds, mode) {
@@ -9337,6 +9337,54 @@ Actions.nyWish = () => openForm({ title: "✨ Faça um pedido para " + nyYear(),
     const f = document.getElementById("nyFire"); if (f) f.click(); toast("🥂 Tim-tim! Feliz " + nyYear() + "!", "ok"); setTimeout(() => { busy = false; }, 1600);
   });
 })();
+
+/* ===================== TORNEIOS: editar nome, times e chaves ===================== */
+const tnHasScores = (t) => t.fx.some((m) => (m.sa !== null && m.sa !== undefined) || (m.sb !== null && m.sb !== undefined));
+const tnPut = async (t, patch) => { await tnSave(tnList().map((x) => (x.id === t.id ? Object.assign({}, x, patch) : x))); };
+const tnFind = (id) => tnList().find((x) => x.id === id);
+function tnTeamsOpen(id) {
+  const t = tnFind(id); if (!t) return closeModal();
+  openModal(`<h3 style="margin-bottom:6px">Times de “${esc(t.name)}”</h3><p class="muted small" style="margin-bottom:12px">${t.teams.length} times. Renomeie, remova ou adicione. ${t.format === "mata" ? "No mata-mata, adicionar ou remover refaz as chaves." : "Nos pontos corridos, o time novo ganha jogos contra os demais; ao remover, os jogos dele saem."}</p>
+  <div style="display:grid;gap:8px">${t.teams.map((m) => `<div class="toolbar" style="margin:0"><span class="grow"><b>${esc(m.name)}</b>${m.paid ? ' <span class="tag">pago</span>' : ""}</span><button class="btn btn-xs" data-action="tnTmRen" data-t="${t.id}" data-tm="${m.id}">✏️ Renomear</button><button class="btn btn-xs btn-danger" data-action="tnTmDel" data-t="${t.id}" data-tm="${m.id}">Remover</button></div>`).join("")}</div>
+  <div class="toolbar" style="margin-top:14px"><button class="btn btn-gold" data-action="tnTmAdd" data-t="${t.id}">+ Adicionar time</button><button class="btn" data-action="tnTmRedo" data-t="${t.id}">🎲 Refazer jogos/chaves</button></div>`, "lg");
+}
+const tnAfter = (id) => { renderView(); tnTeamsOpen(id); };
+Actions.tnTeams = (el) => { needDir(); tnTeamsOpen(el.dataset.t); };
+Actions.tnEdit = (el) => {
+  needDir(); const t = tnFind(el.dataset.t); if (!t) return;
+  openForm({ title: "Editar torneio", fields: [{ name: "name", label: "Nome do torneio", required: true, value: t.name, full: true }, { name: "date", label: "Data de criação", type: "date", value: t.created || "" }],
+    async onSubmit(v) { const name = String(v.name || "").trim().slice(0, 80); if (name.length < 2) throw new Error("Informe o nome."); await tnPut(t, { name, created: v.date || t.created }); closeModal(); toast("Torneio atualizado.", "ok"); renderView(); } });
+};
+Actions.tnTmRen = (el) => {
+  needDir(); const t = tnFind(el.dataset.t), m = t && t.teams.find((x) => x.id === el.dataset.tm); if (!m) return;
+  openForm({ title: "Renomear time", fields: [{ name: "name", label: "Nome do time", required: true, value: m.name, full: true }],
+    async onSubmit(v) { const name = String(v.name || "").trim().slice(0, 60); if (!name) throw new Error("Informe o nome."); if (t.teams.some((x) => x.id !== m.id && x.name.toLowerCase() === name.toLowerCase())) throw new Error("Já existe um time com esse nome."); await tnPut(t, { teams: t.teams.map((x) => (x.id === m.id ? Object.assign({}, x, { name }) : x)) }); toast("Time renomeado.", "ok"); renderView(); tnTeamsOpen(t.id); } });
+};
+Actions.tnTmAdd = (el) => {
+  needDir(); const t = tnFind(el.dataset.t); if (!t) return; if (t.teams.length >= 32) return toast("Limite de 32 times.", "err");
+  openForm({ title: "Adicionar time", fields: [{ name: "name", label: "Nome do time", required: true, value: "", full: true }],
+    async onSubmit(v) {
+      const name = String(v.name || "").trim().slice(0, 60); if (!name) throw new Error("Informe o nome."); if (t.teams.some((x) => x.name.toLowerCase() === name.toLowerCase())) throw new Error("Já existe um time com esse nome.");
+      if (t.format === "mata" && tnHasScores(t) && !(await confirmDialog("Adicionar um time refaz as chaves e apaga os placares já lançados. Continuar?"))) return;
+      const n = Math.max(0, ...t.teams.map((x) => Number(String(x.id).replace(/\D/g, "")) || 0)) + 1, nt = { id: "t" + n, name }, teams = [...t.teams, nt]; let fx;
+      if (t.format === "mata") fx = tnKnockout(teams.map((x) => x.id));
+      else { const mr = Math.max(-1, ...t.fx.map((g) => g.r)); fx = [...t.fx, ...t.teams.map((o, i) => ({ id: "g" + Date.now().toString(36) + i, r: mr + 1 + i, a: nt.id, b: o.id, sa: null, sb: null }))]; }
+      await tnPut(t, { teams, fx, rounds: t.format === "mata" ? undefined : Math.max(t.rounds || 0, ...fx.map((g) => g.r + 1)) }); toast("Time adicionado.", "ok"); renderView(); tnTeamsOpen(t.id);
+    } });
+};
+Actions.tnTmDel = async (el) => {
+  needDir(); const t = tnFind(el.dataset.t), m = t && t.teams.find((x) => x.id === el.dataset.tm); if (!m) return; if (t.teams.length <= 2) return toast("O torneio precisa de pelo menos 2 times.", "err");
+  const msg = t.format === "mata" ? `Remover “${m.name}”? As chaves serão refeitas${tnHasScores(t) ? " e os placares apagados" : ""}.` : `Remover “${m.name}” e os jogos dele?`;
+  if (!(await confirmDialog(msg))) return;
+  const teams = t.teams.filter((x) => x.id !== m.id), fx = t.format === "mata" ? tnKnockout(teams.map((x) => x.id)) : t.fx.filter((g) => g.a !== m.id && g.b !== m.id);
+  await tnPut(t, { teams, fx }); if (m.paid) await tnCashSync(Object.assign({}, t, { fee: null }), m); toast("Time removido.", "ok"); renderView(); tnTeamsOpen(t.id);
+};
+Actions.tnTmRedo = (el) => {
+  needDir(); const t = tnFind(el.dataset.t); if (!t) return;
+  openForm({ title: "Refazer jogos/chaves", intro: '<p class="small muted" style="margin-bottom:10px">Apaga os jogos atuais e os placares e monta tudo de novo com os times da lista.</p>', submit: "Refazer",
+    fields: [{ name: "mode", label: "Como montar", type: "select", options: [["sorteio", "🎲 Sortear"], ["ordem", "Na ordem da lista"], ...(t.format === "liga" ? [["manual", "✍️ Sem jogos (eu monto à mão)"]] : [])], value: "sorteio", full: true }],
+    async onSubmit(v) { const ids = t.teams.map((x) => x.id), fx = t.format === "mata" ? tnKnockout(v.mode === "sorteio" ? shuf(ids) : ids) : tnLigaFx(ids, t.rounds || 0, v.mode); await tnPut(t, { fx }); closeModal(); toast("Jogos refeitos.", "ok"); renderView(); tnTeamsOpen(t.id); } });
+};
 
 /* ===================== GRÁFICOS DO CAIXA ===================== */
 VIEWS.cashCharts = {
