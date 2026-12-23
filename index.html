@@ -8979,6 +8979,73 @@ Actions.bellOpen = () => {
 Actions.bellGo = (el) => { closeModal(); if (VIEWS[el.dataset.v]) Actions.nav({ dataset: { view: el.dataset.v } }); };
 setInterval(() => { try { if (Auth.me() && Auth.isDir() && !document.hidden) bellRender(); } catch (e) {} }, 60000);
 
+/* ===================== ANIVERSÁRIOS (cartão + sino) · META DO ANO ===================== */
+const mmdd = (iso) => String(iso || "").slice(5, 10);
+const ageOn = (birth) => { const b = String(birth || ""); if (!/^\d{4}-\d\d-\d\d$/.test(b)) return 0; const t = todayISO(); let n = Number(t.slice(0, 4)) - Number(b.slice(0, 4)); if (mmdd(t) < mmdd(b)) n--; return n; };
+function bdayToday() { const t = mmdd(todayISO()); return state.athletes.filter((a) => a.name && a.birth && mmdd(a.birth) === t); }
+function bdayNext(days) { const out = [], base = new Date(todayISO() + "T12:00:00"); for (let i = 1; i <= days; i++) { const d = new Date(base.getTime() + i * 864e5), k = String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); state.athletes.forEach((a) => { if (a.name && a.birth && mmdd(a.birth) === k) out.push({ a, i }); }); } return out; }
+function bdayCardHTML(title, big, text) { return `<div style="text-align:center;padding:6px 4px"><div style="font-size:64px;line-height:1.1">${big}</div><h2 style="margin:8px 0 4px">${title}</h2><p style="margin:0 0 16px;color:var(--muted)">${text}</p><button class="btn btn-gold" data-action="closeModal">Valeu! 💛</button></div>`; }
+function bdayCheck() {
+  try {
+    const me = Auth.me(); if (!me || ui.bdayShown) return; const t = todayISO(), key = (k) => `cdo_bd_${me.id}_${k}_${t}`; const seen = (k) => { try { return localStorage.getItem(key(k)); } catch (e) { return "1"; } }, mark = (k) => { try { localStorage.setItem(key(k), "1"); } catch (e) {} };
+    const kids = me.role === "atleta" ? [myAthlete()].filter(Boolean) : me.role === "responsavel" ? myKids() : [], mine = kids.filter((a) => a.birth && mmdd(a.birth) === mmdd(t));
+    let html = "";
+    if (mine.length && !seen("b")) { const a = mine[0], self = me.role === "atleta", n = ageOn(a.birth), first = a.name.split(" ")[0];
+      html = bdayCardHTML(self ? `Parabéns, ${esc(first)}!` : `Hoje é aniversário de ${esc(first)}!`, "🎂🎉", self ? `Hoje você completa <b>${n} anos</b>. O Chute de Ouro FC deseja um dia incrível, muita saúde, alegria e muitos gols! ⚽💛🖤` : `${esc(first)} completa <b>${n} anos</b> hoje. Parabéns de todo o Chute de Ouro FC para ele e para a família! ⚽💛🖤`); mark("b"); }
+    else { const f = String(clubCfg().founded || "2023-01-28"); if (mmdd(f) === mmdd(t) && !seen("c")) { const n = Number(t.slice(0, 4)) - Number(f.slice(0, 4)); if (n > 0) { html = bdayCardHTML("O Chute de Ouro faz " + n + (n === 1 ? " ano!" : " anos!"), "🏆🎈", "Obrigado a cada atleta, família, voluntário e apoiador que faz esta história. Vamos juntos por muitos anos! 💛🖤"); mark("c"); } } }
+    if (html) { ui.bdayShown = true; openModal(html); }
+  } catch (e) { console.warn("bdayCheck", e); }
+}
+{ const _oa = openApp; openApp = function () { const r = _oa.apply(this, arguments); setTimeout(bdayCheck, 800); return r; }; }
+{ const _bi = bellItems;
+  bellItems = function () {
+    const out = _bi.apply(this, arguments), day = new Date(todayISO() + "T00:00:00-03:00").toISOString(), hoje = bdayToday(), prox = bdayNext(7);
+    const nm = (a) => a.name.split(" ").slice(0, 2).join(" ");
+    if (hoje.length) out.push({ ts: day, ico: "🎂", t: "Aniversariante" + (hoje.length > 1 ? "s" : "") + " de hoje: " + hoje.map((a) => nm(a) + " (" + ageOn(a.birth) + ")").join(", "), x: "O cartão de parabéns aparece para o atleta ao entrar.", view: "highlights" });
+    if (prox.length) out.push({ ts: day, ico: "🎈", t: "Próximos aniversários (7 dias)", x: prox.slice(0, 6).map((p) => nm(p.a) + " em " + p.i + (p.i === 1 ? " dia" : " dias")).join(" · "), view: "highlights" });
+    return out.sort((a, b) => String(b.ts).localeCompare(String(a.ts))).slice(0, 50);
+  }; }
+
+/* ---- meta do ano ---- */
+const YG_IDEAS = ["Não faltar a nenhum treino", "Marcar 5 gols", "Melhorar o passe", "Trazer 2 amigos para o clube", "Ser convocado para os jogos", "Melhorar nas notas da escola"];
+const ygAll = (u) => ((u && u.data) || {}).yearGoals || {};
+const ygYear = () => String(new Date().getFullYear());
+function ygMine() { const me = Auth.me(); return ygAll(me)[ygYear()] || null; }
+VIEWS.myYear = {
+  render() {
+    const a = myAthlete(), y = ygYear(), g = ygMine(), mo = new Date().getMonth() + 1, canEdit = !g || mo === 1;
+    const past = Object.entries(ygAll(Auth.me())).filter(([k]) => k !== y).sort((p, q) => q[0].localeCompare(p[0]));
+    const st = a ? athStats(a, y) : null, amigos = a ? refCount(a.id) : 0;
+    const resTxt = { sim: "✅ Cumpri!", parte: "🟡 Cumpri em parte", nao: "💪 Não deu, ano que vem eu consigo" };
+    const sum = st ? `<div class="kpis"><div class="kpi"><small>Presenças</small><b>${st.p}</b></div><div class="kpi"><small>Frequência</small><b>${st.pct == null ? "—" : st.pct + "%"}</b></div><div class="kpi"><small>Jogos</small><b>${st.games}</b></div><div class="kpi"><small>Gols</small><b>${st.goals}</b></div><div class="kpi"><small>Amigos trazidos</small><b>${amigos}</b></div></div>` : "";
+    return `<div class="card gold" style="text-align:center"><div style="font-size:44px">🎯</div><h3 style="margin:6px 0">Minha meta de ${y}</h3>
+      ${g ? `<p style="font-size:1.15rem;margin:10px 0"><b>“${esc(g.t)}”</b></p><p class="small muted" style="margin:0 0 10px">Definida em ${fmtDate(g.at)}.</p>${g.res ? `<p><span class="tag ok">${resTxt[g.res] || ""}</span></p>` : ""}` : `<p class="muted small" style="margin:0 0 12px">Escolha uma meta para o ano. Em dezembro você vê como foi o seu ano e conta se conseguiu.</p>`}
+      ${canEdit ? `<div class="pill-row" style="justify-content:center;margin:10px 0">${YG_IDEAS.map((t) => `<button class="chip" data-action="ygIdea" data-t="${esc(t)}">${esc(t)}</button>`).join("")}</div><button class="btn btn-gold" data-action="ygSet">${g ? "✏️ Trocar a meta (só em janeiro)" : "🎯 Definir minha meta"}</button>` : ""}
+    </div>
+    ${g && mo >= 11 && !g.res ? `<div class="card" style="margin-top:14px;text-align:center"><b>Chegou a hora de olhar para trás</b><p class="small muted">E aí, como foi com a sua meta?</p><div class="pill-row" style="justify-content:center"><button class="btn btn-sm btn-gold" data-action="ygRes" data-r="sim">✅ Cumpri!</button><button class="btn btn-sm" data-action="ygRes" data-r="parte">🟡 Em parte</button><button class="btn btn-sm" data-action="ygRes" data-r="nao">💪 Não deu</button></div></div>` : ""}
+    ${st ? `<div class="card" style="margin-top:14px"><h3 style="margin:0 0 10px">📊 Como está o meu ${y}</h3>${sum}${st.best >= 3 ? `<p class="small" style="margin:10px 0 0">🔥 Sua maior sequência: <b>${st.best}</b> presenças seguidas.</p>` : ""}</div>` : ""}
+    ${past.length ? `<div class="card" style="margin-top:14px"><h3 style="margin:0 0 8px">Anos anteriores</h3>${past.map(([k, v]) => `<div class="small" style="margin:6px 0"><b>${esc(k)}:</b> ${esc(v.t)} ${v.res ? "· " + (resTxt[v.res] || "") : ""}</div>`).join("")}</div>` : ""}`;
+  },
+};
+async function ygSave(patch) { const me = Auth.me(), y = ygYear(), all = Object.assign({}, ygAll(me)); all[y] = Object.assign({}, all[y] || {}, patch); await saveMyUserData({ yearGoals: all }); }
+Actions.ygIdea = (el) => { Actions.ygSet(el, el.dataset.t); };
+Actions.ygSet = (el, pre) => {
+  const g = ygMine();
+  openForm({ title: "Minha meta de " + ygYear(), intro: '<p class="small muted">Uma frase curta, que você consiga acompanhar. Só dá para trocar em janeiro.</p>', fields: [{ name: "t", label: "Minha meta", required: true, value: pre || (g && g.t) || "", full: true, placeholder: "Ex.: Não faltar a nenhum treino" }],
+    async onSubmit(v) { const t = String(v.t || "").trim().slice(0, 100); if (t.length < 4) throw new Error("Escreva a meta com pelo menos 4 letras."); await ygSave({ t, at: g ? g.at : todayISO() }); closeModal(); toast("Meta salva! Boa sorte! 🎯", "ok"); renderView(); } });
+};
+Actions.ygRes = async (el) => { const r = el.dataset.r; if (!["sim", "parte", "nao"].includes(r)) return; await ygSave({ res: r }); toast("Resposta registrada. Obrigado!", "ok"); renderView(); };
+VIEWS.yearGoals = {
+  render() {
+    needStaff(); const y = ygYear(), ath = state.athletes.filter((a) => a.userId), rows = ath.map((a) => ({ a, g: ygAll(state.users.find((u) => u.id === a.userId))[y] })).sort((p, q) => norm(p.a.name).localeCompare(norm(q.a.name))), n = rows.filter((r) => r.g).length;
+    const rl = { sim: "✅ cumpriu", parte: "🟡 em parte", nao: "💪 não deu" };
+    return `<div class="alert info small" style="margin-bottom:12px">Metas que os atletas escolheram para ${y}: <b>${n} de ${rows.length}</b> com acesso ao site. Em janeiro eles definem, e a partir de novembro contam como foi.</div>
+    <div class="list">${rows.map((r) => `<div class="item"><div style="flex:1"><b>${esc(r.a.name)}</b><div class="small ${r.g ? "" : "muted"}">${r.g ? "🎯 " + esc(r.g.t) : "ainda sem meta"}</div></div>${r.g && r.g.res ? `<span class="tag ok">${rl[r.g.res]}</span>` : ""}</div>`).join("") || '<div class="empty">Nenhum atleta com acesso.</div>'}</div>`;
+  },
+};
+{ const ad = (r, it, after, group) => { const m = MENUS[r]; if (m && !m.some((x) => x[0] === it[0])) { const i = m.findIndex((x) => x[0] === after); m.splice(i >= 0 ? i + 1 : m.length, 0, it); } const g = (MENU_GROUPS[r] || []).find((x) => x[0] === group); if (g && !g[2].includes(it[0])) g[2].push(it[0]); };
+  ad("atleta", ["myYear", "🎯", "Minha meta do ano"], "journey"); ad("diretoria", ["yearGoals", "🎯", "Metas do ano dos atletas"], "evolution", "atleta"); ad("comissao", ["yearGoals", "🎯", "Metas do ano dos atletas"], "evolution", "atleta"); }
+
 /* ===================== GRÁFICOS DO CAIXA ===================== */
 VIEWS.cashCharts = {
   render() {
