@@ -738,6 +738,22 @@ body:has(#app:not([hidden])) .snow,body:has(#app:not([hidden])) #xmasLights{disp
 .pod-b{width:100%;display:flex;align-items:flex-start;justify-content:center;border-radius:10px 10px 0 0;font-size:26px;padding-top:6px;background:linear-gradient(180deg,rgba(212,175,55,.35),rgba(212,175,55,.08));border:1px solid rgba(212,175,55,.4);border-bottom:0}
 .pod-prize{margin-top:14px;padding:12px;border:1px dashed rgba(212,175,55,.5);border-radius:12px;background:var(--gold-soft);text-align:center;display:grid;gap:4px}
 .pod-c.p1 .pod-b{height:96px}.pod-c.p2 .pod-b{height:70px}.pod-c.p3 .pod-b{height:52px}
+.hatw{position:relative;display:inline-block;line-height:0;vertical-align:middle}.hatw .avatar{box-shadow:0 0 0 2px #f6d77a,0 0 14px rgba(246,215,122,.55)}
+.hat{position:absolute;left:50%;top:calc(var(--hw,30px)*-.78);width:var(--hw,30px);height:calc(var(--hw,30px)*1.1);transform:translateX(-50%) rotate(14deg);pointer-events:none;z-index:4;filter:drop-shadow(0 2px 2px rgba(0,0,0,.5))}
+.hat::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(150deg,#ef4444 0 5px,#fde047 5px 10px,#38bdf8 10px 15px);clip-path:polygon(50% 0,100% 100%,0 100%)}
+.hat b{position:absolute;left:50%;top:-12%;width:30%;aspect-ratio:1;margin-left:-15%;border-radius:50%;background:#fff;box-shadow:0 0 0 1px #f59e0b}
+.bdx{position:relative;overflow:hidden;border-radius:14px}.cf{position:absolute;top:-16px;width:8px;height:13px;opacity:.9;animation:bdfall var(--d,4s) linear var(--dl,0s) infinite;z-index:0}
+.bln{position:absolute;bottom:-44px;font-size:28px;animation:bdrise var(--d,6s) ease-in var(--dl,0s) infinite;z-index:0;opacity:.95}
+@keyframes bdfall{0%{transform:translateY(0) rotate(0)}100%{transform:translateY(520px) rotate(720deg)}}
+@keyframes bdrise{0%{transform:translateY(0) rotate(-6deg)}50%{transform:translateY(-240px) rotate(6deg)}100%{transform:translateY(-520px) rotate(-6deg)}}
+@keyframes bdshine{to{background-position:200% 0}}@keyframes bdpop{0%{transform:scale(.6);opacity:0}70%{transform:scale(1.08)}100%{transform:scale(1);opacity:1}}
+.bd-hero{position:relative;z-index:2;text-align:center;padding:34px 14px 18px;animation:bdpop .6s ease both}.bd-hero .hatw{margin:26px 0 6px}.bd-hero .avatar{box-shadow:0 0 0 4px #f6d77a,0 0 26px rgba(246,215,122,.7)}
+.bd-ttl{margin:12px 0 6px;font-size:1.7rem;background:linear-gradient(90deg,#f6d77a,#fff,#f59e0b,#f6d77a);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:bdshine 3s linear infinite}
+.bd-pill{display:inline-block;margin:2px 0 8px;padding:6px 16px;border-radius:99px;background:linear-gradient(135deg,#f6d77a,#f59e0b);color:#111;font-weight:900}.bd-txt{margin:0 0 16px;color:var(--muted)}
+.bd-banner{position:relative;overflow:hidden;margin-bottom:14px;border-radius:16px;border:1px solid var(--gold);background:linear-gradient(120deg,rgba(246,215,122,.22),rgba(239,68,68,.14),rgba(56,189,248,.14))}
+.bd-b-in{position:relative;z-index:2;display:flex;align-items:center;gap:14px;padding:22px 16px 14px}.bd-b-in .hatw{margin-top:14px}
+.bd-card.hoje .hat{--hw:34px;top:2px;z-index:3}.bd-card.hoje .bd-ph{margin-top:12px}
+@media (prefers-reduced-motion:reduce){.cf,.bln,.bd-ttl,.bd-hero{animation:none}.cf{top:20px}.bln{bottom:20px}}
 /* eleição */
 .el-t{margin:0 0 10px;font-size:1.25rem}
 .el-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px}
@@ -7356,7 +7372,7 @@ function renderPubBday() {
   for (const t of state.team) if (t.birth) items.push({ name: t.name, photo: t.photo, date: t.birth, tag: t.role || t.group || "Equipe" });
   const out = items.map((i) => ({ i, b: nextBirthday(i.date) })).filter((o) => o.b && o.b.days <= 30 && o.b.turns > 0).sort((a, b) => a.b.days - b.b.days || a.i.name.localeCompare(b.i.name, "pt-BR"));
   sec.hidden = !out.length;
-  box.innerHTML = out.length ? `<div class="bd-grid">${out.map(({ i, b }) => `<article class="bd-card ${b.days === 0 ? "hoje" : ""}"><div class="bd-ph">${i.photo ? `<img src="${esc(i.photo)}" alt="${esc(i.name)}" loading="lazy" data-fallback="hide">` : esc(initials(i.name))}</div><b>${esc(i.name)}</b><span class="bd-age">${b.days === 0 ? "Faz" : "Fará"} ${b.turns} anos</span><small>${esc(i.tag)}</small><small>${b.days === 0 ? "É hoje!" : b.days === 1 ? "Amanhã" : "Dia " + i.date.slice(8, 10) + "/" + i.date.slice(5, 7)}</small></article>`).join("")}</div>` : "";
+  box.innerHTML = out.length ? `<div class="bd-grid">${out.map(({ i, b }) => `<article class="bd-card ${b.days === 0 ? "hoje" : ""}">${b.days === 0 ? '<i class="hat"><b></b></i>' : ""}<div class="bd-ph">${i.photo ? `<img src="${esc(i.photo)}" alt="${esc(i.name)}" loading="lazy" data-fallback="hide">` : esc(initials(i.name))}</div><b>${esc(i.name)}</b><span class="bd-age">${b.days === 0 ? "Faz" : "Fará"} ${b.turns} anos</span><small>${esc(i.tag)}</small><small>${b.days === 0 ? "É hoje!" : b.days === 1 ? "Amanhã" : "Dia " + i.date.slice(8, 10) + "/" + i.date.slice(5, 7)}</small></article>`).join("")}</div>` : "";
 }
 { const _rp2 = renderPublic; renderPublic = function () { _rp2(); renderPubBday(); }; }
 
@@ -8328,7 +8344,7 @@ function bdayGreet() {
     break;
   }
 }
-{ const _oa9 = openApp; openApp = function () { const r = _oa9.apply(this, arguments); try { bdayGreet(); } catch (e) { } return r; }; }
+/* bdayGreet antigo substituído pela festa de aniversário (bdayCheck) */
 /* ===================== DICAS DE NUTRIÇÃO (área do atleta) ===================== */
 const NU_DEF = [
   ["💧", "Beba água o dia todo", "Não espere sentir sede. Leve uma garrafinha para o treino e beba aos poucos, antes, durante e depois."],
@@ -8985,17 +9001,49 @@ const ageOn = (birth) => { const b = String(birth || ""); if (!/^\d{4}-\d\d-\d\d
 function bdayToday() { const t = mmdd(todayISO()); return state.athletes.filter((a) => a.name && a.birth && mmdd(a.birth) === t); }
 function bdayNext(days) { const out = [], base = new Date(todayISO() + "T12:00:00"); for (let i = 1; i <= days; i++) { const d = new Date(base.getTime() + i * 864e5), k = String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); state.athletes.forEach((a) => { if (a.name && a.birth && mmdd(a.birth) === k) out.push({ a, i }); }); } return out; }
 function bdayCardHTML(title, big, text) { return `<div style="text-align:center;padding:6px 4px"><div style="font-size:64px;line-height:1.1">${big}</div><h2 style="margin:8px 0 4px">${title}</h2><p style="margin:0 0 16px;color:var(--muted)">${text}</p><button class="btn btn-gold" data-action="closeModal">Valeu! 💛</button></div>`; }
+/* ---- festa de aniversário: confete, chapéu, balões ---- */
+function bdSet() {
+  const k = todayISO() + "|" + state.athletes.length + "|" + state.team.length + "|" + state.users.length;
+  if (ui._bdk !== k) {
+    ui._bdk = k; const t = mmdd(todayISO()), s = new Set();
+    state.athletes.forEach((a) => { if (a.name && a.birth && mmdd(a.birth) === t) { s.add(norm(a.name)); const u = a.userId && state.users.find((x) => x.id === a.userId); if (u && u.name) s.add(norm(u.name)); } });
+    state.team.forEach((p) => { if (p.name && p.birth && mmdd(p.birth) === t) s.add(norm(p.name)); });
+    ui._bds = s;
+  }
+  return ui._bds;
+}
+function meBday() {
+  const me = Auth.me(); if (!me) return null; const t = mmdd(todayISO());
+  const a = me.role === "atleta" ? state.athletes.find((x) => x.userId === me.id) : null;
+  if (a && a.birth && mmdd(a.birth) === t) return { name: a.name, birth: a.birth, photo: a.photo || "" };
+  const p = state.team.find((x) => x.birth && mmdd(x.birth) === t && norm(x.name) === norm(me.name)); return p ? { name: p.name, birth: p.birth, photo: p.photo || (me.data || {}).photo || "" } : null;
+}
+{ const _av = avatar; avatar = function (name, photo, size) { const h = _av.apply(this, arguments); try { if ((size || 40) >= 30 && bdSet().has(norm(name))) return `<span class="hatw" style="--hw:${Math.round((size || 40) * 0.58)}px">${h}<i class="hat"><b></b></i></span>`; } catch (e) {} return h; }; }
+function confettiHTML(n, balloons) {
+  const cols = ["#f6d77a", "#ef4444", "#38bdf8", "#22c55e", "#f59e0b", "#ffffff", "#a78bfa"]; let h = "";
+  for (let i = 0; i < n; i++) h += `<i class="cf" style="left:${Math.round(Math.random() * 100)}%;background:${cols[i % cols.length]};--d:${(3 + Math.random() * 3).toFixed(1)}s;--dl:${(Math.random() * 3).toFixed(1)}s;border-radius:${i % 3 ? "2px" : "50%"}"></i>`;
+  for (let i = 0; i < (balloons || 0); i++) h += `<span class="bln" style="left:${8 + i * (84 / Math.max(1, balloons - 1 || 1))}%;--d:${(5 + Math.random() * 3).toFixed(1)}s;--dl:${(i * 0.6).toFixed(1)}s">${["🎈", "🎈", "🎉", "🎈"][i % 4]}</span>`;
+  return h;
+}
+function bdayPartyHTML(hero, title, text, pill, wa) { return `<div class="bdx">${confettiHTML(46, 5)}<div class="bd-hero">${hero}<h2 class="bd-ttl">${title}</h2>${pill ? `<div class="bd-pill">${pill}</div>` : ""}<p class="bd-txt">${text}</p><div class="pill-row" style="justify-content:center">${wa ? `<a class="btn" target="_blank" rel="noopener" href="${wa}">📲 Compartilhar</a>` : ""}<button class="btn btn-gold" data-action="closeModal">Valeu! 💛</button></div></div></div>`; }
+function bdayBannerHTML(items) { return items.map((x) => `<div class="bd-banner"><div class="bdx" style="position:absolute;inset:0">${confettiHTML(22, 0)}</div><div class="bd-b-in">${x.photo !== undefined ? `<div style="flex:none">${avatar(x.name, x.photo, 64)}</div>` : ""}<div><b>🎂 ${esc(x.t)}</b><div class="small">${esc(x.x)}</div></div></div></div>`).join(""); }
 function bdayCheck() {
   try {
     const me = Auth.me(); if (!me || ui.bdayShown) return; const t = todayISO(), key = (k) => `cdo_bd_${me.id}_${k}_${t}`; const seen = (k) => { try { return localStorage.getItem(key(k)); } catch (e) { return "1"; } }, mark = (k) => { try { localStorage.setItem(key(k), "1"); } catch (e) {} };
-    const kids = me.role === "atleta" ? [myAthlete()].filter(Boolean) : me.role === "responsavel" ? myKids() : [], mine = kids.filter((a) => a.birth && mmdd(a.birth) === mmdd(t));
-    let html = "";
-    if (mine.length && !seen("b")) { const a = mine[0], self = me.role === "atleta", n = ageOn(a.birth), first = a.name.split(" ")[0];
-      html = bdayCardHTML(self ? `Parabéns, ${esc(first)}!` : `Hoje é aniversário de ${esc(first)}!`, "🎂🎉", self ? `Hoje você completa <b>${n} anos</b>. O Chute de Ouro FC deseja um dia incrível, muita saúde, alegria e muitos gols! ⚽💛🖤` : `${esc(first)} completa <b>${n} anos</b> hoje. Parabéns de todo o Chute de Ouro FC para ele e para a família! ⚽💛🖤`); mark("b"); }
-    else { const f = String(clubCfg().founded || "2023-01-28"); if (mmdd(f) === mmdd(t) && !seen("c")) { const n = Number(t.slice(0, 4)) - Number(f.slice(0, 4)); if (n > 0) { html = bdayCardHTML("O Chute de Ouro faz " + n + (n === 1 ? " ano!" : " anos!"), "🏆🎈", "Obrigado a cada atleta, família, voluntário e apoiador que faz esta história. Vamos juntos por muitos anos! 💛🖤"); mark("c"); } } }
+    let html = "", mine = meBday(), kid = null;
+    if (!mine && me.role === "responsavel") { kid = myKids().find((a) => a.birth && mmdd(a.birth) === mmdd(t)); }
+    if (mine && !seen("b")) { const n = ageOn(mine.birth), first = mine.name.split(" ")[0];
+      html = bdayPartyHTML(avatar(mine.name, mine.photo, 104), `Parabéns, ${esc(first)}!`, "O Chute de Ouro FC deseja um dia incrível, muita saúde, alegria e muitos gols! ⚽💛🖤", `🎂 ${n} anos hoje!`, "https://wa.me/?text=" + encodeURIComponent(`🎂 Hoje faço ${n} anos! Obrigado, Chute de Ouro FC! ⚽💛`)); mark("b"); }
+    else if (kid && !seen("b")) { const n = ageOn(kid.birth), first = kid.name.split(" ")[0];
+      html = bdayPartyHTML(avatar(kid.name, kid.photo, 104), `Hoje é aniversário de ${esc(first)}!`, "Parabéns de todo o Chute de Ouro FC para ele e para a família! ⚽💛🖤", `🎂 ${n} anos hoje!`, "https://wa.me/?text=" + encodeURIComponent(`🎂 Hoje ${first} faz ${n} anos! Obrigado, Chute de Ouro FC! ⚽💛`)); mark("b"); }
+    else { const f = String(clubCfg().founded || "2023-01-28"); if (mmdd(f) === mmdd(t) && !seen("c")) { const n = Number(t.slice(0, 4)) - Number(f.slice(0, 4)); if (n > 0) { html = bdayPartyHTML('<div style="font-size:70px;line-height:1.1">🏆🎈</div>', "O Chute de Ouro faz " + n + (n === 1 ? " ano!" : " anos!"), "Obrigado a cada atleta, família, voluntário e apoiador que faz esta história. Vamos juntos por muitos anos! 💛🖤", ""); mark("c"); } } }
     if (html) { ui.bdayShown = true; openModal(html); }
   } catch (e) { console.warn("bdayCheck", e); }
 }
+{ const _pr = VIEWS.profile.render;
+  VIEWS.profile.render = function () { const h = _pr.apply(this, arguments), m = meBday(); return m ? bdayBannerHTML([{ name: m.name, photo: m.photo, t: `Hoje é o seu dia, ${m.name.split(" ")[0]}!`, x: `Feliz aniversário! ${ageOn(m.birth)} anos de muita energia. O perfil fica de aniversariante por 24 horas. 🥳` }]) + h : h; }; }
+{ const _ma = VIEWS.myathletes && VIEWS.myathletes.render;
+  if (_ma) VIEWS.myathletes.render = function () { const h = _ma.apply(this, arguments), t = mmdd(todayISO()), k = myKids().filter((a) => a.birth && mmdd(a.birth) === t); return k.length ? bdayBannerHTML(k.map((a) => ({ name: a.name, photo: a.photo || "", t: `Hoje é aniversário de ${a.name.split(" ")[0]}!`, x: `${ageOn(a.birth)} anos. Parabéns à família toda! 🥳` }))) + h : h; }; }
 { const _oa = openApp; openApp = function () { const r = _oa.apply(this, arguments); setTimeout(bdayCheck, 800); return r; }; }
 { const _bi = bellItems;
   bellItems = function () {
