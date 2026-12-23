@@ -9345,8 +9345,8 @@ const tnFind = (id) => tnList().find((x) => x.id === id);
 function tnTeamsOpen(id) {
   const t = tnFind(id); if (!t) return closeModal();
   openModal(`<h3 style="margin-bottom:6px">Times de “${esc(t.name)}”</h3><p class="muted small" style="margin-bottom:12px">${t.teams.length} times. Renomeie, remova ou adicione. ${t.format === "mata" ? "No mata-mata, adicionar ou remover refaz as chaves." : "Nos pontos corridos, o time novo ganha jogos contra os demais; ao remover, os jogos dele saem."}</p>
-  <div style="display:grid;gap:8px">${t.teams.map((m) => `<div class="toolbar" style="margin:0"><span class="grow"><b>${esc(m.name)}</b>${m.paid ? ' <span class="tag">pago</span>' : ""}</span><button class="btn btn-xs" data-action="tnTmRen" data-t="${t.id}" data-tm="${m.id}">✏️ Renomear</button><button class="btn btn-xs btn-danger" data-action="tnTmDel" data-t="${t.id}" data-tm="${m.id}">Remover</button></div>`).join("")}</div>
-  <div class="toolbar" style="margin-top:14px"><button class="btn btn-gold" data-action="tnTmAdd" data-t="${t.id}">+ Adicionar time</button><button class="btn" data-action="tnTmRedo" data-t="${t.id}">🎲 Refazer jogos/chaves</button></div>`, "lg");
+  <div style="display:grid;gap:8px">${t.teams.map((m) => `<div style="display:flex;align-items:center;gap:6px;flex-wrap:nowrap;padding:6px 0;border-bottom:1px solid var(--line)"><span class="grow" style="min-width:0;overflow-wrap:anywhere"><b>${esc(m.name)}</b>${m.paid ? ' <span class="tag">pago</span>' : ""}</span><button class="btn btn-xs" data-action="tnTmRen" data-t="${t.id}" data-tm="${m.id}" style="width:auto;flex:none">✏️</button><button class="btn btn-xs btn-danger" data-action="tnTmDel" data-t="${t.id}" data-tm="${m.id}" style="width:auto;flex:none">🗑 Remover</button></div>`).join("")}</div>
+  <div class="toolbar" style="margin-top:14px"><button class="btn btn-gold" data-action="tnTmAdd" data-t="${t.id}">+ Adicionar time</button><button class="btn" data-action="tnTmRedo" data-t="${t.id}">🎲 Refazer jogos/chaves</button></div>`, "wide");
 }
 const tnAfter = (id) => { renderView(); tnTeamsOpen(id); };
 Actions.tnTeams = (el) => { needDir(); tnTeamsOpen(el.dataset.t); };
