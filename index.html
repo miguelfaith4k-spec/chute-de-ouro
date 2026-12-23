@@ -6990,6 +6990,8 @@ Actions.tsInit = () => {
    Quem vê: o próprio atleta, o responsável vinculado e a diretoria. A comissão e o público NÃO veem (regra no banco: tabela school_reports). */
 const SC_ROLES = ["atleta", "responsavel", "diretoria"];
 const scBim = (n) => `${n}º bimestre`;
+const SC_ST = [["analise", "🕐 Em análise", "warn"], ["aprovado", "✅ Aprovado", "ok"], ["recuperacao", "📝 Em recuperação", ""], ["reprovado", "❌ Reprovado", "bad"]];
+const scSt = (c) => SC_ST.find((x) => x[0] === (c.status || "analise")) || SC_ST[0];
 const scMine = () => visibleAthletes();
 const scAll = () => [...(state.schoolcards || [])].sort((a, b) => (Number(b.year) - Number(a.year)) || (Number(b.bim) - Number(a.bim)));
 VIEWS.schoolcards = {
@@ -6997,10 +6999,11 @@ VIEWS.schoolcards = {
     const role = Auth.role(); if (!SC_ROLES.includes(role)) throw new Error("Sem permissão.");
     const ath = role === "diretoria" ? [...state.athletes].sort((a, b) => norm(a.name).localeCompare(norm(b.name))) : scMine();
     const mine = role === "atleta", cards = scAll();
-    const card = (c) => `<div class="item" style="gap:12px;align-items:center"><img src="${esc(c.photo)}" alt="" style="width:74px;height:74px;object-fit:cover;border-radius:10px;cursor:pointer;background:#111" data-action="scView" data-id="${esc(c.id)}"><div style="flex:1;min-width:0"><b>${scBim(c.bim)} · ${esc(c.year)}</b><div class="small muted">Enviado em ${fmtDate(String(c.sentAt || "").slice(0, 10))}${c.note ? " · “" + esc(c.note) + "”" : ""}</div></div><div class="row-actions"><button class="btn btn-xs" data-action="scView" data-id="${esc(c.id)}">Ver</button>${mine || role === "diretoria" ? `<button class="btn btn-xs btn-danger" data-action="scDel" data-id="${esc(c.id)}">Apagar</button>` : ""}</div></div>`;
-    const blocks = ath.map((a) => { const l = cards.filter((c) => c.athleteId === a.id); return role === "diretoria" && !l.length ? "" : `<h4 style="margin:16px 0 8px">${esc(a.name)}</h4><div class="list">${l.map(card).join("") || '<div class="muted small">Nenhum boletim enviado ainda.</div>'}</div>`; }).join("");
+    const card = (c) => `<div class="item" style="gap:12px;align-items:center"><img src="${esc(c.photo)}" alt="" style="width:74px;height:74px;object-fit:cover;border-radius:10px;cursor:pointer;background:#111" data-action="scView" data-id="${esc(c.id)}"><div style="flex:1;min-width:0"><b>${scBim(c.bim)} · ${esc(c.year)}</b> <span class="tag ${scSt(c)[2]}">${scSt(c)[1]}</span><div class="small muted">Enviado em ${fmtDate(String(c.sentAt || "").slice(0, 10))}${c.note ? " · “" + esc(c.note) + "”" : ""}</div>${c.review ? `<div class="small" style="margin-top:3px">🏫 Diretoria: ${esc(c.review)}</div>` : ""}</div><div class="row-actions">${role === "diretoria" ? `<button class="btn btn-xs btn-gold" data-action="scStatus" data-id="${esc(c.id)}">Situação</button>` : ""}<button class="btn btn-xs" data-action="scView" data-id="${esc(c.id)}">Ver</button>${mine || role === "diretoria" ? `<button class="btn btn-xs btn-danger" data-action="scDel" data-id="${esc(c.id)}">Apagar</button>` : ""}</div></div>`;
+    const fl = ui.scF || "", blocks = ath.map((a) => { const l = cards.filter((c) => c.athleteId === a.id && (!fl || (c.status || "analise") === fl)); return role === "diretoria" && !l.length ? "" : `<h4 style="margin:16px 0 8px">${esc(a.name)}</h4><div class="list">${l.map(card).join("") || '<div class="muted small">Nenhum boletim enviado ainda.</div>'}</div>`; }).join("");
     const intro = mine ? "Envie a foto do seu boletim escolar no fim de cada bimestre. Só você, seu responsável e a diretoria veem." : role === "responsavel" ? "Boletins escolares enviados pelos atletas que você acompanha. Só você e a diretoria veem." : "Boletins escolares enviados pelos atletas. Só a diretoria, o atleta e o responsável veem. A comissão não tem acesso.";
-    return `<div class="toolbar"><div class="alert info small" style="flex:1;margin:0">🎒 ${intro}</div>${mine && ath.length ? '<button class="btn btn-gold" data-action="scNew">📸 Enviar boletim</button>' : ""}</div>${blocks || '<div class="empty">Nenhum atleta vinculado.</div>'}${role === "diretoria" && !cards.length ? '<div class="empty">Ninguém enviou boletim ainda.</div>' : ""}`;
+    const cnt = (k) => cards.filter((c) => (c.status || "analise") === k).length, chips = role === "diretoria" && cards.length ? `<div class="chips" style="margin-bottom:12px"><button class="chip ${fl ? "" : "on"}" data-action="scFilter" data-f="">Todos (${cards.length})</button>${SC_ST.map((x) => `<button class="chip ${fl === x[0] ? "on" : ""}" data-action="scFilter" data-f="${x[0]}">${x[1]} (${cnt(x[0])})</button>`).join("")}</div>` : "";
+    return `${chips}<div class="toolbar"><div class="alert info small" style="flex:1;margin:0">🎒 ${intro}</div>${mine && ath.length ? '<button class="btn btn-gold" data-action="scNew">📸 Enviar boletim</button>' : ""}</div>${blocks || '<div class="empty">Nenhum atleta vinculado.</div>'}${role === "diretoria" && !cards.length ? '<div class="empty">Ninguém enviou boletim ainda.</div>' : ""}`;
   },
 };
 Actions.scNew = () => {
@@ -7015,6 +7018,13 @@ Actions.scNew = () => {
 Actions.scView = (el) => {
   const c = Store.get("schoolcards", el.dataset.id); if (!c) return;
   openModal(`<div class="modal-head"><div><h3>${scBim(c.bim)} · ${esc(c.year)}</h3><small class="muted">${esc(c.athleteName || "")}</small></div></div><img src="${esc(c.photo)}" alt="Boletim" style="width:100%;border-radius:10px;background:#111"><div class="form-actions"><a class="btn" href="${esc(c.photo)}" download="boletim-${esc(c.year)}-${esc(c.bim)}.jpg">⬇️ Baixar</a><button class="btn btn-gold" data-action="closeModal">Fechar</button></div>`, "");
+};
+Actions.scFilter = (el) => { ui.scF = el.dataset.f || ""; renderView(); };
+Actions.scStatus = (el) => {
+  if (Auth.role() !== "diretoria") return toast("Só a diretoria define a situação.", "err"); const c = Store.get("schoolcards", el.dataset.id); if (!c) return;
+  openForm({ title: `${c.athleteName || "Atleta"} · ${scBim(c.bim)} de ${c.year}`, intro: '<p class="small muted" style="margin-bottom:10px">Defina a situação depois de conferir o boletim. O atleta e o responsável veem a situação e o recado.</p>', fields: [
+    { name: "status", label: "Situação", type: "select", options: SC_ST.map((x) => [x[0], x[1]]), value: c.status || "analise" }, { name: "review", label: "Recado da diretoria (opcional)", type: "textarea", value: c.review || "", full: true }],
+    async onSubmit(v) { await Store.save("schoolcards", Object.assign({}, c, { status: v.status, review: String(v.review || "").trim().slice(0, 200), statusAt: nowISO(), statusBy: Auth.me().name }), { silent: true }); closeModal(); toast("Situação salva.", "ok"); renderView(); } });
 };
 Actions.scDel = async (el) => {
   const c = Store.get("schoolcards", el.dataset.id); if (!c) return; const r = Auth.role();
@@ -9014,6 +9024,7 @@ function bellItems() {
   state.uniforms.forEach((u) => add(u.createdAt, "👕", `Novo pedido na loja #${u.seq || ""}`, [u.name || u.customer || u.buyer || "", u.status === "novo" ? "novo" : u.status || ""].filter(Boolean).join(" · "), "shop"));
   state.contacts.forEach((c) => add(c.createdAt, "💬", "Mensagem/ocorrência registrada", [c.subject, c.title].filter(Boolean).join(" · "), "contacts"));
   state.users.forEach((u) => { if (u.role === "diretoria" || u.role === "comissao") add(u.createdAt, "🔑", "Novo acesso da equipe: " + (u.name || ""), ROLE_LABEL[u.role] || "", "users"); });
+  (state.schoolcards || []).forEach((c) => add(c.sentAt || c.createdAt, "🎒", `Novo boletim: ${c.athleteName || "atleta"}`, `${scBim(c.bim)} de ${c.year} · ${scSt(c)[1]}`, "schoolcards"));
   return out.sort((a, b) => String(b.ts).localeCompare(String(a.ts))).slice(0, 50);
 }
 const bellUnread = () => { const s = bellSeen(); return bellItems().filter((x) => x.ts > s).length; };
