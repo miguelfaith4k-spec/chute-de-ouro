@@ -835,6 +835,54 @@ html.th-anonovo #nyfab{display:block;position:fixed;left:8px;bottom:8px;width:56
 body:has(#app:not([hidden])) #nyfab,body:has(#app:not([hidden])) .nyw{display:none!important}
 @media (min-width:900px){html.th-anonovo #nyfab{left:14px;bottom:12px}}
 @media (prefers-reduced-motion:reduce){.xp-sleigh,.xp-lights,.xp-t,.nyc-st,#nyfab,.nyc-in h3,.xp-santa,html.th-anonovo .hero-logo{animation:none!important}.xp-sleigh{display:none}}
+/* ===== visual profissional: camada premium (v125) ===== */
+#cdoProg{position:fixed;left:0;top:0;height:3px;width:0;z-index:1001;background:linear-gradient(90deg,#8a6d0a,#f6d77a,#d4af37);box-shadow:0 0 10px rgba(246,215,122,.6);pointer-events:none}
+.topbar{background:rgba(8,8,10,.78)!important;border-bottom:1px solid rgba(212,175,55,.22)!important;-webkit-backdrop-filter:saturate(1.4) blur(14px);backdrop-filter:saturate(1.4) blur(14px)}
+.topbar .brand span{letter-spacing:.06em}
+.topbar nav a{position:relative}.topbar nav a::after{content:"";position:absolute;left:50%;right:50%;bottom:-6px;height:2px;background:linear-gradient(90deg,transparent,#f6d77a,transparent);transition:left .25s,right .25s}.topbar nav a:hover::after{left:8%;right:8%}
+.btn{transition:transform .2s,box-shadow .2s,background .2s,border-color .2s}
+.btn-gold{background:linear-gradient(135deg,#f6d77a,#d4af37 55%,#a8801c)!important;border-color:transparent!important;color:#111!important;font-weight:800;box-shadow:0 8px 22px rgba(212,175,55,.3),inset 0 1px 0 rgba(255,255,255,.45)!important}
+.btn-gold:hover{transform:translateY(-2px)!important;box-shadow:0 12px 28px rgba(212,175,55,.45),inset 0 1px 0 rgba(255,255,255,.5)!important;filter:brightness(1.05)!important}
+.hero{min-height:min(94vh,860px)!important;padding:calc(var(--top-h) + 36px) 0 70px!important}
+.hero-bg{background-image:linear-gradient(0deg,#09090b,#09090b),url("foto-atletas.jpg");background-image:url("foto-atletas.jpg");background-position:center 35%;filter:saturate(1.1) contrast(1.05)}
+.hero-dim{background:radial-gradient(ellipse 80% 55% at 50% 38%,rgba(9,9,11,.2),rgba(9,9,11,.8) 72%),linear-gradient(180deg,rgba(9,9,11,.45) 0%,rgba(9,9,11,.7) 60%,var(--bg) 100%)!important}
+.hero::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:conic-gradient(from 200deg at 50% -8%,transparent 0 12%,rgba(246,215,122,.13) 16%,transparent 21% 29%,rgba(246,215,122,.1) 33%,transparent 38%),radial-gradient(ellipse at 50% 22%,rgba(212,175,55,.2),transparent 55%);animation:hbeam 7s ease-in-out infinite alternate}
+@keyframes hbeam{from{opacity:.65}to{opacity:1}}
+.hero::after{content:"";position:absolute;left:-10%;right:-10%;bottom:-1px;height:120px;z-index:-1;pointer-events:none;background:repeating-linear-gradient(90deg,rgba(212,175,55,.07) 0 60px,transparent 60px 120px);-webkit-mask-image:linear-gradient(0deg,#000,transparent);mask-image:linear-gradient(0deg,#000,transparent);transform:perspective(300px) rotateX(55deg);transform-origin:bottom}
+.hero-logo{width:clamp(130px,22vw,200px)!important;filter:drop-shadow(0 0 30px rgba(246,215,122,.45)) drop-shadow(0 10px 18px rgba(0,0,0,.6))!important;animation:float 6s ease-in-out infinite!important}
+.hero .eyebrow{display:inline-flex;align-items:center;gap:10px;padding:7px 16px;border:1px solid rgba(246,215,122,.4);border-radius:99px;background:rgba(0,0,0,.4);letter-spacing:.3em;font-size:11px;font-weight:700}
+.hero h1{font-family:var(--head,var(--font))!important;font-weight:900!important;font-size:clamp(30px,8.2vw,84px)!important;letter-spacing:.03em!important;white-space:nowrap;text-shadow:0 4px 28px rgba(0,0,0,.7)}
+.hero h1 em{background:linear-gradient(180deg,#fff3c4,#f6d77a 45%,#b8901f)!important;-webkit-background-clip:text!important;background-clip:text!important;color:transparent!important;-webkit-text-fill-color:transparent!important;filter:drop-shadow(0 3px 0 rgba(90,65,0,.6))}
+.hero .slogan{color:#fff3c4!important;font-weight:700!important;letter-spacing:.03em!important;text-shadow:0 2px 14px rgba(0,0,0,.7)}
+.hero .subtitle{color:#d9d9df!important}
+.hero-cta .btn{padding:14px 26px;font-size:15px}
+.hero-stats{display:flex;gap:0;margin-top:26px;width:min(560px,100%);border:1px solid rgba(246,215,122,.35);border-radius:16px;background:rgba(9,9,11,.6);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);overflow:hidden}
+.hero-stats div{flex:1;padding:14px 6px;text-align:center}.hero-stats div+div{border-left:1px solid rgba(246,215,122,.2)}
+.hero-stats b{display:block;font-size:clamp(1.3rem,5vw,1.9rem);line-height:1;background:linear-gradient(180deg,#fff3c4,#d4af37);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero-stats span{display:block;margin-top:5px;font-size:.66rem;letter-spacing:.14em;text-transform:uppercase;color:#bdbdc6}
+.hero-scroll{margin-top:18px;font-size:11px;letter-spacing:.3em;text-transform:uppercase;color:rgba(246,215,122,.8);animation:hbob 2s ease-in-out infinite}
+@keyframes hbob{50%{transform:translateY(6px)}}
+.ribbon{overflow:hidden;white-space:nowrap;border-block:1px solid rgba(212,175,55,.35);background:linear-gradient(90deg,#8a6d0a,#d4af37 30%,#f6d77a 50%,#d4af37 70%,#8a6d0a);color:#111;font-weight:800;font-size:13px;letter-spacing:.16em;text-transform:uppercase;padding:11px 0;position:relative;z-index:2}
+.ribbon div{display:inline-block;padding-left:100%;animation:rbn 38s linear infinite}.ribbon span{margin:0 22px}.ribbon span::after{content:"⚽";margin-left:44px}
+@keyframes rbn{to{transform:translateX(-100%)}}
+section.block{position:relative}
+section.block:nth-of-type(odd):not(.alt)::before{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse 60% 40% at 90% 0,rgba(212,175,55,.06),transparent 70%)}
+section.block.alt{background:linear-gradient(180deg,#0d0d11,#09090b)!important;border-block:1px solid rgba(212,175,55,.08)}
+.sec-head .eyebrow{display:inline-block;align-self:flex-start;padding:5px 12px;border-radius:99px;background:rgba(212,175,55,.1);border:1px solid rgba(212,175,55,.3);letter-spacing:.22em}
+.sec-head h2{font-weight:800!important;font-size:clamp(26px,5vw,42px)!important;letter-spacing:-.015em!important;background:linear-gradient(180deg,#fff,#d9d9df);-webkit-background-clip:text;background-clip:text;color:transparent}
+.sec-head h2::after{width:64px!important;height:4px!important;border-radius:4px!important;background:linear-gradient(90deg,#f6d77a,#b8901f)!important;box-shadow:0 0 14px rgba(246,215,122,.5)}
+.sec-head p{font-size:1.02rem}
+section.block .card,.num-card,.team-card{background:linear-gradient(160deg,#15151b,#0e0e12)!important;border:1px solid rgba(255,255,255,.07)!important;border-radius:16px!important;box-shadow:0 10px 28px rgba(0,0,0,.35);transition:transform .25s,border-color .25s,box-shadow .25s}
+section.block .card:hover,.num-card:hover,.team-card:hover{transform:translateY(-4px);border-color:rgba(246,215,122,.55)!important;box-shadow:0 16px 38px rgba(0,0,0,.5),0 0 24px rgba(212,175,55,.14)}
+.num-card b{background:linear-gradient(180deg,#fff3c4,#d4af37);-webkit-background-clip:text;background-clip:text;color:transparent!important;font-weight:900}
+.group-photo img{border-radius:20px;border:1px solid rgba(246,215,122,.35);box-shadow:0 18px 50px rgba(0,0,0,.55),0 0 40px rgba(212,175,55,.12)}
+.faq details,.faq .item,.faq-item{border-radius:14px!important;transition:border-color .2s}
+footer{background:linear-gradient(180deg,#0a0a0d,#050507)!important;border-top:2px solid transparent!important;border-image:linear-gradient(90deg,transparent,#d4af37,transparent) 1;padding-top:56px!important}
+footer h4{letter-spacing:.14em;font-size:13px}
+.reveal-up{opacity:0;transform:translateY(26px);transition:opacity .7s,transform .7s}.reveal-up.in{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){.hero::before,.hero-scroll,.ribbon div,.hero-logo{animation:none!important}.reveal-up{opacity:1;transform:none}}
+body:has(#app:not([hidden])) #cdoProg{display:none}
+html.xmas .hero::before,html[class*="th-"] .hero::before{opacity:.5}
 /* eleição */
 .el-t{margin:0 0 10px;font-size:1.25rem}
 .el-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px}
@@ -1078,9 +1126,11 @@ if(c.state==="running")start();else if(c.resume){c.resume().then(start).catch(fu
       <p class="slogan" id="heroSlogan">Formando atletas, construindo sonhos!</p>
       <p class="subtitle" id="heroSubtitle"></p>
       <div class="hero-cta">
+        <a class="btn btn-gold" id="heroJoin" href="#participar">⚽ Quero participar</a>
         <a class="btn btn-outline" href="#bases">Conheça nossas bases</a>
         <button class="btn" id="installBtn" hidden>Instalar app</button>
       </div>
+      <div class="hero-stats" id="heroStats" aria-label="O clube em números"><div><b id="hsA">—</b><span>Atletas</span></div><div><b>2</b><span>Bases</span></div><div><b>100%</b><span>Gratuito</span></div></div>
 <div class="xcount" id="xcount" aria-live="off"><i class="xorn" style="left:8%;--l:8px;--c:#ef4444;animation-delay:-0s"></i><i class="xorn" style="left:26%;--l:14px;--c:#f6d77a;animation-delay:-1.1s"></i><i class="xorn" style="left:50%;--l:4px;--c:#22c55e;animation-delay:-2s"></i><i class="xorn" style="left:74%;--l:14px;--c:#ef4444;animation-delay:-0.6s"></i><i class="xorn" style="left:92%;--l:10px;--c:#f6d77a;animation-delay:-1.7s"></i><div class="xelf l"><svg viewBox="0 0 60 94" width="100%" height="100%" aria-hidden="true"><path d="M14 31Q28 0 50 6Q38 14 45 31Z" fill="var(--elf)"/><circle cx="50" cy="6" r="5" fill="#fff"/><path d="M13 40L1 31L15 48Z" fill="#f6c9a0"/><path d="M47 40L59 31L45 48Z" fill="#f6c9a0"/><circle cx="30" cy="41" r="15" fill="#f6c9a0"/><ellipse cx="30" cy="31" rx="17" ry="4.5" fill="#fff"/><circle cx="25" cy="40" r="1.8" fill="#222"/><circle cx="35" cy="40" r="1.8" fill="#222"/><circle cx="21" cy="46" r="2.6" fill="#f08a8a" opacity=".7"/><circle cx="39" cy="46" r="2.6" fill="#f08a8a" opacity=".7"/><path d="M24 47Q30 53 36 47" stroke="#8a3b2a" stroke-width="1.8" fill="none" stroke-linecap="round"/><path d="M17 57L43 57L48 80L12 80Z" fill="var(--elf)"/><path d="M17 57L43 57L41 62L19 62Z" fill="#fff" opacity=".9"/><rect x="12" y="70" width="36" height="5" fill="#222"/><rect x="26" y="68.5" width="8" height="8" rx="1" fill="#f6d77a"/><path d="M16 60L8 74" stroke="var(--elf)" stroke-width="7" stroke-linecap="round"/><circle cx="7" cy="76" r="4" fill="#f6c9a0"/><g class="e-arm"><path d="M44 60L55 46" stroke="var(--elf)" stroke-width="7" stroke-linecap="round"/><circle cx="56" cy="43" r="4.2" fill="#f6c9a0"/></g><rect x="19" y="80" width="9" height="8" fill="#ef4444"/><rect x="32" y="80" width="9" height="8" fill="#fff"/><path d="M17 88H29V93H12Q12 89 17 88Z" fill="#14532d"/><path d="M31 88H43Q48 89 48 93H31Z" fill="#14532d"/></svg></div><div class="xelf r"><svg viewBox="0 0 60 94" width="100%" height="100%" aria-hidden="true"><path d="M14 31Q28 0 50 6Q38 14 45 31Z" fill="var(--elf)"/><circle cx="50" cy="6" r="5" fill="#fff"/><path d="M13 40L1 31L15 48Z" fill="#f6c9a0"/><path d="M47 40L59 31L45 48Z" fill="#f6c9a0"/><circle cx="30" cy="41" r="15" fill="#f6c9a0"/><ellipse cx="30" cy="31" rx="17" ry="4.5" fill="#fff"/><circle cx="25" cy="40" r="1.8" fill="#222"/><circle cx="35" cy="40" r="1.8" fill="#222"/><circle cx="21" cy="46" r="2.6" fill="#f08a8a" opacity=".7"/><circle cx="39" cy="46" r="2.6" fill="#f08a8a" opacity=".7"/><path d="M24 47Q30 53 36 47" stroke="#8a3b2a" stroke-width="1.8" fill="none" stroke-linecap="round"/><path d="M17 57L43 57L48 80L12 80Z" fill="var(--elf)"/><path d="M17 57L43 57L41 62L19 62Z" fill="#fff" opacity=".9"/><rect x="12" y="70" width="36" height="5" fill="#222"/><rect x="26" y="68.5" width="8" height="8" rx="1" fill="#f6d77a"/><path d="M16 60L8 74" stroke="var(--elf)" stroke-width="7" stroke-linecap="round"/><circle cx="7" cy="76" r="4" fill="#f6c9a0"/><g class="e-arm"><path d="M44 60L55 46" stroke="var(--elf)" stroke-width="7" stroke-linecap="round"/><circle cx="56" cy="43" r="4.2" fill="#f6c9a0"/></g><rect x="19" y="80" width="9" height="8" fill="#ef4444"/><rect x="32" y="80" width="9" height="8" fill="#fff"/><path d="M17 88H29V93H12Q12 89 17 88Z" fill="#14532d"/><path d="M31 88H43Q48 89 48 93H31Z" fill="#14532d"/></svg></div><div class="xcard"><h3 id="xTit">Faltam para o Natal</h3><div class="xbig"><div class="xbox"><b id="xD">0</b><span>dias</span></div><div class="xbox"><b id="xH">00</b><span>horas</span></div><div class="xbox"><b id="xM">00</b><span>min</span></div><div class="xbox"><b id="xS">00</b><span>seg</span></div></div><p class="xmsg" id="xMsg"></p></div></div>
 <script>(function(){var e=document.getElementById("xcount");if(!e||!window.CDO_XMAS)return;var d=document.getElementById.bind(document);function p(n){return n<10?"0"+n:""+n}function t(){var n=new Date(),y=n.getFullYear(),g=new Date(y,11,25),df=g-n;if(df<=0){d("xTit").textContent="Feliz Natal!";d("xD").textContent="0";d("xH").textContent=d("xM").textContent=d("xS").textContent="00";d("xMsg").textContent="Que "+(n.getMonth()===11?y+1:y)+" seja de ouro para todos nós.";return}var s=Math.floor(df/1e3),D=Math.floor(s/86400);d("xD").textContent=D;d("xH").textContent=p(Math.floor(s%86400/3600));d("xM").textContent=p(Math.floor(s%3600/60));d("xS").textContent=p(s%60);d("xTit").textContent=D===0?"É hoje à noite!":"Faltam para o Natal";d("xMsg").textContent=D===0?"Hoje é véspera de Natal. Boas festas!":D===1?"É amanhã! O Papai Noel já separou as chuteiras.":"Com a família Chute de Ouro, o Natal é de todos."}t();setInterval(function(){if(!document.hidden)t()},1000)})()</script>
 <div class="xposter" id="xposter"><div class="xp-rain" id="xpRain" aria-hidden="true"></div><div class="xp-lights" aria-hidden="true"></div><span class="xp-sleigh" aria-hidden="true">🦌🦌🛷</span>
@@ -1128,6 +1178,7 @@ t();setInterval(function(){if(!document.hidden)t()},1000);setTimeout(function(){
   </section>
 
   <!-- COMO PARTICIPAR -->
+  <div class="ribbon" aria-hidden="true"><div><span>Escola social de futebol</span><span>100% gratuita</span><span>Itaitinga · Ceará</span><span>Formando atletas, construindo sonhos</span><span>Chute de Ouro FC</span><span>Escola social de futebol</span><span>100% gratuita</span><span>Itaitinga · Ceará</span><span>Formando atletas, construindo sonhos</span><span>Chute de Ouro FC</span></div></div>
   <section class="block" id="participar">
     <div class="container">
       <div class="sec-head"><span class="eyebrow">Como participar</span><h2>Futebol gratuito para formar atletas</h2><p>A participação no Chute de Ouro FC é gratuita. A única coisa paga é o uniforme.</p></div>
@@ -9388,6 +9439,14 @@ Actions.sgRef = (el) => {
   openForm({ title: "Indicação de " + a.name, intro: '<p class="small muted" style="margin-bottom:10px">Quem trouxe este atleta para o clube? A indicação conta no pódio e no ranking de indicações.</p>', fields: [{ name: "refBy", label: "Indicado por", type: "select", options: [["", "— Ninguém —"], ...state.athletes.filter((x) => x.id !== a.id).sort((p, q) => String(p.name).localeCompare(String(q.name), "pt-BR")).map((x) => [x.id, x.name])], value: a.refBy || "", full: true }],
     async onSubmit(v) { await Store.save("athletes", Object.assign({}, a, { refBy: v.refBy || "" }), { silent: true }); closeModal(); toast(v.refBy ? "Indicação registrada." : "Indicação removida.", "ok"); scheduleRender(); try { bdaySync && bdaySync(true); } catch (e) {} } });
 };
+/* ===================== VISUAL PROFISSIONAL: barra de progresso, números do hero, entrada suave ===================== */
+(function () {
+  const bar = document.createElement("div"); bar.id = "cdoProg"; document.body.appendChild(bar);
+  let tk = false; addEventListener("scroll", () => { if (tk) return; tk = true; requestAnimationFrame(() => { const h = document.documentElement.scrollHeight - innerHeight; bar.style.width = (h > 0 ? Math.min(100, scrollY / h * 100) : 0) + "%"; tk = false; }); }, { passive: true });
+  const j = document.getElementById("heroJoin"); if (j) { const u = SITE_LINKS && SITE_LINKS.formUrl; if (u) { j.href = u; j.target = "_blank"; j.rel = "noopener"; } }
+})();
+{ const _hs = renderPublic; renderPublic = function () { _hs(); try { const e = document.getElementById("hsA"), n = Number((S().numbers || {}).atl) || 0; if (e) e.textContent = n > 0 ? n + "+" : "—"; const st = document.getElementById("heroStats"); if (st && !(n > 0)) st.querySelector("div").style.display = "none"; } catch (x) {} }; }
+
 /* ===================== GRÁFICOS DO CAIXA ===================== */
 VIEWS.cashCharts = {
   render() {
