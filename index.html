@@ -883,6 +883,58 @@ footer h4{letter-spacing:.14em;font-size:13px}
 @media (prefers-reduced-motion:reduce){.hero::before,.hero-scroll,.ribbon div,.hero-logo{animation:none!important}.reveal-up{opacity:1;transform:none}}
 body:has(#app:not([hidden])) #cdoProg{display:none}
 html.xmas .hero::before,html[class*="th-"] .hero::before{opacity:.5}
+/* ===== seções trabalhadas (v126) ===== */
+.why{padding:clamp(56px,9vw,90px) 0 10px}
+.why-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:14px}
+.why-c{position:relative;overflow:hidden;padding:22px 18px 20px;border-radius:18px;border:1px solid rgba(255,255,255,.08);background:linear-gradient(160deg,#17171d,#0d0d11);cursor:pointer;transition:transform .3s,border-color .3s,box-shadow .3s;-webkit-tap-highlight-color:transparent}
+.why-c::before{content:"";position:absolute;right:-30px;top:-30px;width:110px;height:110px;border-radius:50%;border:1px dashed rgba(246,215,122,.25);transition:transform .6s}
+.why-c:hover,.why-c.on{transform:translateY(-5px);border-color:rgba(246,215,122,.6);box-shadow:0 16px 36px rgba(0,0,0,.5),0 0 26px rgba(212,175,55,.16)}.why-c:hover::before,.why-c.on::before{transform:rotate(90deg) scale(1.3)}
+.why-i{width:52px;height:52px;border-radius:14px;display:grid;place-items:center;font-size:26px;background:linear-gradient(135deg,rgba(246,215,122,.22),rgba(212,175,55,.06));border:1px solid rgba(246,215,122,.4);margin-bottom:12px;transition:transform .3s}.why-c:hover .why-i,.why-c.on .why-i{transform:scale(1.12) rotate(-6deg)}
+.why-c h3{margin:0 0 6px;font-size:1.05rem}.why-c p{margin:0;color:var(--muted);font-size:.9rem}
+.why-c .why-more{max-height:0;overflow:hidden;opacity:0;transition:max-height .4s,opacity .4s,margin .4s;color:#fde68a;font-size:.84rem}.why-c.on .why-more,.why-c:hover .why-more{max-height:90px;opacity:1;margin-top:10px}
+@media (max-width:620px){.why-grid{grid-template-columns:1fr 1fr;gap:10px}.why-c{padding:16px 12px}.why-c h3{font-size:.95rem}.why-c p{font-size:.82rem}.why-n{display:none}.why-i{width:44px;height:44px;font-size:22px}}
+.why-n{position:absolute;right:14px;bottom:6px;font-size:3.2rem;font-weight:900;line-height:1;color:rgba(246,215,122,.07)}
+/* participar: trilha */
+.steps{position:relative;counter-reset:st}
+.steps li{position:relative;border-radius:18px!important;border-color:rgba(255,255,255,.08)!important;background:linear-gradient(160deg,#17171d,#0d0d11)!important;transition:transform .3s,border-color .3s;overflow:hidden}
+.steps li:hover{transform:translateX(4px);border-color:rgba(246,215,122,.55)!important}
+.steps li>b{width:46px!important;height:46px!important;font-size:20px!important;font-weight:900!important;background:linear-gradient(135deg,#f6d77a,#b8901f);color:#111!important;border:0!important;box-shadow:0 6px 16px rgba(212,175,55,.35)}
+@media (min-width:720px){.steps{grid-template-columns:repeat(3,1fr)!important}.steps::before{content:"";position:absolute;left:12%;right:12%;top:41px;height:2px;background:repeating-linear-gradient(90deg,rgba(246,215,122,.5) 0 8px,transparent 8px 16px);z-index:0}.steps li{flex-direction:column;align-items:flex-start;gap:12px}.steps li>b{position:relative;z-index:1}}
+.take li{border-radius:99px!important;border-color:rgba(246,215,122,.3)!important;color:#e6e6ea!important}.take li:nth-child(1)::before{content:"👟 "}.take li:nth-child(2)::before{content:"🛡️ "}.take li:nth-child(3)::before{content:"💧 "}
+.faq details{transition:border-color .25s,background .25s}.faq details[open]{border-color:rgba(246,215,122,.55)!important;background:linear-gradient(160deg,#1a1710,#0e0e11)!important}.faq summary::after{transition:transform .3s}.faq details[open] summary::after{transform:rotate(180deg)}
+/* história */
+#aboutCards .icon-badge{display:grid!important;width:54px;height:54px;border-radius:15px;place-items:center;font-size:26px;margin-bottom:12px;background:linear-gradient(135deg,rgba(246,215,122,.22),rgba(212,175,55,.06));border:1px solid rgba(246,215,122,.4)}
+.group-photo{position:relative;margin-bottom:22px}.group-photo::after{content:"Família Chute de Ouro 💛🖤";position:absolute;left:14px;bottom:14px;padding:8px 16px;border-radius:99px;background:rgba(9,9,11,.78);border:1px solid rgba(246,215,122,.5);color:#f6d77a;font-weight:800;font-size:.8rem;letter-spacing:.1em;text-transform:uppercase;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.group-photo img{transition:transform .8s}.group-photo{overflow:hidden;border-radius:20px}.group-photo:hover img{transform:scale(1.03)}
+.values li{transition:all .25s;cursor:default}.values li:hover{transform:translateY(-3px) scale(1.05);background:linear-gradient(135deg,#f6d77a,#c9a227)!important;color:#111!important;border-color:transparent!important;box-shadow:0 8px 18px rgba(212,175,55,.3)}
+/* bases */
+.base-card{overflow:hidden;min-height:250px;background:linear-gradient(160deg,rgba(14,60,30,.35),#0d0d11 60%)!important}
+.base-card::before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.5;background:radial-gradient(circle at 100% 100%,transparent 0 38px,rgba(255,255,255,.12) 39px 41px,transparent 42px),linear-gradient(90deg,transparent calc(100% - 52px),rgba(255,255,255,.08) calc(100% - 51px) calc(100% - 50px),transparent calc(100% - 49px))}
+.base-card .base-code{display:inline-block;padding:5px 12px;border-radius:99px;background:linear-gradient(135deg,#f6d77a,#b8901f);color:#111;font-weight:800}
+.base-card .pin::before{content:"📍";animation:pinb 1.8s ease-in-out infinite}@keyframes pinb{50%{transform:translateY(-3px)}}
+.base-card h3{font-size:22px!important;font-weight:800!important}
+/* voluntários */
+.ig-c{border-radius:18px!important;transition:transform .3s,border-color .3s}.ig-c:hover{transform:translateY(-4px);border-color:rgba(246,215,122,.6)!important}
+/* uniforme */
+.uni-card{border-radius:18px!important;overflow:hidden;position:relative;transition:transform .3s,box-shadow .3s,border-color .3s;background:linear-gradient(160deg,#17171d,#0d0d11)!important}
+.uni-card:hover{transform:translateY(-5px);border-color:rgba(246,215,122,.6)!important;box-shadow:0 18px 40px rgba(0,0,0,.55)}
+.uni-card img{transition:transform .6s}.uni-card:hover img{transform:scale(1.07)}
+.uni-card::after{content:"OFICIAL";position:absolute;top:10px;left:10px;padding:3px 9px;border-radius:99px;background:linear-gradient(135deg,#f6d77a,#b8901f);color:#111;font-size:10px;font-weight:900;letter-spacing:.14em}
+.uni-buy b{font-size:1.15rem;color:#f6d77a}
+/* caixa e números */
+#caixa .kpi,#numeros .kpi{position:relative;overflow:hidden;border-radius:16px;background:linear-gradient(160deg,#17171d,#0d0d11);border-color:rgba(255,255,255,.08)}
+#pubCashList>.kpis>.kpi:nth-child(1)::after{content:"💰"}#pubCashList>.kpis>.kpi:nth-child(2)::after{content:"📈"}#pubCashList>.kpis>.kpi:nth-child(3)::after{content:"📉"}
+#pubCashList>.kpis>.kpi::after{position:absolute;right:12px;top:10px;font-size:26px;opacity:.9}
+#caixa .kpi b{background:linear-gradient(180deg,#fff3c4,#d4af37);-webkit-background-clip:text;background-clip:text;color:transparent}
+/* navegação: seção ativa, botão fixo e topo */
+.topbar nav a.on{color:#f6d77a}.topbar nav a.on::after{left:8%;right:8%}
+#cdoFab{position:fixed;left:50%;bottom:12px;font-size:14px;z-index:760;transform:translate(-50%,90px);transition:transform .35s;padding:11px 20px;border-radius:99px;font-weight:800;box-shadow:0 10px 28px rgba(0,0,0,.6),0 0 22px rgba(212,175,55,.4)!important;text-decoration:none;white-space:nowrap}
+#cdoFab.show{transform:translate(-50%,0)}
+#cdoTop{position:fixed;right:12px;bottom:14px;z-index:760;width:46px;height:46px;border-radius:50%;border:1px solid rgba(246,215,122,.6);background:rgba(9,9,11,.85);font-size:22px;cursor:pointer;opacity:0;pointer-events:none;transition:opacity .3s,transform .3s;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+#cdoTop.show{opacity:1;pointer-events:auto}#cdoTop:hover{transform:translateY(-3px) rotate(360deg)}
+body:has(#app:not([hidden])) #cdoFab,body:has(#app:not([hidden])) #cdoTop{display:none!important}
+@media (min-width:900px){#cdoFab{display:none}}
+@media (prefers-reduced-motion:reduce){.base-card .pin::before{animation:none}}
 /* eleição */
 .el-t{margin:0 0 10px;font-size:1.25rem}
 .el-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px}
@@ -1179,6 +1231,13 @@ t();setInterval(function(){if(!document.hidden)t()},1000);setTimeout(function(){
 
   <!-- COMO PARTICIPAR -->
   <div class="ribbon" aria-hidden="true"><div><span>Escola social de futebol</span><span>100% gratuita</span><span>Itaitinga · Ceará</span><span>Formando atletas, construindo sonhos</span><span>Chute de Ouro FC</span><span>Escola social de futebol</span><span>100% gratuita</span><span>Itaitinga · Ceará</span><span>Formando atletas, construindo sonhos</span><span>Chute de Ouro FC</span></div></div>
+  <section class="why" id="porque"><div class="container"><div class="sec-head"><span class="eyebrow">Por que o Chute de Ouro</span><h2>Mais que futebol: formação para a vida</h2></div>
+    <div class="why-grid">
+      <article class="why-c" tabindex="0"><span class="why-n">01</span><div class="why-i">💛</div><h3>100% gratuito</h3><p>Treinar é de graça. Só o uniforme é pago.</p><p class="why-more">Nenhuma criança fica de fora por falta de condição.</p></article>
+      <article class="why-c" tabindex="0"><span class="why-n">02</span><div class="why-i">📚</div><h3>Estudo em primeiro lugar</h3><p>Acompanhamos famílias e escolas de perto.</p><p class="why-more">Boletim escolar acompanhado: bom aluno, bom atleta.</p></article>
+      <article class="why-c" tabindex="0"><span class="why-n">03</span><div class="why-i">🏟️</div><h3>Duas bases oficiais</h3><p>Areninha Pedras e Estádio do Gereraú.</p><p class="why-more">Treinos em campo de verdade, em Itaitinga/CE.</p></article>
+      <article class="why-c" tabindex="0"><span class="why-n">04</span><div class="why-i">🤝</div><h3>Valores de verdade</h3><p>Respeito, disciplina e fair play.</p><p class="why-more">Formamos atletas e cidadãos dentro e fora de campo.</p></article>
+    </div></div></section>
   <section class="block" id="participar">
     <div class="container">
       <div class="sec-head"><span class="eyebrow">Como participar</span><h2>Futebol gratuito para formar atletas</h2><p>A participação no Chute de Ouro FC é gratuita. A única coisa paga é o uniforme.</p></div>
@@ -9446,6 +9505,18 @@ Actions.sgRef = (el) => {
   const j = document.getElementById("heroJoin"); if (j) { const u = SITE_LINKS && SITE_LINKS.formUrl; if (u) { j.href = u; j.target = "_blank"; j.rel = "noopener"; } }
 })();
 { const _hs = renderPublic; renderPublic = function () { _hs(); try { const e = document.getElementById("hsA"), n = Number((S().numbers || {}).atl) || 0; if (e) e.textContent = n > 0 ? n + "+" : "—"; const st = document.getElementById("heroStats"); if (st && !(n > 0)) st.querySelector("div").style.display = "none"; } catch (x) {} }; }
+
+/* ===================== NAVEGAÇÃO INTERATIVA: seção ativa, botão fixo, topo, cards ===================== */
+(function () {
+  const fab = document.createElement("a"); fab.id = "cdoFab"; fab.className = "btn btn-gold"; fab.textContent = "⚽ Quero participar"; fab.href = (SITE_LINKS && SITE_LINKS.formUrl) || "#participar"; fab.target = "_blank"; fab.rel = "noopener"; document.body.appendChild(fab);
+  const top = document.createElement("button"); top.id = "cdoTop"; top.type = "button"; top.setAttribute("aria-label", "Voltar ao topo"); top.textContent = "⚽"; top.addEventListener("click", () => scrollTo({ top: 0, behavior: "smooth" })); document.body.appendChild(top);
+  const hero = document.getElementById("inicio"), links = [...document.querySelectorAll(".topbar nav a[href^='#']")];
+  const secs = links.map((a) => [a, document.querySelector(a.getAttribute("href"))]).filter((x) => x[1]);
+  let tk = false;
+  function upd() { tk = false; const y = scrollY, hh = hero ? hero.offsetHeight : 600; fab.classList.toggle("show", y > hh * .7); top.classList.toggle("show", y > hh * 1.2); let cur = null; secs.forEach(([a, s]) => { if (s.offsetHeight > 0 && s.getBoundingClientRect().top < innerHeight * .4) cur = a; }); links.forEach((a) => a.classList.toggle("on", a === cur)); }
+  addEventListener("scroll", () => { if (!tk) { tk = true; requestAnimationFrame(upd); } }, { passive: true }); upd();
+  document.querySelectorAll(".why-c").forEach((c) => c.addEventListener("click", () => { const on = c.classList.contains("on"); document.querySelectorAll(".why-c.on").forEach((x) => x.classList.remove("on")); if (!on) c.classList.add("on"); }));
+})();
 
 /* ===================== GRÁFICOS DO CAIXA ===================== */
 VIEWS.cashCharts = {
