@@ -935,6 +935,40 @@ html.xmas .hero::before,html[class*="th-"] .hero::before{opacity:.5}
 body:has(#app:not([hidden])) #cdoFab,body:has(#app:not([hidden])) #cdoTop{display:none!important}
 @media (min-width:900px){#cdoFab{display:none}}
 @media (prefers-reduced-motion:reduce){.base-card .pin::before{animation:none}}
+/* ===== design uau (v127) ===== */
+#heroFx{position:absolute;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
+.hero-bg{scale:1.08;translate:var(--bx,0) var(--by,0);transition:translate .25s ease-out}
+.hero-logo{translate:var(--lx,0) var(--ly,0);transition:translate .2s ease-out}
+.hero-logo::after{content:none}
+.hero-words{margin:-4px 0 2px;font-size:clamp(1rem,3.6vw,1.35rem);color:#e6e6ea;font-weight:500;letter-spacing:.02em}
+.hero-words b{display:inline-block;min-width:6.5ch;text-align:left;color:#f6d77a;font-weight:900;border-right:2px solid #f6d77a;padding-right:4px;animation:caret .8s steps(1) infinite}
+@keyframes caret{50%{border-color:transparent}}
+@property --ang{syntax:"<angle>";initial-value:0deg;inherits:false}
+.hero-stats{position:relative;border:0!important;isolation:isolate}
+.hero-stats::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:1.5px;background:conic-gradient(from var(--ang),transparent 0 55%,#f6d77a 75%,#fff3c4 80%,transparent 90%);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;animation:ang 5s linear infinite;pointer-events:none}
+@keyframes ang{to{--ang:360deg}}
+.btn-gold{position:relative;overflow:hidden}
+.btn-gold::after{content:"";position:absolute;top:0;left:-70%;width:45%;height:100%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.55),transparent);transform:skewX(-20deg);animation:shine 4.5s ease-in-out infinite}
+@keyframes shine{0%,60%{left:-70%}100%{left:130%}}
+#heroJoin{transition:transform .15s}
+/* numeração das seções e marca d'água */
+#site{counter-reset:sec}
+.sec-head{position:relative;counter-increment:sec}
+.sec-head::before{content:counter(sec,decimal-leading-zero);position:absolute;right:0;top:-18px;font-size:clamp(70px,16vw,130px);font-weight:900;line-height:1;color:transparent;-webkit-text-stroke:1px rgba(246,215,122,.22);pointer-events:none;letter-spacing:-.04em}
+section.block>.container{position:relative;z-index:1}
+section.block.alt::after{content:"";position:absolute;right:-70px;bottom:-30px;width:min(70vw,380px);aspect-ratio:1;background:url("logo-dark.png") center/contain no-repeat;opacity:.045;pointer-events:none;filter:grayscale(.2)}
+section.block+section.block::before{content:"";position:absolute;left:50%;top:-1px;width:min(260px,60%);height:2px;transform:translateX(-50%);background:linear-gradient(90deg,transparent,#d4af37,transparent);inset:auto;left:50%;pointer-events:none;background-color:transparent}
+/* brilho que segue o dedo/mouse */
+.spot{position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:0;transition:opacity .3s;background:radial-gradient(220px circle at var(--mx,50%) var(--my,50%),rgba(246,215,122,.2),transparent 65%);z-index:0}
+*:hover>.spot,.spot.on{opacity:1}
+.card>*:not(.spot),.why-c>*:not(.spot),.uni-card>*:not(.spot){position:relative}
+/* títulos com entrada em destaque */
+.sec-head h2{background-size:200% 100%}
+.rv.in .eyebrow{animation:eyb .8s ease both}@keyframes eyb{from{letter-spacing:.6em;opacity:0}}
+/* faixa de cores do clube nas laterais */
+html:not(.th-copa) body::before{content:"";position:fixed;left:0;top:0;bottom:0;width:3px;z-index:950;pointer-events:none;background:linear-gradient(180deg,transparent,#d4af37 20%,#d4af37 80%,transparent);opacity:.35}
+body:has(#app:not([hidden]))::before{display:none!important}
+@media (prefers-reduced-motion:reduce){.hero-words b,.hero-stats::before,.btn-gold::after{animation:none!important}.hero-bg,.hero-logo{translate:none!important}}
 /* eleição */
 .el-t{margin:0 0 10px;font-size:1.25rem}
 .el-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px}
@@ -1176,6 +1210,7 @@ if(c.state==="running")start();else if(c.resume){c.resume().then(start).catch(fu
       <span class="eyebrow">Itaitinga · Ceará</span>
       <h1>Chute de <em>Ouro</em> FC</h1>
       <p class="slogan" id="heroSlogan">Formando atletas, construindo sonhos!</p>
+      <p class="hero-words" aria-hidden="true">Aqui se forma <b id="heroWord">talento</b></p>
       <p class="subtitle" id="heroSubtitle"></p>
       <div class="hero-cta">
         <a class="btn btn-gold" id="heroJoin" href="#participar">⚽ Quero participar</a>
@@ -9516,6 +9551,36 @@ Actions.sgRef = (el) => {
   function upd() { tk = false; const y = scrollY, hh = hero ? hero.offsetHeight : 600; fab.classList.toggle("show", y > hh * .7); top.classList.toggle("show", y > hh * 1.2); let cur = null; secs.forEach(([a, s]) => { if (s.offsetHeight > 0 && s.getBoundingClientRect().top < innerHeight * .4) cur = a; }); links.forEach((a) => a.classList.toggle("on", a === cur)); }
   addEventListener("scroll", () => { if (!tk) { tk = true; requestAnimationFrame(upd); } }, { passive: true }); upd();
   document.querySelectorAll(".why-c").forEach((c) => c.addEventListener("click", () => { const on = c.classList.contains("on"); document.querySelectorAll(".why-c.on").forEach((x) => x.classList.remove("on")); if (!on) c.classList.add("on"); }));
+})();
+
+/* ===================== DESIGN UAU: brasas douradas, parallax, palavras, brilho nos cards ===================== */
+(function () {
+  const hero = document.getElementById("inicio"); if (!hero) return;
+  const red = matchMedia("(prefers-reduced-motion:reduce)").matches, fine = matchMedia("(pointer:fine)").matches;
+  /* palavras que se alternam */
+  const wd = document.getElementById("heroWord");
+  if (wd && !red) { const W = ["talento", "caráter", "disciplina", "campeões", "amizade", "futuro", "cidadãos"]; let wi = 0, ch = 0, del = false;
+    (function tick() { const w = W[wi]; if (!del) { ch++; wd.textContent = w.slice(0, ch); if (ch === w.length) { del = true; return setTimeout(tick, 1700); } return setTimeout(tick, 90); } ch--; wd.textContent = w.slice(0, ch) || "\u00A0"; if (ch <= 0) { del = false; wi = (wi + 1) % W.length; return setTimeout(tick, 250); } setTimeout(tick, 45); })(); }
+  /* brasas */
+  const cv = document.createElement("canvas"); cv.id = "heroFx"; cv.setAttribute("aria-hidden", "true"); hero.insertBefore(cv, hero.querySelector(".hero-inner"));
+  const ctx = cv.getContext("2d"), dpr = Math.min(2, devicePixelRatio || 1); let W = 0, H = 0, vis = true, raf = 0; const N = innerWidth < 600 ? 34 : 70, P = [];
+  function size() { W = hero.clientWidth; H = hero.clientHeight; cv.width = W * dpr; cv.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0); }
+  function mk(init) { return { x: Math.random() * W, y: init ? Math.random() * H : H + 10, r: .6 + Math.random() * 2.2, v: .25 + Math.random() * .8, a: Math.random() * 6.28, s: .4 + Math.random() * 1.2, o: .25 + Math.random() * .6 }; }
+  function frame() { raf = 0; if (!vis || document.hidden) return; ctx.clearRect(0, 0, W, H); ctx.globalCompositeOperation = "lighter";
+    for (const p of P) { p.y -= p.v; p.a += .02; p.x += Math.sin(p.a) * .35; if (p.y < -10) Object.assign(p, mk(false)); const g = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.r * 4); const o = p.o * (.6 + .4 * Math.sin(p.a * p.s * 3)); g.addColorStop(0, "rgba(255,226,140," + o + ")"); g.addColorStop(1, "rgba(212,175,55,0)"); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(p.x, p.y, p.r * 4, 0, 6.3); ctx.fill(); }
+    raf = requestAnimationFrame(frame); }
+  size(); for (let i = 0; i < N; i++) P.push(mk(true)); addEventListener("resize", () => { size(); });
+  if (!red) { if ("IntersectionObserver" in window) new IntersectionObserver((es) => { vis = es[0].isIntersecting; if (vis && !raf) raf = requestAnimationFrame(frame); }).observe(hero); document.addEventListener("visibilitychange", () => { if (!document.hidden && !raf) raf = requestAnimationFrame(frame); }); raf = requestAnimationFrame(frame); }
+  /* parallax do escudo e do fundo */
+  if (fine && !red) { hero.addEventListener("pointermove", (e) => { const r = hero.getBoundingClientRect(), x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5; hero.style.setProperty("--lx", (x * 26) + "px"); hero.style.setProperty("--ly", (y * 18) + "px"); hero.style.setProperty("--bx", (x * -22) + "px"); hero.style.setProperty("--by", (y * -14) + "px"); }); hero.addEventListener("pointerleave", () => ["--lx", "--ly", "--bx", "--by"].forEach((k) => hero.style.removeProperty(k))); }
+  else if (!red) { addEventListener("scroll", () => { const y = Math.min(scrollY, 700); hero.style.setProperty("--by", (y * .12) + "px"); }, { passive: true }); }
+})();
+/* brilho dourado que acompanha o toque nos cartões */
+(function () {
+  const SEL = ".card,.why-c,.uni-card,.kpi,.steps li,.ig-c,.base-card,.sx-card,.num-card,.team-card";
+  const site = document.getElementById("site"); if (!site) return;
+  function spot(e) { const t = e.target.closest && e.target.closest(SEL); if (!t || !site.contains(t)) return; let s = t.querySelector(":scope>.spot"); if (!s) { s = document.createElement("i"); s.className = "spot"; t.insertBefore(s, t.firstChild); const cs = getComputedStyle(t); if (cs.position === "static") t.style.position = "relative"; } const r = t.getBoundingClientRect(); s.style.setProperty("--mx", (e.clientX - r.left) + "px"); s.style.setProperty("--my", (e.clientY - r.top) + "px"); if (e.pointerType === "touch") { s.classList.add("on"); clearTimeout(s._t); s._t = setTimeout(() => s.classList.remove("on"), 700); } }
+  site.addEventListener("pointermove", spot, { passive: true }); site.addEventListener("pointerdown", spot, { passive: true });
 })();
 
 /* ===================== GRÁFICOS DO CAIXA ===================== */
