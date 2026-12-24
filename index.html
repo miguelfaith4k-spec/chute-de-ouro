@@ -956,6 +956,8 @@ body:has(#app:not([hidden])) #cdoFab,body:has(#app:not([hidden])) #cdoTop{displa
 .sec-head{position:relative;counter-increment:sec}
 .sec-head::before{content:counter(sec,decimal-leading-zero);position:absolute;right:0;top:-18px;font-size:clamp(70px,16vw,130px);font-weight:900;line-height:1;color:transparent;-webkit-text-stroke:1px rgba(246,215,122,.22);pointer-events:none;letter-spacing:-.04em}
 section.block>.container{position:relative;z-index:1}
+section.block{overflow-x:clip}
+@supports not (overflow:clip){section.block{overflow-x:hidden}}
 section.block.alt::after{content:"";position:absolute;right:-70px;bottom:-30px;width:min(70vw,380px);aspect-ratio:1;background:url("logo-dark.png") center/contain no-repeat;opacity:.045;pointer-events:none;filter:grayscale(.2)}
 section.block+section.block::before{content:"";position:absolute;left:50%;top:-1px;width:min(260px,60%);height:2px;transform:translateX(-50%);background:linear-gradient(90deg,transparent,#d4af37,transparent);inset:auto;left:50%;pointer-events:none;background-color:transparent}
 /* brilho que segue o dedo/mouse */
