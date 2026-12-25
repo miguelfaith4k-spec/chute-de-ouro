@@ -10175,6 +10175,13 @@ function applyTheme() {
   } catch (e) { console.warn("Tema indisponível", e); }
 }
 { const _rp8 = renderPublic; renderPublic = function () { _rp8(); applyTheme(); }; }
+/* troca de tema à meia-noite: com o site aberto, a decoração muda sozinha às 00:00 */
+function themeNeedsReload() { try { if (themePref() !== "auto" || !window.cdoThemeAuto) return false; return (window.cdoThemeAuto() || "") !== (window.CDO_THEME || ""); } catch (e) { return false; } }
+(function () {
+  function go() { if (!themeNeedsReload()) return; const busy = !$("#app").hidden || document.querySelector(".modal:not([hidden])"); if (busy) return; location.reload(); }
+  function arm() { const n = new Date(), nx = new Date(n.getFullYear(), n.getMonth(), n.getDate() + 1, 0, 0, 2); setTimeout(() => { go(); arm(); }, Math.max(1000, nx - n)); }
+  arm(); document.addEventListener("visibilitychange", () => { if (!document.hidden) go(); }); setInterval(() => { if (!document.hidden) go(); }, 60000);
+})();
 VIEWS.theme = {
   render() {
     const cur = themePref(), res = themeResolved(), nm = { natal: "Natal", copa: "Copa do Mundo", carnaval: "Carnaval", aniv: "Aniversário do clube", anonovo: "Ano Novo" };
