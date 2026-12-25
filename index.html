@@ -4049,6 +4049,7 @@ const PRINCIPAL_HASH = "9c30f184c41eddacc9b766848bafc01ef23547bda5284ccbf99544eb
 const ATHLETE_DOMAIN = "atleta.chutedeouro.app";
 const RESP_DOMAIN = "responsavel.chutedeouro.app";
 const COM_DOMAIN = "comissao.chutedeouro.app";
+const STAFF_LOGIN = { "alexandre.santos": "alexandre.santos@diretoria.chutedeouro.app" }; // usuário curto da diretoria → e-mail da conta
 const isSynthetic = e => !!e && (e.endsWith("@" + ATHLETE_DOMAIN) || e.endsWith("@" + RESP_DOMAIN) || e.endsWith("@" + COM_DOMAIN));
 const LS_STATE = "cdo_state_v1", LS_DEVICE = "cdo_device_v1";
 const SUPABASE_CDN = "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
@@ -4346,7 +4347,7 @@ const Auth = {
   role() { return state.me ? state.me.role : null; },
   isDir() { return this.role() === "diretoria"; },
   isStaff() { return ["diretoria", "comissao"].includes(this.role()); },
-  toEmail(id) { id = norm(id); if (id.includes("@")) return id; return `${id}@${/\.tec\d*$/.test(id) ? COM_DOMAIN : /\.resp\d*$/.test(id) || id.endsWith(".resp") ? RESP_DOMAIN : ATHLETE_DOMAIN}`; },
+  toEmail(id) { id = norm(id); if (id.includes("@")) return id; if (STAFF_LOGIN[id]) return STAFF_LOGIN[id]; return `${id}@${/\.tec\d*$/.test(id) ? COM_DOMAIN : /\.resp\d*$/.test(id) || id.endsWith(".resp") ? RESP_DOMAIN : ATHLETE_DOMAIN}`; },
   publicUser(u) { return { id: u.id, name: u.name, email: u.email, role: u.role, status: u.status, data: u.data || {} }; },
 
   async signIn(identifier, password, adminOnly) {
