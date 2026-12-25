@@ -1271,6 +1271,7 @@ html.ps-open{overflow:hidden}
 .mat{padding:12px;border-radius:14px;border:1px solid rgba(255,255,255,.08);background:rgba(255,255,255,.03);display:flex;flex-direction:column;gap:10px}.mat>*{flex:none}.mat.low{border-color:rgba(255,120,120,.5)}.mat-h{display:flex;justify-content:space-between;gap:10px}.mat-n{text-align:right}.mat-n b{font-size:1.8rem;color:#f6d77a;line-height:1;display:block}.mat-n small{color:var(--muted)}
 .mat-l{display:grid;gap:6px}.mat-x{display:flex;justify-content:space-between;gap:8px;align-items:center;font-size:.85rem;padding:6px 10px;border-radius:10px;background:rgba(0,0,0,.3)}
 .tgp{padding:12px;border-radius:14px;border:1px solid rgba(246,215,122,.25);background:rgba(255,255,255,.03);display:flex;flex-direction:column;gap:10px}.tgp>*{flex:none}.tgp-h{display:flex;gap:12px;align-items:center}.tgp-h .mt-d{width:60px;flex:none}.tgp-l{display:grid;gap:6px;max-height:320px;overflow:auto}.tgp-b{height:8px;border-radius:9px;background:rgba(255,255,255,.1);overflow:hidden}.tgp-b i{display:block;height:100%;border-radius:9px;background:linear-gradient(90deg,#8a6d0a,#f6d77a)}.tgp .mat-n{flex:none}
+.mat-x.late{border:1px solid rgba(255,120,120,.5)}
 /* eleição */
 .el-t{margin:0 0 10px;font-size:1.25rem}
 .el-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px}
@@ -4245,7 +4246,7 @@ const SUPABASE_CDN = "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm"
 const ROLE_LABEL = { diretoria: "Diretoria", comissao: "Comissão Técnica", responsavel: "Responsável", atleta: "Atleta" };
 const STATUS_LABEL = { ativo: "Ativo", pendente: "Pendente", bloqueado: "Bloqueado" };
 const PUBLIC_COLS = ["bases", "announcements", "gallery", "sponsors", "events", "matches", "treasury", "team"];
-const PRIVATE_COLS = ["athletes", "trainings", "attendance", "evaluations", "lineups", "reports", "contacts", "punishments", "rsvps", "credentials", "notices", "consents", "raffles", "achievements", "uniforms", "bulletins", "breads", "contributions", "signups", "schoolcards", "materials", "users"];
+const PRIVATE_COLS = ["athletes", "trainings", "attendance", "evaluations", "lineups", "reports", "contacts", "punishments", "rsvps", "credentials", "notices", "consents", "raffles", "achievements", "uniforms", "bulletins", "breads", "contributions", "signups", "schoolcards", "materials", "minutes", "users"];
 const ALL_COLS = [...PUBLIC_COLS, ...PRIVATE_COLS];
 const FALLBACK_LOGO = "logo-dark.png";
 
@@ -4371,7 +4372,7 @@ function defaultState() {
     v: 1, settings: clone(DEFAULT_SETTINGS), bases: clone(DEFAULT_BASES),
     announcements: [{ id: "boas-vindas", title: "Inscrições recebidas!", body: "Obrigado às famílias que inscreveram seus atletas. Em breve divulgaremos o cronograma de treinos de cada base.", date: todayISO(), pinned: true }],
     gallery: [], sponsors: [], events: [], athletes: [], trainings: [], attendance: [], evaluations: [],
-    lineups: [], reports: [], contacts: [], punishments: [], rsvps: [], credentials: [], notices: [], consents: [], raffles: [], achievements: [], uniforms: [], treasury: [], team: [], bulletins: [], breads: [], contributions: [], signups: [], schoolcards: [], materials: [], matches: [], users: [],
+    lineups: [], reports: [], contacts: [], punishments: [], rsvps: [], credentials: [], notices: [], consents: [], raffles: [], achievements: [], uniforms: [], treasury: [], team: [], bulletins: [], breads: [], contributions: [], signups: [], schoolcards: [], materials: [], minutes: [], matches: [], users: [],
     pendingVerifications: {}, outbox: [], session: null, me: null,
   };
 }
@@ -10601,6 +10602,64 @@ Actions.trSign = (el) => {
     async onSubmit(v) { if (!v.ok) throw new Error("Marque que leu e autoriza."); if (v.signedBy.trim().length < 5) throw new Error("Digite seu nome completo."); await Store.save("consents", { id: `${a.id}_${tripType(t)}`, athleteId: a.id, type: tripType(t), accepted: true, signedBy: v.signedBy.trim(), relation: v.relation, at: nowISO(), userId: Auth.me().id }); toast("Saída autorizada. Obrigado!", "ok"); } });
 };
 { const mn = MENUS.diretoria; if (mn && !mn.some((x) => x[0] === "trips")) mn.push(["trips", "🚌", "Saídas e viagens"]); const g = MENU_GROUPS.diretoria.find((x) => x[0] === "treinos"); if (g && !g[2].includes("trips")) g[2].push("trips"); if (MENUS.comissao && !MENUS.comissao.some((x) => x[0] === "trips")) MENUS.comissao.push(["trips", "🚌", "Saídas e viagens"]); }
+/* ===================== ATAS DE REUNIÃO ===================== */
+const mnParseDue = (x) => { x = String(x || "").trim(); let m; if ((m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(x))) return x; if ((m = /^(\d{1,2})[\/.-](\d{1,2})(?:[\/.-](\d{2,4}))?$/.exec(x))) { let y = m[3] ? Number(m[3]) : Number(todayISO().slice(0, 4)); if (y < 100) y += 2000; let iso = `${y}-${String(m[2]).padStart(2, "0")}-${String(m[1]).padStart(2, "0")}`; if (!m[3] && iso < todayISO()) iso = `${y + 1}-${iso.slice(5)}`; return iso; } return ""; };
+const mnParseTasks = (txt) => String(txt || "").split(/\n+/).map((l) => l.trim()).filter(Boolean).map((l) => { const p = l.split("|").map((x) => x.trim()); return { id: uid(), what: p[0], who: p[1] || "", due: mnParseDue(p[2]), done: false }; }).filter((t) => t.what);
+const mnLines = (t) => String(t || "").split(/\n+/).map((x) => x.replace(/^\s*(?:[-•*]|\d+[.)])\s*/, "").trim()).filter(Boolean);
+const mnOpenTasks = () => state.minutes.flatMap((m) => (m.tasks || []).filter((t) => !t.done).map((t) => Object.assign({}, t, { ata: m }))).sort((a, b) => (a.due || "9999").localeCompare(b.due || "9999"));
+const mnFields = (x) => { const e = !!x; x = x || {}; return [{ name: "title", label: "Título da ata", value: x.title || "Reunião da diretoria", required: true, full: true }, { name: "date", label: "Data", type: "date", value: x.date || todayISO(), required: true }, { name: "time", label: "Horário", type: "time", value: x.time || "" }, { name: "place", label: "Local", value: x.place || "", full: true }, { name: "eventId", label: "Ligada à reunião do site (opcional)", type: "select", options: [["", "— nenhuma —"], ...mtList().filter((m) => !m.draft).map((m) => [m.id, fmtDate(m.date) + " · " + m.title])], value: x.eventId || "", full: true }, { name: "attendees", label: "Presentes (um por linha)", type: "textarea", value: x.attendees || "", full: true }, { name: "topics", label: "Assuntos tratados", type: "textarea", value: x.topics || "", full: true }, { name: "decisions", label: "Decisões tomadas (uma por linha)", type: "textarea", value: x.decisions || "", full: true }, { name: "newTasks", label: (e ? "Novas tarefas" : "Tarefas") + " (uma por linha: o que | responsável | prazo dd/mm)", type: "textarea", value: "", full: true, placeholder: "Pedir orçamento dos uniformes | Alexandre | 15/01" }, { name: "status", label: "Situação", type: "select", options: [["rascunho", "Rascunho (ainda editando)"], ["final", "Finalizada"]], value: x.status || "final" }]; };
+const mnSave = (v, old) => { const { newTasks, ...rest } = v; return Store.save("minutes", Object.assign({}, old || {}, rest, { tasks: [...((old && old.tasks) || []), ...mnParseTasks(newTasks)], by: (old && old.by) || (state.me && state.me.name) || "" })); };
+ui.mn = ui.mn || { id: "" };
+VIEWS.minutes = {
+  render() {
+    needDir(); const l = [...state.minutes].sort((a, b) => String(b.date).localeCompare(String(a.date))), ot = mnOpenTasks(), t0 = todayISO(), late = ot.filter((t) => t.due && t.due < t0).length;
+    return `<div class="card gold"><div class="pr-hero"><div><h3>📝 Atas de reunião</h3><p class="muted small" style="margin-top:4px">Registre decisões e tarefas depois de cada reunião. Cada tarefa tem responsável e prazo, e as pendentes ficam num painel só.</p></div><div class="pr-btns"><button class="btn btn-gold" data-action="mnNew">+ Nova ata</button></div></div></div>
+    <div class="kpis" style="margin-top:14px"><div class="kpi"><small>Atas</small><b>${l.length}</b><span>registradas</span></div><div class="kpi"><small>Tarefas abertas</small><b>${ot.length}</b><span>pendentes</span></div><div class="kpi"><small>Atrasadas</small><b style="${late ? "color:#ff8a8a" : ""}">${late}</b><span>${late ? "passaram do prazo" : "nenhuma"}</span></div></div>
+    ${ot.length ? `<div class="card" style="margin-top:14px"><h3>✅ Tarefas pendentes</h3><div class="mt-l" style="margin-top:10px">${ot.slice(0, 12).map((t) => `<div class="mat-x ${t.due && t.due < t0 ? "late" : ""}"><span><b>${esc(t.what)}</b><br><small class="muted">${t.who ? "👤 " + esc(t.who) + " · " : ""}${t.due ? "⏳ " + fmtDate(t.due) + (t.due < t0 ? " (atrasada)" : "") : "sem prazo"} · ${esc(t.ata.title)}</small></span><button class="btn btn-xs btn-gold" data-action="mnDone" data-id="${t.ata.id}" data-t="${t.id}">Feito</button></div>`).join("")}</div></div>` : ""}
+    <div class="toolbar" style="margin:16px 0 8px"><span class="grow muted small">${l.length} ata(s)</span></div>
+    ${l.length ? `<div class="mt-l">${l.map((m) => { const o = (m.tasks || []).filter((t) => !t.done).length; return `<div class="mt-c rise" style="cursor:pointer" data-action="mnOpen" data-id="${m.id}"><div class="mt-d"><b>${m.date.slice(8)}</b><small>${MONTHS[Number(m.date.slice(5, 7)) - 1]}</small></div><div class="mt-i"><h4>${esc(m.title)} ${m.status === "rascunho" ? '<span class="tag warn">Rascunho</span>' : ""}</h4><p class="small muted">${fmtDate(m.date)}${m.place ? " · 📍 " + esc(m.place) : ""}</p><p class="small muted">${mnLines(m.decisions).length} decisão(ões) · ${(m.tasks || []).length} tarefa(s)${o ? ` · <span style="color:#f6d77a">${o} aberta(s)</span>` : ""}</p></div></div>`; }).join("")}</div>` : `<div class="empty">Nenhuma ata ainda. Toque em <b>+ Nova ata</b> depois da próxima reunião.</div>`}`;
+  },
+};
+Actions.mnNew = () => { needDir(); openForm({ title: "Nova ata", fields: mnFields(), submit: "Salvar ata", onSubmit: async (v) => { await mnSave(v); toast("Ata registrada.", "ok"); } }); };
+Actions.mnEdit = (el) => { needDir(); const x = Store.get("minutes", el.dataset.id); if (x) openForm({ title: "Editar ata", fields: mnFields(x), onSubmit: async (v) => { await mnSave(v, x); toast("Ata atualizada.", "ok"); Actions.mnOpen({ dataset: { id: x.id } }); } }); };
+Actions.mnDel = async (el) => { needDir(); if (await confirmDialog("Excluir esta ata e as tarefas dela?", { ok: "Excluir" })) { await Store.remove("minutes", el.dataset.id); closeModal(); toast("Ata excluída.", "ok"); } };
+Actions.mnOpen = (el) => {
+  needDir(); const m = Store.get("minutes", el.dataset.id); if (!m) return; const t0 = todayISO();
+  openModal(`<div class="modal-head"><h3>📝 ${esc(m.title)}</h3></div><div class="pe">
+    <p class="small muted">${fmtDate(m.date)}${m.time ? " às " + esc(m.time) : ""}${m.place ? " · 📍 " + esc(m.place) : ""}${m.status === "rascunho" ? " · <b>Rascunho</b>" : ""}</p>
+    ${m.attendees ? `<div><b>👥 Presentes</b><p class="small">${mnLines(m.attendees).map(esc).join(", ")}</p></div>` : ""}
+    ${m.topics ? `<div><b>💬 Assuntos tratados</b><p class="small" style="white-space:pre-wrap">${esc(m.topics)}</p></div>` : ""}
+    ${mnLines(m.decisions).length ? `<div><b>✅ Decisões</b><ol class="mt-ag">${mnLines(m.decisions).map((d) => `<li>${esc(d)}</li>`).join("")}</ol></div>` : ""}
+    <div><b>📌 Tarefas</b>${(m.tasks || []).length ? `<div class="mt-l" style="margin-top:8px">${m.tasks.map((t) => `<div class="mat-x ${!t.done && t.due && t.due < t0 ? "late" : ""}"><span>${t.done ? "✅" : "⏳"} <b style="${t.done ? "text-decoration:line-through;opacity:.7" : ""}">${esc(t.what)}</b><br><small class="muted">${t.who ? "👤 " + esc(t.who) + " · " : ""}${t.due ? "prazo " + fmtDate(t.due) : "sem prazo"}</small></span><span><button class="btn btn-xs ${t.done ? "" : "btn-gold"}" data-action="mnDone" data-id="${m.id}" data-t="${t.id}" data-keep="1">${t.done ? "Reabrir" : "Feito"}</button> <button class="btn btn-xs btn-danger" data-action="mnTaskDel" data-id="${m.id}" data-t="${t.id}" aria-label="Remover">✕</button></span></div>`).join("")}</div>` : '<p class="muted small">Nenhuma tarefa.</p>'}<button class="btn btn-xs" style="margin-top:8px" data-action="mnTaskNew" data-id="${m.id}">+ Tarefa</button></div>
+    <div class="pr-btns"><button class="btn btn-gold" data-action="mnPdf" data-id="${m.id}">📄 Baixar PDF</button><button class="btn" data-action="mnWa" data-id="${m.id}">💬 Enviar resumo</button><button class="btn" data-action="mnEdit" data-id="${m.id}">Editar</button><button class="btn btn-danger" data-action="mnDel" data-id="${m.id}">Excluir</button></div></div>`, "wide");
+};
+Actions.mnDone = async (el) => { needDir(); const m = Store.get("minutes", el.dataset.id); if (!m) return; await Store.save("minutes", Object.assign({}, m, { tasks: (m.tasks || []).map((t) => (t.id === el.dataset.t ? Object.assign({}, t, { done: !t.done, doneAt: t.done ? "" : todayISO() }) : t)) })); if (el.dataset.keep) Actions.mnOpen({ dataset: { id: m.id } }); else toast("Tarefa concluída. 👏", "ok"); };
+Actions.mnTaskDel = async (el) => { needDir(); const m = Store.get("minutes", el.dataset.id); if (!m) return; await Store.save("minutes", Object.assign({}, m, { tasks: (m.tasks || []).filter((t) => t.id !== el.dataset.t) })); Actions.mnOpen({ dataset: { id: m.id } }); };
+Actions.mnTaskNew = (el) => { needDir(); const m = Store.get("minutes", el.dataset.id); openForm({ title: "Nova tarefa", size: "", fields: [{ name: "what", label: "O que precisa ser feito", required: true, full: true }, { name: "who", label: "Responsável", full: true }, { name: "due", label: "Prazo", type: "date", value: "" }], onSubmit: async (v) => { await Store.save("minutes", Object.assign({}, m, { tasks: [...(m.tasks || []), { id: uid(), what: v.what, who: v.who, due: v.due, done: false }] })); Actions.mnOpen({ dataset: { id: m.id } }); } }); };
+const mnSummary = (m) => `📝 *ATA — ${m.title}*\n📅 ${fmtDate(m.date)}${m.place ? " · 📍 " + m.place : ""}${mnLines(m.decisions).length ? "\n\n✅ *Decisões:*\n" + mnLines(m.decisions).map((d, i) => (i + 1) + ". " + d).join("\n") : ""}${(m.tasks || []).length ? "\n\n📌 *Tarefas:*\n" + m.tasks.map((t) => (t.done ? "✅ " : "⏳ ") + t.what + (t.who ? " — " + t.who : "") + (t.due ? " (até " + fmtDate(t.due) + ")" : "")).join("\n") : ""}\n\n*Chute de Ouro FC* — Diretoria`;
+Actions.mnWa = (el) => { const m = Store.get("minutes", el.dataset.id); if (m) window.open("https://wa.me/?text=" + encodeURIComponent(mnSummary(m)), "_blank"); };
+Actions.mnPdf = async (el) => {
+  needDir(); const m = Store.get("minutes", el.dataset.id); if (!m) return;
+  try {
+    toast("Gerando PDF…", "ok"); await loadScript("jspdf.umd.min.js"); await loadScript("jspdf.plugin.autotable.min.js");
+    const { jsPDF } = window.jspdf, doc = new jsPDF({ unit: "pt", format: "a4" }), W = doc.internal.pageSize.getWidth(), Hh = doc.internal.pageSize.getHeight(), logo = await imgDataURL(logoLight());
+    let x = 40; if (logo) { const h = 54, w = logo.w / logo.h * h; doc.addImage(logo.url, "PNG", 40, 28, w, h); x = 40 + w + 14; }
+    doc.setFont("helvetica", "bold"); doc.setFontSize(17); doc.setTextColor(17); doc.text("ATA DE REUNIÃO", x, 50); doc.setFontSize(11); doc.setFont("helvetica", "normal"); doc.setTextColor(60); doc.text(doc.splitTextToSize(m.title, W - x - 40), x, 68);
+    doc.setDrawColor(212, 175, 55); doc.setLineWidth(2); doc.line(40, 92, W - 40, 92);
+    let y = 112; const need = (n) => { if (y + n > Hh - 50) { doc.addPage(); y = 50; } };
+    const head = (t) => { need(40); doc.setFont("helvetica", "bold"); doc.setFontSize(11); doc.setTextColor(138, 109, 10); doc.text(t.toUpperCase(), 40, y); y += 16; doc.setFont("helvetica", "normal"); doc.setFontSize(10.5); doc.setTextColor(30); };
+    const para = (t) => { doc.splitTextToSize(String(t), W - 80).forEach((ln) => { need(16); doc.text(ln, 40, y); y += 14; }); y += 8; };
+    head("Dados"); para(`Data: ${fmtDate(m.date)}${m.time ? " às " + m.time : ""}${m.place ? "\nLocal: " + m.place : ""}`);
+    if (m.attendees) { head("Presentes"); para(mnLines(m.attendees).join(", ")); }
+    if (m.topics) { head("Assuntos tratados"); para(m.topics); }
+    if (mnLines(m.decisions).length) { head("Decisões"); mnLines(m.decisions).forEach((d, i) => para((i + 1) + ". " + d)); }
+    if ((m.tasks || []).length) { head("Tarefas e prazos"); need(60); doc.autoTable({ startY: y, margin: { left: 40, right: 40 }, head: [["Tarefa", "Responsável", "Prazo", "Situação"]], body: m.tasks.map((t) => [t.what, t.who || "—", t.due ? fmtDate(t.due) : "—", t.done ? "Concluída" : "Pendente"]), styles: { fontSize: 9.5, cellPadding: 5 }, headStyles: { fillColor: [28, 28, 34], textColor: [245, 211, 107] } }); y = doc.lastAutoTable.finalY + 30; }
+    need(90); doc.setDrawColor(120); doc.setLineWidth(.5); doc.line(60, y + 40, 260, y + 40); doc.line(W - 260, y + 40, W - 60, y + 40); doc.setFontSize(9); doc.setTextColor(90); doc.text("Presidente / Diretor", 60, y + 54); doc.text("Secretário(a) da reunião", W - 260, y + 54);
+    doc.setFontSize(8); doc.setTextColor(130); doc.text("Chute de Ouro FC · documento interno da diretoria" + (m.by ? " · registrada por " + m.by : ""), 40, Hh - 28);
+    doc.save("ata-" + m.date + ".pdf"); toast("PDF baixado.", "ok");
+  } catch (e) { console.error(e); toast("Não foi possível gerar o PDF.", "err"); }
+};
+{ const mn = MENUS.diretoria; if (mn && !mn.some((x) => x[0] === "minutes")) mn.push(["minutes", "📝", "Atas de reunião"]); const g = MENU_GROUPS.diretoria.find((x) => x[0] === "comunicacao"); if (g && !g[2].includes("minutes")) g[2].push("minutes"); }
 /* ===================== GRÁFICOS DO CAIXA ===================== */
 VIEWS.cashCharts = {
   render() {
