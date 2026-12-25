@@ -1167,6 +1167,67 @@ html.is-scroll .btn-gold::after,html.is-scroll .hero::before,html.is-scroll .rib
 .pf-cargo{position:relative;overflow:hidden}.pf-cargo::after{content:"";position:absolute;top:0;bottom:0;left:-40%;width:40%;background:linear-gradient(100deg,transparent,rgba(255,243,196,.6),transparent);transform:skewX(-20deg);animation:pfShine 4s ease-in-out infinite}
 .pf-quote{transition:opacity .35s,transform .35s}.pf-quote.swap{opacity:0;transform:translateY(6px)}
 @media (prefers-reduced-motion:reduce){#view .rise,.dh .wave,.dh-av::before,.pf-cover::before,.pf-spk,.pf-av,.pf-cargo::after,.su .avatar,.side-nav button.active .ico{animation:none!important}.dh,.pf-hero{transform:none!important}#view .rise{opacity:1}}
+/* ===== filtros de foto do clube ===== */
+.fxo{position:relative;overflow:hidden;isolation:isolate}
+.fxo>img{display:block;width:100%;height:100%;object-fit:cover}
+.fx-ouro>img,img.fx-ouro{filter:sepia(.32) saturate(1.35) contrast(1.08) brightness(.96)}
+.fx-pretoouro>img,img.fx-pretoouro{filter:grayscale(1) contrast(1.18) sepia(.45) brightness(.95)}
+.fx-noite>img,img.fx-noite{filter:contrast(1.18) saturate(1.25) brightness(.82)}
+.fx-classico>img,img.fx-classico{filter:saturate(1.15) contrast(1.06) brightness(.98)}
+.fxo[class*="fx-"]::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:1;background:radial-gradient(ellipse at center,transparent 55%,rgba(0,0,0,.55) 100%)}
+.fxo.fx-ouro::after{background:radial-gradient(ellipse at center,transparent 50%,rgba(40,25,0,.6) 100%),linear-gradient(180deg,rgba(246,215,122,.16),rgba(212,175,55,.06) 40%,rgba(0,0,0,.45))}
+.fxo.fx-pretoouro::after{background:radial-gradient(ellipse at center,transparent 45%,rgba(0,0,0,.7) 100%),linear-gradient(180deg,rgba(246,215,122,.2),rgba(0,0,0,.35));mix-blend-mode:normal}
+.fxo.fx-noite::after{background:radial-gradient(ellipse at center,transparent 40%,rgba(0,0,10,.75) 100%),linear-gradient(0deg,rgba(212,175,55,.25),transparent 35%)}
+.fxo[class*="fx-"]::before{content:"";position:absolute;right:3%;bottom:4%;width:min(14%,70px);aspect-ratio:1;z-index:4;background:url(logo-dark.png) center/contain no-repeat;opacity:.85;pointer-events:none;filter:drop-shadow(0 2px 6px rgba(0,0,0,.6))}
+/* editor */
+.pe{display:grid;gap:12px}
+.pe-prev{aspect-ratio:16/10;border-radius:14px;border:1px solid rgba(246,215,122,.35);background:#0b0b0e;display:grid;place-items:center}
+.pe-empty{text-align:center;color:var(--muted);font-size:1.1rem;line-height:1.8}
+.pe-lt,.ps-lt{position:absolute;left:0;right:0;bottom:0;z-index:3;padding:34px 16px 14px;background:linear-gradient(0deg,rgba(0,0,0,.85),transparent);display:grid;gap:2px;text-align:left}
+.pe-lt::before,.ps-lt::before{content:"";position:absolute;left:16px;top:22px;width:46px;height:3px;border-radius:3px;background:linear-gradient(90deg,#f6d77a,#c9a227)}
+.pe-lt b,.ps-lt b{font-size:clamp(1rem,3.4vw,1.5rem);color:#fff;margin-top:8px}.pe-lt span,.ps-lt span{font-size:.85rem;color:#f4e7b5}
+.pe-fl{display:flex;flex-wrap:wrap;gap:8px}.pe-f{padding:8px 14px;border-radius:99px;border:1px solid rgba(255,255,255,.15);background:rgba(255,255,255,.04);color:#fff;font:inherit;font-size:13px;font-weight:600;cursor:pointer;transition:.2s}
+.pe-f:hover{border-color:#f6d77a}.pe-f.on{background:linear-gradient(135deg,#f6d77a,#c9a227);color:#111;border-color:#fff3c4}
+/* tela de gestão */
+.pr-hero{display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between}.pr-btns{display:flex;gap:8px;flex-wrap:wrap}
+.pr-cfg{display:grid;gap:8px;margin-top:10px}.pr-ck{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:12px;border:1px solid rgba(255,255,255,.08);background:rgba(255,255,255,.03);cursor:pointer;justify-content:space-between}.pr-ck input[type=checkbox]{width:20px;height:20px;accent-color:#d4af37;flex:none}.pr-ck span{flex:1}
+.pr-list{display:grid;gap:10px}.pr-it{display:grid;grid-template-columns:110px 1fr;gap:12px;padding:10px;border-radius:14px;border:1px solid rgba(255,255,255,.08);background:rgba(255,255,255,.03)}
+.pr-th{aspect-ratio:4/3;border-radius:10px;border:1px solid rgba(246,215,122,.3)}.pr-tx{display:grid;gap:4px;align-content:start;min-width:0}.pr-tx b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pr-ac{grid-column:1/3;display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end}
+@media (min-width:700px){.pr-it{grid-template-columns:140px 1fr auto;align-items:center}.pr-ac{grid-column:auto}}
+/* player */
+html.ps-open{overflow:hidden}
+.ps{position:fixed;inset:0;z-index:1500;background:#000;color:#fff;overflow:hidden;user-select:none;-webkit-user-select:none;touch-action:pan-y}
+.ps-sl,.ps-s{position:absolute;inset:0}
+.ps-s{opacity:0;visibility:hidden;transition:opacity .9s ease,visibility 0s .9s;display:grid;place-items:center;text-align:center;padding:24px}
+.ps-s.on{opacity:1;visibility:visible;transition:opacity .9s ease}
+.ps-s.ph{padding:0;display:block}.ps-s.ph .ps-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scale(1.02)}
+.ps-s.ph.on .ps-img{animation:psKb 12s ease-out both}
+@keyframes psKb{from{transform:scale(1.02)}to{transform:scale(1.1) translate(-1%,-1%)}}
+.ps-s.ph .ps-lt{padding:80px clamp(20px,6vw,80px) clamp(40px,8vh,90px);transform:translateY(24px);opacity:0}.ps-s.ph.on .ps-lt{animation:psUp .9s .5s cubic-bezier(.2,.7,.2,1) both}
+.ps-s.ph .ps-lt::before{left:clamp(20px,6vw,80px);top:64px;width:70px;height:4px}
+.ps-s.ph .ps-lt b{font-size:clamp(1.6rem,5vw,3.4rem);margin-top:14px;text-shadow:0 3px 18px rgba(0,0,0,.7)}.ps-s.ph .ps-lt span{font-size:clamp(1rem,2.3vw,1.6rem)}
+@keyframes psUp{to{transform:none;opacity:1}}
+.ps-s.ct,.ps-s.nm{background:radial-gradient(circle at 50% 30%,#3a2a05,#0b0b12 70%)}
+.ps-logo{width:clamp(120px,24vw,260px);filter:drop-shadow(0 0 40px rgba(246,215,122,.5));transform:scale(.8);opacity:0}.ps-s.on .ps-logo{animation:psPop .9s .1s cubic-bezier(.2,.9,.3,1.2) both}
+@keyframes psPop{to{transform:none;opacity:1}}
+.ps-s.ct h1{font-size:clamp(2rem,8vw,5rem);letter-spacing:.04em;margin:18px 0 6px;opacity:0}.ps-s.ct h1 b{background:linear-gradient(180deg,#fff3c4,#d4af37);-webkit-background-clip:text;background-clip:text;color:transparent}
+.ps-s.ct p{font-size:clamp(1rem,3vw,1.9rem);color:#f4e7b5;opacity:0}.ps-s.ct small{margin-top:14px;color:var(--muted);letter-spacing:.14em;text-transform:uppercase;font-size:clamp(.7rem,1.6vw,1rem);opacity:0}
+.ps-s.on.ct h1{animation:psUp .8s .5s both}.ps-s.on.ct p{animation:psUp .8s .75s both}.ps-s.on.ct small{animation:psUp .8s 1s both}
+.ps-s.nm h2{font-size:clamp(1.3rem,4.4vw,2.6rem);margin-bottom:28px;color:#f6d77a;letter-spacing:.06em;text-transform:uppercase}
+.ps-n{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:clamp(12px,3vw,32px);width:min(900px,92vw)}
+.ps-n div{padding:clamp(16px,4vh,34px) 8px;border-radius:20px;border:1px solid rgba(246,215,122,.4);background:rgba(255,255,255,.05);opacity:0;transform:translateY(20px)}.ps-s.on .ps-n div{animation:psUp .7s both}.ps-s.on .ps-n div:nth-child(2){animation-delay:.15s}.ps-s.on .ps-n div:nth-child(3){animation-delay:.3s}.ps-s.on .ps-n div:nth-child(4){animation-delay:.45s}
+.ps-n b{display:block;font-size:clamp(2.4rem,9vw,5.6rem);line-height:1;background:linear-gradient(180deg,#fff3c4,#d4af37);-webkit-background-clip:text;background-clip:text;color:transparent;font-variant-numeric:tabular-nums}.ps-n span{display:block;margin-top:8px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);font-size:clamp(.7rem,1.6vw,1rem)}
+.ps-glow{position:absolute;inset:0;pointer-events:none;box-shadow:inset 0 0 0 3px rgba(246,215,122,.0),inset 0 0 120px rgba(0,0,0,.5)}
+.ps-ui{position:absolute;inset:0;pointer-events:none}
+.ps-bars{position:absolute;left:12px;right:12px;top:calc(10px + env(safe-area-inset-top));display:flex;gap:5px;z-index:5}
+.ps-bars i{flex:1;height:3px;border-radius:3px;background:rgba(255,255,255,.28);overflow:hidden;display:block}.ps-bars u{display:block;height:100%;background:linear-gradient(90deg,#f6d77a,#fff3c4);transform:scaleX(0);transform-origin:0 50%}.ps-bars i.done u{transform:scaleX(1)}
+@keyframes psBar{to{transform:scaleX(1)}}
+.ps-ctl{position:absolute;right:14px;bottom:calc(14px + env(safe-area-inset-bottom));display:flex;gap:8px;z-index:6;pointer-events:auto;transition:opacity .4s}
+.ps-ctl button{width:44px;height:44px;border-radius:50%;border:1px solid rgba(246,215,122,.7);background:rgba(10,10,14,.7);color:#f6d77a;font-size:18px;cursor:pointer;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.ps-ctl button:hover{background:linear-gradient(135deg,#f6d77a,#c9a227);color:#111}
+.ps.idle .ps-ctl,.ps.idle .ps-bars{opacity:0}.ps.idle{cursor:none}.ps-bars{transition:opacity .4s}
+@media (prefers-reduced-motion:reduce){.ps-s.ph.on .ps-img,.ps-s.on .ps-logo{animation:none!important;transform:none;opacity:1}.ps-s *{animation-duration:.01s!important}}
 /* eleição */
 .el-t{margin:0 0 10px;font-size:1.25rem}
 .el-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px}
@@ -4757,11 +4818,11 @@ function renderPublic() {
     <article class="card news">${n.image ? `<img src="${esc(n.image)}" alt="" loading="lazy" data-fallback="hide">` : ""}
       <span class="date">${n.pinned ? "📌 " : ""}${fmtDate(n.date)}</span><h3>${esc(n.title)}</h3><p class="body">${esc(n.body)}</p></article>`).join("")
     : `<div class="empty">Nenhum comunicado publicado ainda.</div>`;
-  const gal = [...state.gallery].sort((a, b) => String(b.date || b.createdAt).localeCompare(String(a.date || a.createdAt)));
+  const gal = [...state.gallery].filter((g) => !g.pres || g.site !== false).sort((a, b) => String(b.date || b.createdAt).localeCompare(String(a.date || a.createdAt)));
   ui.lbList = gal;
   $("#pubGallery").innerHTML = gal.length ? `<div class="gallery">${gal.map((g, i) => `
-    <figure data-action="lbOpen" data-i="${i}" tabindex="0" role="button" aria-label="Ampliar foto: ${esc(g.caption || "")}"><img src="${esc(g.url)}" alt="${esc(g.caption || "Foto do Chute de Ouro FC")}" loading="lazy" data-fallback="logo">
-    ${g.caption || g.category ? `<figcaption>${g.category ? `<span class="tag">${esc(g.category)}</span> ` : ""}${esc(g.caption || "")}</figcaption>` : ""}</figure>`).join("")}</div>`
+    <figure data-action="lbOpen" data-i="${i}" tabindex="0" role="button" aria-label="Ampliar foto: ${esc(g.caption || "")}"><img src="${esc(g.url)}"${g.filter && g.filter !== "none" ? ` class="fx-${esc(g.filter)}"` : ""} alt="${esc(g.title || g.caption || "Foto do Chute de Ouro FC")}" loading="lazy" data-fallback="logo">
+    ${g.caption || g.category || g.title ? `<figcaption>${g.category ? `<span class="tag">${esc(g.category)}</span> ` : ""}${esc(g.title ? g.title + (g.caption ? " · " + g.caption : "") : g.caption || "")}</figcaption>` : ""}</figure>`).join("")}</div>`
     : `<div class="empty">A galeria de treinos e campeonatos aparecerá aqui.</div>`;
   const evs = [...state.events].filter((e) => String(e.date) >= todayISO().slice(0, 7)).sort((a, b) => String(a.date + (a.time || "")).localeCompare(String(b.date + (b.time || ""))));
   let lastM = "", html = "";
@@ -4785,7 +4846,7 @@ Actions.pubTab = (el) => {
   $("#pubNews").hidden = el.dataset.tab !== "news"; $("#pubGallery").hidden = el.dataset.tab !== "gallery";
 };
 /* lightbox */
-function lbShow() { const g = ui.lbList[ui.lbIndex]; if (!g) return; $("#lbImg").src = g.url; $("#lbImg").alt = g.caption || ""; $("#lbCap").textContent = g.caption || ""; }
+function lbShow() { const g = ui.lbList[ui.lbIndex]; if (!g) return; $("#lbImg").src = g.url; $("#lbImg").alt = g.title || g.caption || ""; $("#lbImg").className = g.filter && g.filter !== "none" ? "fx-" + g.filter : ""; $("#lbCap").textContent = g.title ? g.title + (g.caption ? " · " + g.caption : "") : g.caption || ""; }
 Actions.lbOpen = (el) => { ui.lbIndex = Number(el.dataset.i); lbShow(); $("#lightbox").hidden = false; };
 Actions.lbClose = () => { $("#lightbox").hidden = true; };
 Actions.lbPrev = () => { ui.lbIndex = (ui.lbIndex - 1 + ui.lbList.length) % ui.lbList.length; lbShow(); };
@@ -10173,6 +10234,91 @@ function renderNavBadges() {
 })();
 { const _pr = VIEWS.profile.render; VIEWS.profile.render = function () { let h = _pr.apply(this, arguments); const m = (meData().motto || ""); if (m.includes("|")) h = h.replace('<blockquote class="pf-quote">', `<blockquote class="pf-quote" data-m="${esc(m)}">`).replace(/“([^”]*)”<\/blockquote>/, (x, t) => "“" + esc(m.split("|")[0].trim()) + "”</blockquote>"); return h.replace('<div class="pf-cover"></div>', '<div class="pf-cover"><i class="pf-spk" style="left:12%;--d:0s"></i><i class="pf-spk" style="left:34%;--d:1.2s"></i><i class="pf-spk" style="left:58%;--d:2.1s"></i><i class="pf-spk" style="left:81%;--d:.6s"></i></div>'); }; }
 { const _ov = VIEWS.overview.render; VIEWS.overview.render = function () { let h = _ov.apply(this, arguments); const n = new Date(), t = String(n.getHours()).padStart(2, "0") + ":" + String(n.getMinutes()).padStart(2, "0"); return h.replace(/<small>([^<]*)<\/small><h2>/, `<small>$1 · <span id="dhClock">${t}</span></small><h2>`).replace("! 👋</h2>", '! <span class="wave">👋</span></h2>'); }; }
+/* ===================== MODO APRESENTAÇÃO (fotos com filtro, título e legenda) ===================== */
+const PRES_FILTERS = [["ouro", "✨ Ouro"], ["pretoouro", "🖤 Preto & ouro"], ["noite", "🌙 Noite de jogo"], ["classico", "🎞️ Clássico"], ["none", "Original"]];
+const presCfg = () => Object.assign({ intro: true, numbers: true, outro: true, secs: 7 }, S().presentationCfg || {});
+const presSlides = () => state.gallery.filter((g) => g.pres).sort((a, b) => (Number(a.order) || 0) - (Number(b.order) || 0) || String(a.createdAt || "").localeCompare(String(b.createdAt || "")));
+const fxCls = (f) => (f && f !== "none" ? " fx-" + f : "");
+VIEWS.presentation = {
+  render() {
+    needDir(); const l = presSlides(), c = presCfg();
+    return `<div class="card gold pr-hero"><div><h3>📽️ Modo apresentação</h3><p class="muted small" style="margin-top:4px">Uma apresentação em tela cheia, com a cara do clube, para reuniões, patrocinadores e eventos. As fotos que você adicionar ganham um <b>filtro dourado</b>, um <b>título</b> e uma <b>legenda</b>.</p></div>
+      <div class="pr-btns"><button class="btn btn-gold" data-action="presPlay">▶ Apresentar</button><button class="btn" data-action="presNew">+ Novo slide</button></div></div>
+    <div class="card" style="margin-top:14px"><h3>Montagem</h3><div class="pr-cfg">
+      ${[["intro", "Abertura com a logo"], ["numbers", "Slide com os números do clube"], ["outro", "Encerramento com agradecimento"]].map(([k, t]) => `<label class="pr-ck"><input type="checkbox" data-change="presCfg" data-k="${k}" ${c[k] ? "checked" : ""}><span>${t}</span></label>`).join("")}
+      <label class="pr-ck"><span>Tempo de cada slide</span><select data-change="presCfg" data-k="secs">${[5, 7, 10, 15].map((n) => `<option value="${n}" ${Number(c.secs) === n ? "selected" : ""}>${n} segundos</option>`).join("")}</select></label></div></div>
+    <div class="toolbar" style="margin:16px 0 8px"><span class="grow muted small">${l.length} slide(s) com foto</span></div>
+    ${l.length ? `<div class="pr-list">${l.map((g, i) => `<div class="pr-it rise"><div class="pr-th fxo${fxCls(g.filter)}"><img src="${esc(g.url)}" alt="" loading="lazy"></div><div class="pr-tx"><b>${esc(g.title || "Sem título")}</b><span class="muted small">${esc(g.caption || "Sem legenda")}</span><span class="tag">${esc((PRES_FILTERS.find((f) => f[0] === (g.filter || "none")) || ["", "Original"])[1])}</span>${g.site === false ? "" : ' <span class="tag info">na galeria</span>'}</div>
+      <div class="pr-ac"><button class="btn btn-xs" data-action="presMove" data-id="${g.id}" data-d="-1" ${i === 0 ? "disabled" : ""} aria-label="Subir">↑</button><button class="btn btn-xs" data-action="presMove" data-id="${g.id}" data-d="1" ${i === l.length - 1 ? "disabled" : ""} aria-label="Descer">↓</button><button class="btn btn-xs" data-action="presEdit" data-id="${g.id}">Editar</button><button class="btn btn-xs btn-danger" data-action="presDel" data-id="${g.id}">Excluir</button></div></div>`).join("")}</div>`
+      : `<div class="empty">Nenhum slide com foto ainda. Toque em <b>+ Novo slide</b> para criar o primeiro.</div>`}
+    <p class="muted small" style="margin-top:14px">Use só fotos de atletas com autorização de imagem. Teclas na apresentação: ← → trocam, espaço pausa, F tela cheia, Esc sai.</p>`;
+  },
+};
+Changes.presCfg = (el) => { const k = el.dataset.k, v = k === "secs" ? Number(el.value) : el.checked; return Store.save("settings", { presentationCfg: Object.assign({}, presCfg(), { [k]: v }) }); };
+function presEditorHTML(p) {
+  return `<div class="modal-head"><h3>📽️ ${p.id ? "Editar slide" : "Novo slide"}</h3></div><div class="pe">
+    <div class="pe-prev fxo${fxCls(p.filter)}" id="pePrev"><img id="peImg" alt="" ${p.img ? `src="${esc(p.img)}"` : "hidden"}><div class="pe-empty" id="peEmpty" ${p.img ? "hidden" : ""}>📷<br>Escolha uma foto</div><div class="pe-lt" id="peLt"><b id="peT">${esc(p.title || "")}</b><span id="peC">${esc(p.caption || "")}</span></div></div>
+    <label class="btn btn-gold" style="cursor:pointer;width:100%;justify-content:center">📷 ${p.img ? "Trocar foto" : "Escolher foto"}<input type="file" accept="image/*" data-change="peFile" hidden></label>
+    <div class="pe-fl" id="peFl">${PRES_FILTERS.map(([k, l]) => `<button type="button" class="pe-f ${((p.filter || "none") === k) ? "on" : ""}" data-action="peFilter" data-f="${k}">${l}</button>`).join("")}</div>
+    <div class="field full"><label>Título</label><input id="peTitle" type="text" maxlength="60" placeholder="Ex.: Campeões do Sub-12" value="${esc(p.title || "")}" data-input="peLive"></div>
+    <div class="field full"><label>Legenda</label><textarea id="peCap" rows="2" maxlength="160" placeholder="Ex.: Final do torneio interno, dezembro de 2026" data-input="peLive">${esc(p.caption || "")}</textarea></div>
+    <label class="pr-ck"><input type="checkbox" id="peSite" ${p.site === false ? "" : "checked"}><span>Mostrar também na galeria do site (com o filtro)</span></label>
+    <div class="form-actions"><button class="btn" type="button" data-action="closeModal">Cancelar</button><button class="btn btn-gold" type="button" data-action="peSave">Salvar slide</button></div></div>`;
+}
+Actions.presNew = () => { needDir(); ui.pe = { filter: "ouro", img: "", changed: false }; openModal(presEditorHTML(ui.pe), "wide"); };
+Actions.presEdit = (el) => { needDir(); const g = Store.get("gallery", el.dataset.id); if (!g) return; ui.pe = { id: g.id, filter: g.filter || "none", img: g.url, title: g.title, caption: g.caption, site: g.site, changed: false }; openModal(presEditorHTML(ui.pe), "wide"); };
+Changes.peFile = async (el) => { try { const f = el.files && el.files[0]; if (!f) return; const d = await compressImage(f, 1600, 0.82); ui.pe.img = d; ui.pe.changed = true; const im = $("#peImg"); im.src = d; im.hidden = false; $("#peEmpty").hidden = true; } catch (e) { toast(e.message || "Foto inválida.", "err"); } };
+Actions.peFilter = (el) => { ui.pe.filter = el.dataset.f; const pv = $("#pePrev"); pv.className = "pe-prev fxo" + fxCls(ui.pe.filter); $$("#peFl .pe-f").forEach((b) => b.classList.toggle("on", b === el)); };
+Inputs.peLive = () => { $("#peT").textContent = $("#peTitle").value; $("#peC").textContent = $("#peCap").value; };
+Actions.peSave = async (el) => {
+  needDir(); const p = ui.pe, title = $("#peTitle").value.trim(), caption = $("#peCap").value.trim(); if (!p.img) return toast("Escolha uma foto.", "err");
+  el.disabled = true; try {
+    const old = p.id ? Store.get("gallery", p.id) : null, url = p.changed ? await publicImage(p.img, "galeria") : p.img, order = old && old.order != null ? old.order : (Math.max(0, ...presSlides().map((g) => Number(g.order) || 0)) + 1);
+    await Store.save("gallery", Object.assign({}, old || {}, { url, pres: true, title, caption, filter: p.filter, site: $("#peSite").checked, category: "Destaque", date: (old && old.date) || todayISO(), order }));
+    closeModal(); toast("Slide salvo.", "ok");
+  } catch (e) { toast(e.message || "Não foi possível salvar.", "err"); el.disabled = false; }
+};
+Actions.presDel = async (el) => { needDir(); if (await confirmDialog("Excluir este slide e a foto?", { ok: "Excluir" })) { await Store.remove("gallery", el.dataset.id); toast("Slide excluído.", "ok"); } };
+Actions.presMove = async (el) => { needDir(); const l = presSlides(), i = l.findIndex((g) => g.id === el.dataset.id), j = i + Number(el.dataset.d); if (i < 0 || j < 0 || j >= l.length) return; const a = l[i], b = l[j], oa = Number(a.order) || i + 1, ob = Number(b.order) || j + 1; await Store.save("gallery", Object.assign({}, a, { order: ob === oa ? ob + (j > i ? 1 : -1) : ob }), { silent: true }); await Store.save("gallery", Object.assign({}, b, { order: oa }), { silent: true }); scheduleRender(); };
+/* ---------- player em tela cheia ---------- */
+function presBuild() {
+  const c = presCfg(), out = [], nums = [[state.athletes.length, "Atletas"], [state.bases.length, "Bases"], [(S().impact || {}).k || 0, "Bairros"], [state.matches.length, "Jogos"]].filter((x) => x[0] > 0);
+  if (c.intro) out.push({ t: "intro" });
+  if (c.numbers && nums.length) out.push({ t: "nums", n: nums });
+  presSlides().forEach((g) => out.push({ t: "photo", g }));
+  if (c.outro) out.push({ t: "outro" });
+  return out.length ? out : [{ t: "intro" }];
+}
+function presSlideHTML(s, i) {
+  if (s.t === "photo") { const g = s.g; return `<section class="ps-s ph fxo${fxCls(g.filter)}" data-i="${i}"><img class="ps-img" data-src="${esc(g.url)}" alt="${esc(g.title || "")}"><div class="ps-lt">${g.title ? `<b>${esc(g.title)}</b>` : ""}${g.caption ? `<span>${esc(g.caption)}</span>` : ""}</div></section>`; }
+  if (s.t === "nums") return `<section class="ps-s nm" data-i="${i}"><h2>O Chute de Ouro em números</h2><div class="ps-n">${s.n.map(([v, l]) => `<div><b data-to="${v}">0</b><span>${l}</span></div>`).join("")}</div></section>`;
+  if (s.t === "outro") return `<section class="ps-s ct" data-i="${i}"><img class="ps-logo" src="logo-dark.png" alt=""><h1>Obrigado!</h1><p>Juntos, formamos atletas e construímos sonhos.</p><small>@chute.deouroofc · chute-de-ouro.pages.dev</small></section>`;
+  return `<section class="ps-s ct" data-i="${i}"><img class="ps-logo" src="logo-dark.png" alt=""><h1>CHUTE DE <b>OURO</b> FC</h1><p>Formando atletas, construindo sonhos!</p><small>Itaitinga · Ceará · Futebol social e gratuito</small></section>`;
+}
+Actions.presPlay = () => {
+  needDir(); if ($("#presStage")) return; const sl = presBuild(), secs = Math.max(4, Number(presCfg().secs) || 7) * 1000; let cur = -1, paused = false, tm = 0, idle = 0;
+  const st = document.createElement("div"); st.id = "presStage"; st.className = "ps"; st.setAttribute("role", "dialog"); st.setAttribute("aria-label", "Apresentação do clube");
+  st.innerHTML = `<div class="ps-sl">${sl.map(presSlideHTML).join("")}</div><div class="ps-glow"></div><div class="ps-ui"><div class="ps-bars">${sl.map(() => "<i><u></u></i>").join("")}</div><div class="ps-ctl"><button data-p="prev" aria-label="Anterior">‹</button><button data-p="pause" aria-label="Pausar">❚❚</button><button data-p="next" aria-label="Próximo">›</button><button data-p="full" aria-label="Tela cheia">⛶</button><button data-p="close" aria-label="Fechar">✕</button></div></div>`;
+  document.body.appendChild(st); document.documentElement.classList.add("ps-open");
+  const els = [...st.querySelectorAll(".ps-s")], bars = [...st.querySelectorAll(".ps-bars i")];
+  const load = (i) => { const im = els[i] && els[i].querySelector("img[data-src]"); if (im) { im.src = im.dataset.src; im.removeAttribute("data-src"); } };
+  function show(i) {
+    i = (i + sl.length) % sl.length; clearTimeout(tm); if (cur >= 0) els[cur].classList.remove("on"); cur = i; load(i); load((i + 1) % sl.length); els[i].classList.add("on");
+    bars.forEach((b, k) => { b.className = k < i ? "done" : k === i ? "now" : ""; const u = b.firstChild; u.style.animation = "none"; void u.offsetWidth; u.style.animation = k === i ? `psBar ${secs}ms linear forwards` : ""; u.style.animationPlayState = paused ? "paused" : ""; });
+    els[i].querySelectorAll("[data-to]").forEach((b) => { const to = Number(b.dataset.to), t0 = performance.now(); (function f(t) { const k = Math.min(1, (t - t0) / 1400); b.textContent = Math.round(to * (1 - Math.pow(1 - k, 3))); if (k < 1 && cur === i) requestAnimationFrame(f); })(t0); });
+    if (!paused) tm = setTimeout(() => show(cur + 1), secs);
+  }
+  function pause() { paused = !paused; st.querySelector('[data-p="pause"]').textContent = paused ? "▶" : "❚❚"; clearTimeout(tm); bars[cur].firstChild.style.animationPlayState = paused ? "paused" : ""; if (!paused) show(cur); }
+  function close() { clearTimeout(tm); clearTimeout(idle); document.removeEventListener("keydown", key, true); if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(() => { }); st.remove(); document.documentElement.classList.remove("ps-open"); }
+  function full() { if (document.fullscreenElement) document.exitFullscreen(); else if (st.requestFullscreen) st.requestFullscreen().catch(() => { }); }
+  function key(e) { const k = e.key; if (k === "Escape") { e.preventDefault(); close(); } else if (k === "ArrowRight") show(cur + 1); else if (k === "ArrowLeft") show(cur - 1); else if (k === " ") { e.preventDefault(); pause(); } else if (k === "f" || k === "F") full(); }
+  document.addEventListener("keydown", key, true);
+  st.addEventListener("click", (e) => { const b = e.target.closest("button[data-p]"); if (!b) return; const a = b.dataset.p; if (a === "next") show(cur + 1); else if (a === "prev") show(cur - 1); else if (a === "pause") pause(); else if (a === "full") full(); else if (a === "close") close(); });
+  let x0 = null; st.addEventListener("pointerdown", (e) => { x0 = e.clientX; }); st.addEventListener("pointerup", (e) => { if (x0 === null || e.target.closest("button")) { x0 = null; return; } const dx = e.clientX - x0; x0 = null; if (Math.abs(dx) > 50) show(cur + (dx < 0 ? 1 : -1)); });
+  const wake = () => { st.classList.remove("idle"); clearTimeout(idle); idle = setTimeout(() => st.classList.add("idle"), 3000); }; st.addEventListener("pointermove", wake); st.addEventListener("pointerdown", wake); wake();
+  show(0);
+};
+{ const mn = MENUS.diretoria; if (mn && !mn.some((x) => x[0] === "presentation")) mn.push(["presentation", "📽️", "Modo apresentação"]); const g = MENU_GROUPS.diretoria.find((x) => x[0] === "site"); if (g && !g[2].includes("presentation")) g[2].push("presentation"); }
 /* ===================== GRÁFICOS DO CAIXA ===================== */
 VIEWS.cashCharts = {
   render() {
