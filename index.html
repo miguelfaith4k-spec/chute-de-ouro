@@ -1088,6 +1088,17 @@ html.a11y-hc .btn{border:2px solid #f6d77a!important}html.a11y-hc .hero-dim{back
 .pf-quote{margin:0;padding-left:12px;border-left:3px solid #d4af37;font-style:italic;color:#e8e8ee;font-size:1rem;line-height:1.5}
 .pf-rm{align-self:flex-start}
 .pf-card{margin-bottom:16px;border-color:rgba(246,215,122,.25)}
+/* ===== desempenho ===== */
+#cdoProg{width:100%!important;transform-origin:0 50%;transform:scaleX(0);will-change:transform}
+.btn-gold::after{left:0!important;transform:translateX(-156%) skewX(-20deg);animation:shineT 4.5s ease-in-out infinite;will-change:transform}
+@keyframes shineT{0%,60%{transform:translateX(-156%) skewX(-20deg)}100%{transform:translateX(289%) skewX(-20deg)}}
+.hero-stats::before{animation:none!important;--ang:200deg}
+.hero-logo{will-change:transform}
+.hero-bg{will-change:translate;filter:none!important}
+section.block,#impacto,#peneira{content-visibility:auto;contain-intrinsic-size:auto 720px}
+.btn-gold:not(:hover)::after{animation-play-state:running}
+html.is-scroll .btn-gold::after,html.is-scroll .hero::before,html.is-scroll .ribbon div{animation-play-state:paused}
+@media (max-width:700px){.hero-stats,.topbar{-webkit-backdrop-filter:none;backdrop-filter:none}.topbar{background:rgba(9,9,11,.96)}.hero-stats{background:rgba(9,9,11,.82)}}
 /* eleição */
 .el-t{margin:0 0 10px;font-size:1.25rem}
 .el-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px}
@@ -9690,7 +9701,7 @@ Actions.sgRef = (el) => {
 /* ===================== VISUAL PROFISSIONAL: barra de progresso, números do hero, entrada suave ===================== */
 (function () {
   const bar = document.createElement("div"); bar.id = "cdoProg"; document.body.appendChild(bar);
-  let tk = false; addEventListener("scroll", () => { if (tk) return; tk = true; requestAnimationFrame(() => { const h = document.documentElement.scrollHeight - innerHeight; bar.style.width = (h > 0 ? Math.min(100, scrollY / h * 100) : 0) + "%"; tk = false; }); }, { passive: true });
+  let tk = false, dh = 0; const calc = () => { dh = document.documentElement.scrollHeight - innerHeight; }; calc(); addEventListener("resize", calc); addEventListener("load", calc); setInterval(() => { if (!document.hidden) calc(); }, 2000); addEventListener("scroll", () => { if (tk) return; tk = true; requestAnimationFrame(() => { bar.style.transform = "scaleX(" + (dh > 0 ? Math.min(1, scrollY / dh) : 0) + ")"; tk = false; }); }, { passive: true });
   const j = document.getElementById("heroJoin"); if (j) { const u = SITE_LINKS && SITE_LINKS.formUrl; if (u) { j.href = u; j.target = "_blank"; j.rel = "noopener"; } }
 })();
 { const _hs = renderPublic; renderPublic = function () { _hs(); try { const e = document.getElementById("hsA"), n = Number((S().numbers || {}).atl) || 0; if (e) e.textContent = n > 0 ? n + "+" : "—"; const st = document.getElementById("heroStats"); if (st && !(n > 0)) st.querySelector("div").style.display = "none"; } catch (x) {} }; }
@@ -9702,11 +9713,12 @@ Actions.sgRef = (el) => {
   const hero = document.getElementById("inicio"), links = [...document.querySelectorAll(".topbar nav a[href^='#']")];
   const secs = links.map((a) => [a, document.querySelector(a.getAttribute("href"))]).filter((x) => x[1]);
   let tk = false;
-  function upd() { tk = false; const y = scrollY, hh = hero ? hero.offsetHeight : 600; fab.classList.toggle("show", y > hh * .7); top.classList.toggle("show", y > hh * 1.2); let cur = null; secs.forEach(([a, s]) => { if (s.offsetHeight > 0 && s.getBoundingClientRect().top < innerHeight * .4) cur = a; }); links.forEach((a) => a.classList.toggle("on", a === cur)); }
-  addEventListener("scroll", () => { if (!tk) { tk = true; requestAnimationFrame(upd); } }, { passive: true }); upd();
+  function upd() { tk = false; const y = scrollY, hh = hero ? hero.offsetHeight : 600; fab.classList.toggle("show", y > hh * .7); top.classList.toggle("show", y > hh * 1.2); const now = performance.now(); if (now - (upd.t || 0) < 140) return; upd.t = now; let cur = null; secs.forEach(([a, s]) => { if (s.offsetHeight > 0 && s.getBoundingClientRect().top < innerHeight * .4) cur = a; }); if (cur !== upd.c) { upd.c = cur; links.forEach((a) => a.classList.toggle("on", a === cur)); } }
+  addEventListener("scroll", () => { if (!tk) { tk = true; requestAnimationFrame(upd); } }, { passive: true }); upd(); setInterval(() => { if (!document.hidden) { upd.t = 0; upd(); } }, 1500);
   document.querySelectorAll(".why-c").forEach((c) => c.addEventListener("click", () => { const on = c.classList.contains("on"); document.querySelectorAll(".why-c.on").forEach((x) => x.classList.remove("on")); if (!on) c.classList.add("on"); }));
 })();
 
+(function () { let t = 0, on = false; addEventListener("scroll", () => { if (!on) { on = true; document.documentElement.classList.add("is-scroll"); } clearTimeout(t); t = setTimeout(() => { on = false; document.documentElement.classList.remove("is-scroll"); }, 160); }, { passive: true }); })();
 /* ===================== DESIGN UAU: brasas douradas, parallax, palavras, brilho nos cards ===================== */
 (function () {
   const hero = document.getElementById("inicio"); if (!hero) return;
@@ -9717,23 +9729,24 @@ Actions.sgRef = (el) => {
     (function tick() { const w = W[wi]; if (!del) { ch++; wd.textContent = w.slice(0, ch); if (ch === w.length) { del = true; return setTimeout(tick, 1700); } return setTimeout(tick, 90); } ch--; wd.textContent = w.slice(0, ch) || "\u00A0"; if (ch <= 0) { del = false; wi = (wi + 1) % W.length; return setTimeout(tick, 250); } setTimeout(tick, 45); })(); }
   /* brasas */
   const cv = document.createElement("canvas"); cv.id = "heroFx"; cv.setAttribute("aria-hidden", "true"); hero.insertBefore(cv, hero.querySelector(".hero-inner"));
-  const ctx = cv.getContext("2d"), dpr = Math.min(2, devicePixelRatio || 1); let W = 0, H = 0, vis = true, raf = 0; const N = innerWidth < 600 ? 34 : 70, P = [];
-  function size() { W = hero.clientWidth; H = hero.clientHeight; cv.width = W * dpr; cv.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0); }
+  const ctx = cv.getContext("2d"), dpr = 1; let W = 0, H = 0, vis = true, raf = 0, lastT = 0; const N = innerWidth < 600 ? 18 : 40, P = [];
+  const spr = document.createElement("canvas"); spr.width = spr.height = 32; { const g2 = spr.getContext("2d"), gr = g2.createRadialGradient(16, 16, 0, 16, 16, 16); gr.addColorStop(0, "rgba(255,226,140,1)"); gr.addColorStop(1, "rgba(212,175,55,0)"); g2.fillStyle = gr; g2.fillRect(0, 0, 32, 32); }
+  function size() { W = hero.clientWidth; H = Math.min(hero.clientHeight, 900); cv.width = W; cv.height = H; cv.style.height = H + "px"; cv.style.bottom = "auto"; }
   function mk(init) { return { x: Math.random() * W, y: init ? Math.random() * H : H + 10, r: .6 + Math.random() * 2.2, v: .25 + Math.random() * .8, a: Math.random() * 6.28, s: .4 + Math.random() * 1.2, o: .25 + Math.random() * .6 }; }
-  function frame() { raf = 0; if (!vis || document.hidden) return; ctx.clearRect(0, 0, W, H); ctx.globalCompositeOperation = "lighter";
-    for (const p of P) { p.y -= p.v; p.a += .02; p.x += Math.sin(p.a) * .35; if (p.y < -10) Object.assign(p, mk(false)); const g = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.r * 4); const o = p.o * (.6 + .4 * Math.sin(p.a * p.s * 3)); g.addColorStop(0, "rgba(255,226,140," + o + ")"); g.addColorStop(1, "rgba(212,175,55,0)"); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(p.x, p.y, p.r * 4, 0, 6.3); ctx.fill(); }
+  function frame(ts) { raf = 0; if (!vis || document.hidden) return; if (ts - lastT < 33) { raf = requestAnimationFrame(frame); return; } lastT = ts; ctx.clearRect(0, 0, W, H); ctx.globalCompositeOperation = "lighter";
+    for (const p of P) { p.y -= p.v; p.a += .02; p.x += Math.sin(p.a) * .35; if (p.y < -10) Object.assign(p, mk(false)); ctx.globalAlpha = p.o * (.6 + .4 * Math.sin(p.a * p.s * 3)); const d = p.r * 8; ctx.drawImage(spr, p.x - d / 2, p.y - d / 2, d, d); } ctx.globalAlpha = 1;
     raf = requestAnimationFrame(frame); }
   size(); for (let i = 0; i < N; i++) P.push(mk(true)); addEventListener("resize", () => { size(); });
   if (!red) { if ("IntersectionObserver" in window) new IntersectionObserver((es) => { vis = es[0].isIntersecting; if (vis && !raf) raf = requestAnimationFrame(frame); }).observe(hero); document.addEventListener("visibilitychange", () => { if (!document.hidden && !raf) raf = requestAnimationFrame(frame); }); raf = requestAnimationFrame(frame); }
   /* parallax do escudo e do fundo */
   if (fine && !red) { hero.addEventListener("pointermove", (e) => { const r = hero.getBoundingClientRect(), x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5; hero.style.setProperty("--lx", (x * 26) + "px"); hero.style.setProperty("--ly", (y * 18) + "px"); hero.style.setProperty("--bx", (x * -22) + "px"); hero.style.setProperty("--by", (y * -14) + "px"); }); hero.addEventListener("pointerleave", () => ["--lx", "--ly", "--bx", "--by"].forEach((k) => hero.style.removeProperty(k))); }
-  else if (!red) { addEventListener("scroll", () => { const y = Math.min(scrollY, 700); hero.style.setProperty("--by", (y * .12) + "px"); }, { passive: true }); }
+  /* sem parallax de rolagem no celular: pesava no desempenho */
 })();
 /* brilho dourado que acompanha o toque nos cartões */
 (function () {
   const SEL = ".card,.why-c,.uni-card,.kpi,.steps li,.ig-c,.base-card,.sx-card,.num-card,.team-card";
   const site = document.getElementById("site"); if (!site) return;
-  function spot(e) { const t = e.target.closest && e.target.closest(SEL); if (!t || !site.contains(t)) return; let s = t.querySelector(":scope>.spot"); if (!s) { s = document.createElement("i"); s.className = "spot"; t.insertBefore(s, t.firstChild); const cs = getComputedStyle(t); if (cs.position === "static") t.style.position = "relative"; } const r = t.getBoundingClientRect(); s.style.setProperty("--mx", (e.clientX - r.left) + "px"); s.style.setProperty("--my", (e.clientY - r.top) + "px"); if (e.pointerType === "touch") { s.classList.add("on"); clearTimeout(s._t); s._t = setTimeout(() => s.classList.remove("on"), 700); } }
+  let spotT = 0; function spot(e) { if (e.pointerType === "touch" && e.type === "pointermove") return; const nw = performance.now(); if (e.type === "pointermove" && nw - spotT < 50) return; spotT = nw; const t = e.target.closest && e.target.closest(SEL); if (!t || !site.contains(t)) return; let s = t.querySelector(":scope>.spot"); if (!s) { s = document.createElement("i"); s.className = "spot"; t.insertBefore(s, t.firstChild); const cs = getComputedStyle(t); if (cs.position === "static") t.style.position = "relative"; } const r = t.getBoundingClientRect(); s.style.setProperty("--mx", (e.clientX - r.left) + "px"); s.style.setProperty("--my", (e.clientY - r.top) + "px"); if (e.pointerType === "touch") { s.classList.add("on"); clearTimeout(s._t); s._t = setTimeout(() => s.classList.remove("on"), 700); } }
   site.addEventListener("pointermove", spot, { passive: true }); site.addEventListener("pointerdown", spot, { passive: true });
 })();
 
@@ -10043,6 +10056,13 @@ function renderNavBadges() {
   ${sg || us ? `<div class="dh-alert">${sg ? `<button class="btn btn-sm btn-gold" data-action="nav" data-view="signups">📝 ${sg} inscrição(ões) pendente(s)</button>` : ""}${us ? `<button class="btn btn-sm btn-gold" data-action="nav" data-view="users">🔔 ${us} aprovação(ões) de acesso</button>` : ""}</div>` : ""}
   <div class="dh-q">${quick.map(([k, i, l]) => `<button type="button" data-action="nav" data-view="${k}"><span>${i}</span>${l}</button>`).join("")}</div></div>` + h;
 }; }
+/* ===================== DESEMPENHO: pausa animações fora da tela ===================== */
+(function () {
+  if (!("IntersectionObserver" in window)) return;
+  const SEL = ".rc-ball,.rc-pl,.rc-d,.pin,.ribbon div,.xp-lights,.xp-sleigh,.xp-t,.xp-santa,.xelf,.btn-gold,.btn-gold::after,.xmasLights,.nyc-st,.hero-logo,.hero-scroll,.why-c,.sec-head,.spot", io = new IntersectionObserver((es) => es.forEach((e) => { e.target.style.animationPlayState = e.isIntersecting ? "" : "paused"; }), { rootMargin: "60px" });
+  const scan = () => document.querySelectorAll(SEL.replace(",.btn-gold::after", "")).forEach((el) => { if (!el._io) { el._io = 1; io.observe(el); } });
+  scan(); setInterval(scan, 3000);
+})();
 /* ===================== GRÁFICOS DO CAIXA ===================== */
 VIEWS.cashCharts = {
   render() {
