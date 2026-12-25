@@ -971,6 +971,15 @@ section.block+section.block::before{content:"";position:absolute;left:50%;top:-1
 html:not(.th-copa) body::before{content:"";position:fixed;left:0;top:0;bottom:0;width:3px;z-index:950;pointer-events:none;background:linear-gradient(180deg,transparent,#d4af37 20%,#d4af37 80%,transparent);opacity:.35}
 body:has(#app:not([hidden]))::before{display:none!important}
 @media (prefers-reduced-motion:reduce){.hero-words b,.hero-stats::before,.btn-gold::after{animation:none!important}.hero-bg,.hero-logo{translate:none!important}}
+/* ===== peneira ===== */
+.pn-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:16px}
+.pn-card{position:relative;overflow:hidden;padding:22px 18px;border-radius:20px;border:1px solid rgba(246,215,122,.5);background:radial-gradient(circle at 100% 0,rgba(212,175,55,.18),transparent 55%),linear-gradient(160deg,#17171d,#0d0d11);box-shadow:0 14px 34px rgba(0,0,0,.45)}
+.pn-ball{position:absolute;right:14px;top:10px;font-size:44px;opacity:.9;animation:pnRoll 4s ease-in-out infinite}@keyframes pnRoll{50%{transform:rotate(180deg) translateY(-6px)}}
+.pn-tag{display:inline-block;padding:4px 12px;border-radius:99px;background:linear-gradient(135deg,#f6d77a,#b8901f);color:#111;font-weight:900;font-size:.72rem;letter-spacing:.12em;text-transform:uppercase}
+.pn-card h3{margin:10px 52px 10px 0;font-size:1.3rem}
+.pn-meta{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}.pn-meta span{padding:6px 12px;border-radius:99px;border:1px solid rgba(246,215,122,.3);background:rgba(0,0,0,.35);font-size:.84rem}
+.pn-chk{margin-top:18px;padding:16px;border-radius:16px;border:1px dashed rgba(246,215,122,.4);text-align:center}.pn-chk .pill-row{justify-content:center;margin-top:8px}
+.pn-code{font-size:2rem;font-weight:900;letter-spacing:.14em;text-align:center;padding:12px;border-radius:14px;border:1px dashed #f6d77a;color:#f6d77a}
 /* eleição */
 .el-t{margin:0 0 10px;font-size:1.25rem}
 .el-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px}
@@ -1146,8 +1155,6 @@ html.xmas .xorn{display:block;position:absolute;top:0;width:2px;z-index:1;pointe
 .uni-av summary{cursor:pointer;list-style:none;padding:14px 0;font-weight:600;display:flex;justify-content:space-between;gap:10px;align-items:center}
 .uni-av summary::-webkit-details-marker{display:none}
 .uni-av summary::after{content:"+";color:var(--gold);font-size:20px;font-weight:400}
-      <a href="#participar">Participe</a>
-      <a href="#torneios" id="navTn" hidden>Torneios</a>
 .uni-av summary span{font-weight:400;font-size:12.5px;color:var(--muted);margin-left:auto}
 .uni-av[open]{padding-bottom:14px}
 /* caixa: números em branco, rótulos em dourado */
@@ -1194,6 +1201,8 @@ if(c.state==="running")start();else if(c.resume){c.resume().then(start).catch(fu
       <a href="#loja">Uniforme</a>
       <a href="#equipe">Equipe</a>
       <a href="#caixa">Caixa</a>
+      <a href="#torneios" id="navTn" hidden>Torneios</a>
+      <a href="#peneira" id="navPn" hidden>Peneira</a>
       <a href="#patrocinadores">Patrocinadores</a>
     </nav>
     <div class="top-actions" id="topActions"></div>
@@ -1423,6 +1432,13 @@ t();setInterval(function(){if(!document.hidden)t()},1000);setTimeout(function(){
   </section>
 
   <!-- VOLUNTÁRIOS -->
+  <section class="block" id="peneira" hidden>
+    <div class="container">
+      <div class="sec-head"><span class="eyebrow">Venha jogar</span><h2>Peneira Chute de Ouro</h2><p>Quer fazer parte do time? Inscreva o atleta e acompanhe o resultado por aqui.</p></div>
+      <div id="pubPn"></div>
+    </div>
+  </section>
+
   <section class="block alt" id="voluntarios">
     <div class="container">
       <div class="sec-head"><span class="eyebrow">Faça parte</span><h2>Seja voluntário</h2><p>Quem ajuda o Chute de Ouro ganha horas registradas e certificado de voluntariado.</p></div>
@@ -9584,6 +9600,81 @@ Actions.sgRef = (el) => {
   function spot(e) { const t = e.target.closest && e.target.closest(SEL); if (!t || !site.contains(t)) return; let s = t.querySelector(":scope>.spot"); if (!s) { s = document.createElement("i"); s.className = "spot"; t.insertBefore(s, t.firstChild); const cs = getComputedStyle(t); if (cs.position === "static") t.style.position = "relative"; } const r = t.getBoundingClientRect(); s.style.setProperty("--mx", (e.clientX - r.left) + "px"); s.style.setProperty("--my", (e.clientY - r.top) + "px"); if (e.pointerType === "touch") { s.classList.add("on"); clearTimeout(s._t); s._t = setTimeout(() => s.classList.remove("on"), 700); } }
   site.addEventListener("pointermove", spot, { passive: true }); site.addEventListener("pointerdown", spot, { passive: true });
 })();
+
+/* ===================== PENEIRA ONLINE ===================== */
+const pnList = () => (S().peneiras || []);
+const pnOpen = (p) => p.open !== false && (!p.date || p.date >= todayISO());
+const PN_ST = { novo: ["Nova", "warn"], aprovado: ["Aprovado", "ok"], espera: ["Lista de espera", ""], recusado: ["Não selecionado", "bad"] };
+const pnMine = () => { try { return JSON.parse(localStorage.getItem("cdo_pn") || "[]"); } catch (e) { return []; } };
+const pnPos = ["Goleiro", "Zagueiro", "Lateral", "Volante", "Meia", "Atacante", "Ainda não sei"];
+function pnAge(birth) { const t = new Date(), b = new Date(birth + "T12:00:00"); let a = t.getFullYear() - b.getFullYear(); if (t.getMonth() < b.getMonth() || (t.getMonth() === b.getMonth() && t.getDate() < b.getDate())) a--; return a; }
+function renderPubPn() {
+  const sec = $("#peneira"), box = $("#pubPn"), nav = $("#navPn"); if (!sec || !box) return; const l = pnList().filter(pnOpen).sort((a, b) => String(a.date || "9").localeCompare(String(b.date || "9")));
+  sec.hidden = !l.length; if (nav) nav.hidden = !l.length; if (!l.length) return;
+  const dleft = (d) => d ? Math.round((new Date(d + "T12:00:00") - new Date(todayISO() + "T12:00:00")) / 864e5) : null;
+  box.innerHTML = `<div class="pn-grid">${l.map((p) => { const d = dleft(p.date); return `<article class="pn-card"><div class="pn-ball">⚽</div><span class="pn-tag">${d === null ? "Em breve" : d === 0 ? "É HOJE!" : d === 1 ? "Amanhã" : "Faltam " + d + " dias"}</span><h3>${esc(p.title)}</h3>
+    <div class="pn-meta">${p.date ? `<span>📅 ${fmtDate(p.date)}</span>` : ""}${p.time ? `<span>🕒 ${esc(p.time)}</span>` : ""}${p.place ? `<span>📍 ${esc(p.place)}</span>` : ""}${Number(p.vagas) > 0 ? `<span>🎟️ ${esc(p.vagas)} vagas</span>` : ""}${p.min || p.max ? `<span>🎂 ${p.min && p.max ? esc(p.min) + " a " + esc(p.max) + " anos" : p.min ? "a partir de " + esc(p.min) + " anos" : "até " + esc(p.max) + " anos"}</span>` : ""}</div>
+    ${p.desc ? `<p class="small muted" style="white-space:pre-line">${esc(p.desc)}</p>` : ""}<div class="pill-row"><button class="btn btn-gold" data-action="pnJoin" data-id="${esc(p.id)}">✍️ Inscrever atleta</button></div></article>`; }).join("")}</div>
+  <div class="pn-chk"><b>Já se inscreveu?</b><div class="pill-row"><input id="pnCode" maxlength="10" placeholder="Código (PN…)" value="${esc(pnMine()[0] || "")}" style="text-transform:uppercase;width:160px;text-align:center"><button class="btn" data-action="pnCheck">Ver resultado</button></div></div>`;
+}
+{ const _rpPn = renderPublic; renderPublic = function () { _rpPn(); renderPubPn(); }; }
+Actions.pnJoin = (el) => {
+  const p = pnList().find((x) => x.id === el.dataset.id); if (!p) return;
+  openForm({ title: "Inscrição na peneira", intro: `<p class="small muted" style="margin-bottom:10px"><b>${esc(p.title)}</b>${p.date ? " · " + fmtDate(p.date) : ""}. Preencha com os dados do atleta. O contato será feito pelo WhatsApp do responsável.</p>`, submit: "Enviar inscrição",
+    fields: [{ name: "nome", label: "Nome completo do atleta", required: true, full: true }, { name: "nasc", label: "Data de nascimento", type: "date", required: true }, { name: "pos", label: "Posição", type: "select", options: pnPos.map((x) => [x, x]), value: "Ainda não sei" }, { name: "resp", label: "Nome do responsável", required: true, full: true }, { name: "tel", label: "WhatsApp do responsável (com DDD)", type: "tel", required: true }, { name: "bairro", label: "Bairro", full: true }, { name: "ok", label: "Sou o responsável pelo atleta e autorizo o contato pelo WhatsApp.", type: "checkbox", value: false, full: true }],
+    async onSubmit(v) {
+      if (!v.ok) throw new Error("Confirme que você é o responsável."); if (!v.nasc) throw new Error("Informe o nascimento."); const age = pnAge(v.nasc);
+      if (p.min && age < Number(p.min)) throw new Error("Esta peneira é para atletas a partir de " + p.min + " anos."); if (p.max && age > Number(p.max)) throw new Error("Esta peneira é para atletas até " + p.max + " anos.");
+      const r = await igRpc("peneira_inscrever", { p_peneira: p.id, p_nome: v.nome.trim(), p_nasc: v.nasc, p_resp: v.resp.trim(), p_tel: v.tel, p_pos: v.pos || "", p_bairro: (v.bairro || "").trim() });
+      try { localStorage.setItem("cdo_pn", JSON.stringify([...new Set([r.protocolo, ...pnMine()])].slice(0, 5))); } catch (e) { }
+      closeModal(); const wa = ucWaNumber(), txt = `Olá! Inscrevi ${v.nome.trim()} na peneira "${p.title}". Protocolo ${r.protocolo}.`;
+      openModal(`<div class="modal-head"><h3>${r.status === "espera" ? "Você está na lista de espera ⏳" : "Inscrição recebida! ✅"}</h3></div><p>Guarde o seu código:</p><div class="pn-code">${esc(r.protocolo)}</div><p class="small muted" style="margin-top:10px">${r.status === "espera" ? "As vagas acabaram, mas se alguém desistir entraremos em contato." : "A diretoria vai analisar e chamar pelo WhatsApp."} Com o código você acompanha o resultado aqui no site, na seção Peneira.</p><div class="pill-row" style="justify-content:center;margin-top:12px">${wa ? `<a class="btn btn-wa" target="_blank" rel="noopener" href="https://wa.me/${wa}?text=${encodeURIComponent(txt)}">📲 Avisar a diretoria</a>` : ""}<button class="btn" data-action="closeModal">Fechar</button></div>`); renderPubPn();
+    } });
+};
+Actions.pnCheck = async () => {
+  const c = (($("#pnCode") || {}).value || "").trim().toUpperCase(); if (!c) return toast("Digite o código da inscrição.", "err");
+  try { const i = await igRpc("peneira_status", { p_protocolo: c }); if (!i) return toast("Código não encontrado.", "err"); const st = PN_ST[i.status] || PN_ST.novo, msg = { novo: "Sua inscrição está em análise. Aguarde o contato da diretoria.", aprovado: "Parabéns! Você foi aprovado(a). A diretoria vai chamar no WhatsApp.", espera: "Você está na lista de espera. Avisaremos se abrir vaga.", recusado: "Desta vez não foi possível, mas continue treinando e tente de novo na próxima!" }[i.status];
+    openModal(`<div class="modal-head"><h3>Olá, ${esc(i.nome)}!</h3></div><p><span class="tag ${st[1]}" style="font-size:1rem">${st[0]}</span></p><p style="margin-top:10px">${msg}</p>${i.obs ? `<p class="small"><b>Recado:</b> ${esc(i.obs)}</p>` : ""}<div class="pill-row" style="justify-content:center;margin-top:12px"><button class="btn" data-action="closeModal">Fechar</button></div>`);
+  } catch (e) { toast(e.message, "err"); }
+};
+/* ---- diretoria ---- */
+const pnSaveCfg = (l) => Store.save("settings", { peneiras: l });
+Actions.pnLoad = async () => { try { ui.pnA = { list: await igRpc("peneira_listar") }; } catch (e) { ui.pnA = { err: e.message, list: [] }; } if (ui.view === "peneiras") renderView(); };
+Actions.pnFilter = (el) => { ui.pnF = el.dataset.v; renderView(); };
+Actions.pnCfgPick = (el) => { ui.pnSel = el.dataset.v; renderView(); };
+Actions.pnEdit = (el) => {
+  needDir(); const p = el.dataset.id ? pnList().find((x) => x.id === el.dataset.id) : null;
+  openForm({ title: p ? "Editar peneira" : "Nova peneira", fields: [{ name: "title", label: "Nome da peneira", required: true, value: p ? p.title : "", full: true, placeholder: "Ex.: Peneira Sub-13 · Janeiro 2027" }, { name: "date", label: "Data", type: "date", value: p ? p.date || "" : "" }, { name: "time", label: "Horário", type: "time", value: p ? p.time || "" : "" }, { name: "place", label: "Local", value: p ? p.place || "" : "", full: true }, { name: "vagas", label: "Vagas (0 = sem limite)", type: "number", value: p ? p.vagas || "" : "" }, { name: "min", label: "Idade mínima", type: "number", value: p ? p.min || "" : "" }, { name: "max", label: "Idade máxima", type: "number", value: p ? p.max || "" : "" }, { name: "desc", label: "Informações (o que levar, regras…)", type: "textarea", value: p ? p.desc || "" : "", full: true }, { name: "open", label: "Inscrições abertas e visíveis no site", type: "checkbox", value: p ? p.open !== false : true, full: true }],
+    async onSubmit(v) { const n = (x) => (String(x || "").trim() === "" ? "" : Math.max(0, Math.round(Number(x)))); const o = { id: p ? p.id : "pn" + Date.now().toString(36), title: v.title.trim().slice(0, 80), date: v.date || "", time: v.time || "", place: (v.place || "").trim().slice(0, 100), vagas: n(v.vagas), min: n(v.min), max: n(v.max), desc: (v.desc || "").trim().slice(0, 600), open: !!v.open }; await pnSaveCfg(p ? pnList().map((x) => (x.id === p.id ? o : x)) : [...pnList(), o]); closeModal(); toast("Peneira salva.", "ok"); renderPubPn(); renderView(); } });
+};
+Actions.pnDelCfg = async (el) => { needDir(); if (!(await confirmDialog("Excluir esta peneira? As inscrições já recebidas continuam guardadas."))) return; await pnSaveCfg(pnList().filter((x) => x.id !== el.dataset.id)); toast("Peneira excluída.", "ok"); renderPubPn(); renderView(); };
+Actions.pnSet = (el) => {
+  needDir(); const i = ((ui.pnA || {}).list || []).find((x) => x.id === el.dataset.id); if (!i) return; const st = el.dataset.st;
+  openForm({ title: (PN_ST[st] || [st])[0] + ": " + i.nome, submit: "Salvar", fields: [{ name: "obs", label: "Recado para o responsável (aparece na consulta do código, opcional)", type: "textarea", value: i.obs || "", full: true }],
+    async onSubmit(v) { await igRpc("peneira_atualizar", { p_id: i.id, p_status: st, p_obs: v.obs || "" }); closeModal(); toast("Atualizado.", "ok"); Actions.pnLoad(); } });
+};
+Actions.pnDel = async (el) => { needDir(); if (!(await confirmDialog("Excluir esta inscrição de vez?"))) return; try { await igRpc("peneira_excluir", { p_id: el.dataset.id }); toast("Inscrição excluída.", "ok"); Actions.pnLoad(); } catch (e) { toast(e.message, "err"); } };
+Actions.pnEnroll = (el) => {
+  needDir(); const i = ((ui.pnA || {}).list || []).find((x) => x.id === el.dataset.id); if (!i) return; const pre = { name: i.nome, birth: String(i.nasc).slice(0, 10), base: "", guardianName: i.resp, guardianPhone: i.tel, district: i.bairro || "" };
+  if (sgKnown({ name: i.nome, birth: pre.birth })) return toast("Este atleta já está no elenco.", "err");
+  openForm({ title: "Matricular no clube: " + i.nome, intro: '<p class="small muted" style="margin-bottom:8px">Confira os dados, escolha a base e salve. Isso cria o atleta no elenco.</p>', fields: athleteFields(pre), size: "wide",
+    async onSubmit(v) { if (sgKnown({ name: v.name, birth: v.birth })) throw new Error("Já existe um atleta com este nome e nascimento."); await saveAthleteForm(v, null); await igRpc("peneira_atualizar", { p_id: i.id, p_status: "aprovado", p_obs: i.obs || "Matriculado no clube." }); closeModal(); toast("Atleta matriculado.", "ok"); Actions.pnLoad(); scheduleRender(); } });
+};
+VIEWS.peneiras = {
+  render() {
+    needDir(); const cfg = pnList(), s = ui.pnA; if (!s) { Actions.pnLoad(); } const list = s ? s.list : [], f = ui.pnF || "novo", sel = ui.pnSel || "todas";
+    const rows = list.filter((x) => (sel === "todas" || x.peneira === sel) && (f === "todos" || x.status === f));
+    const cnt = (k) => list.filter((x) => (sel === "todas" || x.peneira === sel) && (k === "todos" || x.status === k)).length;
+    return `<div class="toolbar"><span class="grow muted small">Crie a peneira, abra as inscrições e acompanhe quem se inscreveu. O público vê a peneira na página inicial.</span><button class="btn btn-gold" data-action="pnEdit">+ Nova peneira</button><button class="btn btn-xs" data-action="pnLoad">↻ Atualizar</button></div>
+    <div class="list" style="margin-bottom:16px">${cfg.map((p) => `<div class="item" style="align-items:flex-start"><div style="flex:1;min-width:220px"><b>${esc(p.title)}</b> <span class="tag ${pnOpen(p) ? "ok" : ""}">${pnOpen(p) ? "Aberta" : p.open === false ? "Fechada" : "Encerrada"}</span><div class="small muted">${[p.date ? fmtDate(p.date) : "", p.time, p.place, Number(p.vagas) > 0 ? p.vagas + " vagas" : ""].filter(Boolean).map(esc).join(" · ")}</div></div><div class="row-actions"><button class="btn btn-xs" data-action="pnEdit" data-id="${esc(p.id)}">Editar</button><button class="btn btn-xs btn-danger" data-action="pnDelCfg" data-id="${esc(p.id)}">Excluir</button></div></div>`).join("") || '<div class="empty">Nenhuma peneira criada.</div>'}</div>
+    ${s && s.err ? `<div class="alert">${esc(s.err)}</div>` : ""}
+    <div class="chips" style="margin-bottom:8px"><button class="chip ${sel === "todas" ? "on" : ""}" data-action="pnCfgPick" data-v="todas">Todas</button>${cfg.map((p) => `<button class="chip ${sel === p.id ? "on" : ""}" data-action="pnCfgPick" data-v="${esc(p.id)}">${esc(p.title)}</button>`).join("")}</div>
+    <div class="chips" style="margin-bottom:12px">${[["novo", "Novas"], ["aprovado", "Aprovados"], ["espera", "Espera"], ["recusado", "Não selecionados"], ["todos", "Todos"]].map(([k, t]) => `<button class="chip ${f === k ? "on" : ""}" data-action="pnFilter" data-v="${k}">${t} (${cnt(k)})</button>`).join("")}</div>
+    <div class="list">${!s ? '<p class="muted">Carregando…</p>' : rows.map((i) => { const st = PN_ST[i.status] || PN_ST.novo, pn = cfg.find((p) => p.id === i.peneira), msg = { novo: `Olá, ${i.resp}! Recebemos a inscrição de ${i.nome} na peneira do Chute de Ouro FC. Em breve passamos o resultado.`, aprovado: `Olá, ${i.resp}! Parabéns, ${i.nome} foi aprovado(a) na peneira do Chute de Ouro FC! Vamos combinar a matrícula?`, espera: `Olá, ${i.resp}! ${i.nome} está na lista de espera da peneira do Chute de Ouro FC. Avisaremos se abrir vaga.`, recusado: `Olá, ${i.resp}! Obrigado por participar da peneira do Chute de Ouro FC. Desta vez ${i.nome} não foi selecionado(a), mas pode tentar de novo na próxima!` }[i.status];
+      return `<div class="item" style="align-items:flex-start"><div style="flex:1;min-width:230px"><b>${esc(i.nome)}</b> <span class="tag ${st[1]}">${st[0]}</span> <span class="tag">${esc(i.protocolo)}</span><div class="small muted">${fmtDate(String(i.nasc).slice(0, 10))} · ${pnAge(String(i.nasc).slice(0, 10))} anos · ${esc(categoryOf(String(i.nasc).slice(0, 10)))}${i.pos ? " · " + esc(i.pos) : ""}${i.bairro ? " · " + esc(i.bairro) : ""}</div><div class="small muted">Resp.: ${esc(i.resp)} · ${esc(i.tel)}${pn ? " · " + esc(pn.title) : ""}</div>${i.obs ? `<div class="small"><b>Recado:</b> ${esc(i.obs)}</div>` : ""}</div><div class="row-actions"><a class="btn btn-xs btn-wa" target="_blank" rel="noopener" href="https://wa.me/${String(i.tel).length <= 11 ? "55" : ""}${esc(i.tel)}?text=${encodeURIComponent(msg)}">📲 WhatsApp</a>${["aprovado", "espera", "recusado"].filter((k) => k !== i.status).map((k) => `<button class="btn btn-xs ${k === "aprovado" ? "btn-gold" : ""}" data-action="pnSet" data-id="${i.id}" data-st="${k}">${k === "aprovado" ? "✅ Aprovar" : k === "espera" ? "⏳ Espera" : "✖ Recusar"}</button>`).join("")}${i.status === "aprovado" ? `<button class="btn btn-xs btn-gold" data-action="pnEnroll" data-id="${i.id}">🧢 Matricular</button>` : ""}<button class="btn btn-xs btn-danger" data-action="pnDel" data-id="${i.id}">Excluir</button></div></div>`; }).join("") || '<div class="empty">Nenhuma inscrição aqui.</div>'}</div>`;
+  },
+};
+{ const mn = MENUS.diretoria; if (mn && !mn.some((x) => x[0] === "peneiras")) { const i = mn.findIndex((x) => x[0] === "signups"); mn.splice(i >= 0 ? i + 1 : mn.length, 0, ["peneiras", "🧢", "Peneiras"]); } const g = (MENU_GROUPS.diretoria || []).find((x) => x[0] === "pessoas"); if (g && !g[2].includes("peneiras")) g[2].push("peneiras"); }
 
 /* ===================== GRÁFICOS DO CAIXA ===================== */
 VIEWS.cashCharts = {
