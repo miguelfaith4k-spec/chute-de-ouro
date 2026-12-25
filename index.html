@@ -7650,9 +7650,16 @@ function numbersSnapshot() {
   const today = todayISO(); return { atl: state.athletes.length, trn: state.trainings.filter((t) => t.date && t.date <= today).length, pres: state.attendance.filter((r) => r.status === "presente").length };
 }
 function impactSnapshot() {
-  const by = {}, fold = (x) => x.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/\s+/g, " ").trim();
-  state.athletes.forEach((a) => { const d = String(a.district || "").trim().replace(/\s+/g, " "); if (!d) return; const k = fold(d); const o = (by[k] = by[k] || { b: d.toLowerCase().replace(/(^|\s)(\S)/g, (m, a1, c) => a1 + c.toUpperCase()), n: 0 }); o.n++; });
-  const all = Object.values(by), big = all.filter((x) => x.n >= 3).sort((a, b) => b.n - a.n || a.b.localeCompare(b.b, "pt-BR")), rest = all.filter((x) => x.n < 3).reduce((t, x) => t + x.n, 0);
+  /* agrupa bairros escritos de formas diferentes (Gereraú, gererau, Gerrerau…) no mesmo nome */
+  const fold = (x) => x.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+  const key = (d) => fold(String(d).split(/\s*[-\/,;]\s*/)[0]).replace(/[^a-z0-9]/g, "");
+  const lev = (a, b) => { const m = a.length, n = b.length; if (Math.abs(m - n) > 2) return 9; let p = Array.from({ length: n + 1 }, (_, j) => j); for (let i = 1; i <= m; i++) { const c = [i]; for (let j = 1; j <= n; j++) c[j] = Math.min(p[j] + 1, c[j - 1] + 1, p[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); p = c; } return p[n]; };
+  const raw = {}; state.athletes.forEach((a) => { const d0 = String(a.district || "").trim().replace(/\s+/g, " "); if (!d0) return; const d = d0.split(/\s*[-\/,;]\s*/)[0].replace(/[.]+$/, "").trim(), k = key(d0); if (!k) return; const o = (raw[k] = raw[k] || { n: 0, forms: {} }); o.n++; o.forms[d] = (o.forms[d] || 0) + 1; });
+  const keys = Object.keys(raw).sort((a, b) => raw[b].n - raw[a].n), groups = [];
+  keys.forEach((k) => { const tol = k.length >= 6 ? 2 : 1; const g = groups.find((x) => lev(x.k, k) <= tol); if (g) { g.n += raw[k].n; Object.entries(raw[k].forms).forEach(([f, c]) => (g.forms[f] = (g.forms[f] || 0) + c)); } else groups.push({ k, n: raw[k].n, forms: Object.assign({}, raw[k].forms) }); });
+  const title = (t) => t.toLowerCase().replace(/(^|\s)(\S)/g, (m, a1, c) => a1 + c.toUpperCase()), acc = (f) => (/[\u00C0-\u017F]/.test(f) ? 1 : 0);
+  const all = groups.map((g) => ({ b: title(Object.entries(g.forms).sort((a, b) => acc(b[0]) - acc(a[0]) || b[1] - a[1])[0][0]), n: g.n }));
+  const big = all.filter((x) => x.n >= 3).sort((a, b) => b.n - a.n || a.b.localeCompare(b.b, "pt-BR")), rest = all.filter((x) => x.n < 3).reduce((t, x) => t + x.n, 0);
   return { l: big, o: rest, t: all.reduce((t, x) => t + x.n, 0), k: all.length };
 }
 async function bdaySync(force) {
