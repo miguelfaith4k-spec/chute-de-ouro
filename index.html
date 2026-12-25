@@ -980,6 +980,14 @@ body:has(#app:not([hidden]))::before{display:none!important}
 .pn-meta{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}.pn-meta span{padding:6px 12px;border-radius:99px;border:1px solid rgba(246,215,122,.3);background:rgba(0,0,0,.35);font-size:.84rem}
 .pn-chk{margin-top:18px;padding:16px;border-radius:16px;border:1px dashed rgba(246,215,122,.4);text-align:center}.pn-chk .pill-row{justify-content:center;margin-top:8px}
 .pn-code{font-size:2rem;font-weight:900;letter-spacing:.14em;text-align:center;padding:12px;border-radius:14px;border:1px dashed #f6d77a;color:#f6d77a}
+/* ===== perfil público do atleta ===== */
+.team-card.clk{cursor:pointer;transition:transform .25s,box-shadow .25s}.team-card.clk:hover{transform:translateY(-4px)}
+.prof{text-align:center}.prof .cc{margin:0 auto 12px}
+.prof-ph{width:140px;height:140px;margin:0 auto 12px;border-radius:50%;overflow:hidden;border:3px solid #f6d77a;display:grid;place-items:center;font-size:2.4rem;font-weight:900;background:#15151a;box-shadow:0 0 30px rgba(246,215,122,.35)}.prof-ph img{width:100%;height:100%;object-fit:cover}
+.prof-n{margin:6px 0 2px;font-size:1.5rem}.prof-s{margin:0 0 14px;color:var(--muted);font-size:.9rem}
+.prof-k{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.prof-k div{padding:12px 4px;border-radius:14px;border:1px solid rgba(246,215,122,.3);background:linear-gradient(160deg,#17171d,#0d0d11)}
+.prof-k b{display:block;font-size:1.7rem;line-height:1;background:linear-gradient(180deg,#fff3c4,#d4af37);-webkit-background-clip:text;background-clip:text;color:transparent}.prof-k span{display:block;margin-top:4px;font-size:.66rem;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.prof-c{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:12px}.prof-c span{padding:6px 12px;border-radius:99px;border:1px solid rgba(246,215,122,.35);background:rgba(246,215,122,.08);font-size:.82rem}
 /* eleição */
 .el-t{margin:0 0 10px;font-size:1.25rem}
 .el-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px}
@@ -9675,6 +9683,68 @@ VIEWS.peneiras = {
   },
 };
 { const mn = MENUS.diretoria; if (mn && !mn.some((x) => x[0] === "peneiras")) { const i = mn.findIndex((x) => x[0] === "signups"); mn.splice(i >= 0 ? i + 1 : mn.length, 0, ["peneiras", "🧢", "Peneiras"]); } const g = (MENU_GROUPS.diretoria || []).find((x) => x[0] === "pessoas"); if (g && !g[2].includes("peneiras")) g[2].push("peneiras"); }
+
+/* ===================== PERFIL PÚBLICO DO ATLETA (só quem tem autorização de imagem) ===================== */
+function profSnapshot() {
+  return state.athletes.filter((a) => imageOk(a)).map((a) => {
+    const st = athStats(a, ""), c = a.card ? { pos: a.card.pos, num: a.card.num, vel: a.card.vel, pas: a.card.pas, fin: a.card.fin, dri: a.card.dri, def: a.card.def, fis: a.card.fis } : null;
+    return { i: a.id, n: a.name, b: a.base || "", y: String(a.birth || "").slice(0, 4), s: String(a.createdAt || "").slice(0, 4), c, g: st.goals || 0, a: st.assists || 0, j: st.games || 0, k: manualOf(a).slice(0, 5).map((x) => [x.kind, x.title || ""]) };
+  }).sort((p, q) => norm(p.n).localeCompare(norm(q.n), "pt-BR"));
+}
+{ const _bsP = bdaySync; bdaySync = async function () {
+  try { if (Auth.isDir() && state.athletes.length) { const t = profSnapshot(); if (JSON.stringify(t) !== JSON.stringify(S().profiles || [])) await Store.save("settings", { profiles: t }); } } catch (e) { console.warn("perfis falhou", e); }
+  return _bsP.apply(this, arguments);
+}; }
+const profFind = (key) => (S().profiles || []).find((p) => p.i === key || norm(p.n) === norm(key));
+const profPhoto = (p) => { const r = (ui.roster || []).find((x) => norm(x.name) === norm(p.n)); return r ? r.photo || "" : ""; };
+const profLink = (p) => location.origin + "/?atleta=" + encodeURIComponent(p.i);
+Actions.profOpen = (el) => {
+  const p = profFind(el.dataset.id || el.dataset.name); if (!p) return toast("Perfil ainda não disponível.", "err");
+  const ph = profPhoto(p), base = (state.bases.find((b) => b.id === p.b) || {}).name || "", cat = p.y ? categoryOf(p.y + "-01-01") : "";
+  const card = p.c ? cardHTML({ name: p.n, photo: ph, card: p.c }, false) : "";
+  openModal(`<div class="prof">${card || `<div class="prof-ph">${ph ? `<img src="${esc(ph)}" alt="${esc(p.n)}">` : esc(initials(p.n))}</div>`}
+    <h2 class="prof-n">${esc(p.n)}</h2><p class="prof-s">${[cat, base, p.s ? "no clube desde " + p.s : ""].filter(Boolean).map(esc).join(" · ")}</p>
+    <div class="prof-k"><div><b>${p.j}</b><span>Jogos</span></div><div><b>${p.g}</b><span>Gols</span></div><div><b>${p.a}</b><span>Assistências</span></div></div>
+    ${p.k && p.k.length ? `<div class="prof-c">${p.k.map(([k, t]) => `<span>${kindIcon(k)} ${esc(t || k)}</span>`).join("")}</div>` : ""}
+    <div class="pill-row" style="justify-content:center;margin-top:14px"><button class="btn btn-gold" data-action="profShare" data-id="${esc(p.i)}">📲 Compartilhar perfil</button><button class="btn" data-action="closeModal">Fechar</button></div>
+    <p class="small muted" style="margin-top:10px;text-align:center">Chute de Ouro FC · Itaitinga/CE · escola de futebol gratuita</p></div>`);
+};
+Actions.profShare = async (el) => {
+  const p = profFind(el.dataset.id); if (!p) return; const url = profLink(p), txt = `Conheça o perfil de ${p.n} no Chute de Ouro FC ⚽💛`;
+  if (navigator.share) { try { await navigator.share({ title: p.n + " · Chute de Ouro FC", text: txt, url }); return; } catch (e) { if (e && e.name === "AbortError") return; } }
+  window.open("https://wa.me/?text=" + encodeURIComponent(txt + " " + url), "_blank");
+};
+{ const _rpr = renderPublicRoster; renderPublicRoster = function () { _rpr(); const box = $("#pubRoster"); if (!box) return; box.querySelectorAll(".team-card").forEach((c) => { const nm = (c.querySelector("b") || {}).textContent; if (nm && profFind(nm)) { c.dataset.action = "profOpen"; c.dataset.name = nm; c.setAttribute("role", "button"); c.tabIndex = 0; c.classList.add("clk"); } }); }; }
+{ const q = new URLSearchParams(location.search).get("atleta"); if (q) { let n = 0; const t = setInterval(() => { if (profFind(q)) { clearInterval(t); Actions.profOpen({ dataset: { id: q } }); } else if (++n > 40) clearInterval(t); }, 500); } }
+
+/* ===================== CONFERIR EXTRATO (Pix do uniforme) ===================== */
+{ const _sh = VIEWS.shop.render; VIEWS.shop.render = function () { return `<div class="toolbar" style="margin-bottom:8px"><span class="grow muted small">Confirmar pagamentos mais rápido: cole o histórico de Pix recebidos do banco e o site sugere quais pedidos já foram pagos.</span><button class="btn btn-gold" data-action="extOpen">🧾 Conferir extrato</button></div>` + _sh.apply(this, arguments); }; }
+Actions.extOpen = () => {
+  needStaff();
+  openForm({ title: "Conferir extrato de Pix", submit: "Procurar pagamentos", intro: '<p class="small muted" style="margin-bottom:10px">No app do banco, abra o histórico de Pix recebidos, copie as linhas (ou o arquivo CSV) e cole aqui. O texto não é guardado em lugar nenhum. O site só <b>sugere</b>: você confirma cada pagamento.</p>',
+    fields: [{ name: "txt", label: "Texto do extrato", type: "textarea", required: true, full: true, placeholder: "Pix recebido de MARIA SILVA R$ 60,00 …" }],
+    async onSubmit(v) { closeModal(); extResult(String(v.txt || "")); } });
+};
+function extResult(txt) {
+  const amt = (s) => [...s.matchAll(/(\d{1,3}(?:\.\d{3})*,\d{2}|\d+\.\d{2}|\d+,\d{2})/g)].map((m) => { const x = m[1]; return Number(x.includes(",") ? x.replace(/\./g, "").replace(",", ".") : x); });
+  const lines = txt.split(/\n/).map((l) => l.trim()).filter(Boolean).map((l) => ({ l, n: norm(l), a: amt(l) })), used = new Set(), out = [];
+  const pend = state.uniforms.filter((o) => o.status !== "cancelado" && !o.paid);
+  for (const o of pend) {
+    const total = Number(o.price) * Number(o.qty || 1), toks = norm(o.name).split(/\s+/).filter((t) => t.length >= 3), cand = lines.map((x, i) => ({ x, i })).filter(({ x, i }) => !used.has(i) && x.a.some((v) => Math.abs(v - total) < 0.005));
+    if (!cand.length) { out.push({ o, k: "none" }); continue; }
+    const scored = cand.map(({ x, i }) => ({ x, i, hit: toks.filter((t) => x.n.includes(t)).length })).sort((p, q) => q.hit - p.hit), best = scored[0], need = Math.min(2, toks.length || 1);
+    if (best.hit >= need) { used.add(best.i); out.push({ o, k: "strong", line: best.x.l }); } else if (scored.filter((s) => s.hit === 0).length === scored.length && pend.filter((p) => Math.abs(Number(p.price) * Number(p.qty || 1) - total) < 0.005).length === 1 && cand.length === 1) { used.add(best.i); out.push({ o, k: "weak", line: best.x.l }); } else out.push({ o, k: "none" });
+  }
+  ui.ext = out;
+  const row = (r, i) => `<label class="item" style="align-items:flex-start;cursor:pointer"><input type="checkbox" class="extck" data-i="${i}" ${r.k === "strong" ? "checked" : ""} style="margin-top:4px"><div style="flex:1"><b>#${r.o.seq} · ${esc(r.o.name)}</b> <span class="tag ${r.k === "strong" ? "ok" : "warn"}">${r.k === "strong" ? "valor e nome batem" : "só o valor bate"}</span><div class="small muted">${esc(uniDesc(r.o))} · ${brl(Number(r.o.price) * Number(r.o.qty || 1))}</div><div class="small" style="word-break:break-word">“${esc(r.line.slice(0, 160))}”</div></div></label>`;
+  const hit = out.filter((r) => r.k !== "none"), miss = out.filter((r) => r.k === "none");
+  openModal(`<div class="modal-head"><h3>Resultado da conferência</h3></div>${hit.length ? `<p class="small muted" style="margin-bottom:8px">Marque os que você confirma. “Só o valor bate” precisa de mais atenção.</p><div class="list">${out.map((r, i) => r.k === "none" ? "" : row(r, i)).join("")}</div><div class="pill-row" style="margin-top:14px"><button class="btn btn-gold" data-action="extApply">✅ Marcar selecionados como pagos</button><button class="btn" data-action="closeModal">Cancelar</button></div>` : '<div class="empty">Nenhum pagamento encontrado no texto colado.</div>'}${miss.length ? `<p class="small muted" style="margin-top:14px"><b>Sem pagamento encontrado (${miss.length}):</b> ${miss.map((r) => "#" + r.o.seq + " " + esc(r.o.name.split(" ")[0])).join(", ")}</p>` : ""}`);
+}
+Actions.extApply = async () => {
+  needStaff(); const ids = [...document.querySelectorAll(".extck:checked")].map((c) => Number(c.dataset.i)); let n = 0;
+  for (const i of ids) { const r = (ui.ext || [])[i]; if (r && !Store.get("uniforms", r.o.id).paid) { await Actions.uoPaid({ dataset: { id: r.o.id } }); n++; } }
+  closeModal(); toast(n ? n + " pagamento(s) confirmado(s) e lançado(s) no caixa." : "Nada marcado.", n ? "ok" : "err");
+};
 
 /* ===================== GRÁFICOS DO CAIXA ===================== */
 VIEWS.cashCharts = {
