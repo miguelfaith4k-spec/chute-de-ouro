@@ -1047,6 +1047,47 @@ html.a11y-hc .btn{border:2px solid #f6d77a!important}html.a11y-hc .hero-dim{back
 #uxDock:has(#botBox:not([hidden])) #a11yFab{display:none}
 #botBox{right:10px;bottom:10px}
 @media (min-width:900px){#uxDock{right:18px;bottom:68px}#cdoTop{right:18px}}
+/* ===== acesso da diretoria ===== */
+.side{background:linear-gradient(180deg,#100d05 0,#0b0b0e 220px)}
+.side-head{background:radial-gradient(circle at 20% 0,rgba(212,175,55,.18),transparent 70%);border-bottom:1px solid rgba(246,215,122,.25)}
+#sideUser{padding:12px 12px 4px}
+.su{width:100%!important;display:flex!important;align-items:center;gap:12px!important;padding:12px!important;border-radius:16px!important;border:1px solid rgba(246,215,122,.28)!important;background:linear-gradient(160deg,rgba(212,175,55,.14),rgba(255,255,255,.03))!important;text-align:left;cursor:pointer;color:var(--txt)!important}
+.su:hover{border-color:#f6d77a!important;transform:translateY(-1px)}
+.su .avatar{border:2px solid #f6d77a;box-shadow:0 0 14px rgba(212,175,55,.4);flex:none}
+.su-t{display:grid;gap:1px;min-width:0}.su-t b{font-size:14px;color:#fff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.su-t em{font-style:normal;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#f6d77a;font-weight:700}
+.su-t q{font-size:11.5px;color:var(--muted);font-style:italic;quotes:none;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin-top:2px}
+.side-nav button.nav-group-h{border-radius:12px;padding:11px 12px;font-size:12px;letter-spacing:.09em;text-transform:uppercase;font-weight:800;color:#d9d9e0;background:rgba(255,255,255,.03);border:1px solid transparent;margin-top:8px}
+.side-nav button.nav-group-h:hover{border-color:rgba(246,215,122,.3);background:rgba(212,175,55,.08)}
+.side-nav button.nav-group-h.open{background:linear-gradient(135deg,rgba(212,175,55,.2),rgba(212,175,55,.05));border-color:rgba(246,215,122,.4);color:#f6d77a}
+.side-nav button.nav-group-h.has-active:not(.open){color:#f6d77a}
+.side-nav button.active{background:linear-gradient(90deg,rgba(212,175,55,.28),rgba(212,175,55,.06))!important;color:#fff3c4!important;box-shadow:inset 3px 0 0 #f6d77a}
+.side-nav .nav-sub button{border-radius:10px}.side-nav .nav-sub button:hover{transform:translateX(3px)}
+.side-nav .ico{filter:saturate(1.1)}
+.nb{margin-left:auto;margin-right:6px;min-width:20px;height:20px;padding:0 6px;border-radius:99px;background:linear-gradient(135deg,#f6d77a,#c9a227);color:#111;font-size:11px;font-weight:900;display:inline-grid;place-items:center;letter-spacing:0;animation:nbP 2.4s ease-in-out infinite}
+@keyframes nbP{50%{box-shadow:0 0 0 4px rgba(246,215,122,.18)}}
+.side-nav::-webkit-scrollbar{width:6px}.side-nav::-webkit-scrollbar-thumb{background:rgba(246,215,122,.3);border-radius:9px}
+.main-top{background:linear-gradient(90deg,rgba(212,175,55,.1),rgba(9,9,11,.92) 40%);border-bottom:1px solid rgba(246,215,122,.25)}
+.main-top h2{font-family:var(--head);letter-spacing:.02em}
+#topUser .avatar{border:2px solid #f6d77a}
+.dh{margin-bottom:20px;padding:20px;border-radius:20px;border:1px solid rgba(246,215,122,.35);background:radial-gradient(circle at 100% 0,rgba(212,175,55,.22),transparent 55%),linear-gradient(160deg,#17130a,#0d0d11);box-shadow:0 14px 40px rgba(0,0,0,.4);position:relative;overflow:hidden}
+.dh::after{content:"";position:absolute;right:-30px;top:-30px;width:170px;height:170px;background:url(logo-dark.png) center/contain no-repeat;opacity:.07;pointer-events:none}
+.dh-main{display:flex;gap:16px;align-items:center}.dh-av .avatar{border:3px solid #f6d77a;box-shadow:0 0 20px rgba(212,175,55,.45)}
+.dh-t small{color:#f6d77a;font-weight:600}.dh-t h2{font-size:clamp(1.3rem,4vw,1.9rem);margin:2px 0}.dh-t p{color:var(--muted);font-style:italic;font-size:.92rem}
+.dh-alert{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.dh-q{display:grid;grid-template-columns:repeat(auto-fit,minmax(104px,1fr));gap:10px;margin-top:16px}
+.dh-q button{display:grid;gap:4px;place-items:center;padding:13px 8px;border-radius:14px;border:1px solid rgba(255,255,255,.09);background:rgba(255,255,255,.04);color:var(--txt);font-weight:700;font-size:13px;cursor:pointer;transition:transform .2s,border-color .2s,background .2s}
+.dh-q button span{font-size:22px}.dh-q button:hover{transform:translateY(-3px);border-color:#f6d77a;background:rgba(212,175,55,.14)}
+.kpis .kpi{border:1px solid rgba(246,215,122,.18);background:linear-gradient(160deg,#16161c,#0d0d11);transition:transform .2s,border-color .2s}.kpis .kpi:hover{transform:translateY(-3px);border-color:rgba(246,215,122,.5)}
+.pf-hero{border-radius:22px;overflow:hidden;border:1px solid rgba(246,215,122,.35);background:#0d0d11;margin-bottom:16px;box-shadow:0 14px 40px rgba(0,0,0,.4)}
+.pf-cover{height:110px;background:radial-gradient(circle at 80% 0,rgba(255,243,196,.35),transparent 60%),linear-gradient(120deg,#8a6a10,#d4af37 45%,#3a2a05)}
+.pf-body{position:relative;padding:0 20px 20px;display:flex;flex-wrap:wrap;gap:16px;align-items:flex-end}
+.pf-av{position:relative;margin-top:-56px}.pf-av .avatar{border:4px solid #0d0d11;box-shadow:0 0 0 3px #f6d77a,0 10px 24px rgba(0,0,0,.5)}
+.pf-cam{position:absolute;right:-2px;bottom:2px;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;cursor:pointer;background:linear-gradient(145deg,#f6d77a,#c9a227);border:2px solid #0d0d11;font-size:16px}
+.pf-id{flex:1;min-width:200px}.pf-id h2{font-size:1.5rem}.pf-cargo{display:inline-block;margin:4px 0 8px;padding:3px 12px;border-radius:99px;background:rgba(212,175,55,.18);border:1px solid rgba(246,215,122,.45);color:#f6d77a;font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase}
+.pf-quote{margin:0;padding-left:12px;border-left:3px solid #d4af37;font-style:italic;color:#e8e8ee;font-size:1rem;line-height:1.5}
+.pf-rm{align-self:flex-start}
+.pf-card{margin-bottom:16px;border-color:rgba(246,215,122,.25)}
 /* eleição */
 .el-t{margin:0 0 10px;font-size:1.25rem}
 .el-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px}
@@ -1600,6 +1641,7 @@ t();setInterval(function(){if(!document.hidden)t()},1000);setTimeout(function(){
       <img data-logo="dark" src="logo-dark.png" alt="">
       <div><b style="font-family:var(--head);font-size:14px">CHUTE DE OURO</b><br><small class="muted" id="sideRole"></small></div>
     </div>
+    <div id="sideUser"></div>
     <nav class="side-nav" id="sideNav"></nav>
     <div class="side-foot">
       <span class="mode-pill" id="modePill"></span>
@@ -9957,6 +9999,49 @@ Forms.botSend = (f) => { const i = $("#botIn"); const v = i.value; i.value = "";
 })();
 (function () { const t = $("#menuToggle"); if (!t || $("#srchBtn")) return; const b = document.createElement("button"); b.type = "button"; b.id = "srchBtn"; b.className = "btn btn-icon"; b.dataset.action = "srchOpen"; b.setAttribute("aria-label", "Buscar no site"); b.textContent = "🔍"; t.parentNode.insertBefore(b, t); })();
 
+/* ===================== ACESSO DA DIRETORIA: perfil, menu e painel ===================== */
+const meData = () => (Auth.me() || {}).data || {};
+const meCargo = () => { const d = meData(); return d.cargo || ROLE_LABEL[(Auth.me() || {}).role] || ""; };
+{ const _pr = VIEWS.profile.render; VIEWS.profile.render = function () {
+  const h = _pr.apply(this, arguments), me = Auth.me(); if (!me || (me.role !== "diretoria" && me.role !== "comissao")) return h;
+  const d = me.data || {}, hi = h.replace(/<label class="btn btn-gold"[^>]*>📷[^]*?<\/label>(?: <button class="btn btn-sm btn-ghost" data-action="myUserPhotoRemove">Remover foto<\/button>)?/, "");
+  const hero = `<div class="pf-hero"><div class="pf-cover"></div><div class="pf-body"><div class="pf-av">${avatar(me.name, d.photo, 112)}<label class="pf-cam" title="Trocar foto" aria-label="Trocar foto"><span>📷</span><input type="file" accept="image/*" data-change="myUserPhoto" hidden></label></div>
+    <div class="pf-id"><h2>${esc(me.name)}</h2><span class="pf-cargo">${esc(meCargo())}</span>${d.motto ? `<blockquote class="pf-quote">“${esc(d.motto)}”</blockquote>` : `<p class="muted small">Adicione uma frase que represente você.</p>`}</div>
+    ${d.photo ? `<button class="btn btn-sm btn-ghost pf-rm" data-action="myUserPhotoRemove">Remover foto</button>` : ""}</div></div>
+  <div class="card pf-card"><h3>✨ Meu cartão de visita</h3><p class="muted small" style="margin:6px 0 14px">Foto, cargo e frase aparecem no menu lateral e no topo do painel.</p>
+    <form class="form" data-form="dirProfile"><div class="field"><label>Cargo / função</label><input type="text" name="cargo" maxlength="40" placeholder="Ex.: Presidente, Tesoureiro, Técnico" value="${esc(d.cargo || "")}"></div>
+    <div class="field"><label>Instagram</label><input type="text" name="instagram" maxlength="60" placeholder="@seuusuario" value="${esc(d.instagram ? "@" + d.instagram : "")}"></div>
+    <div class="field full"><label>Minha frase (até 120 letras)</label><textarea name="motto" maxlength="120" rows="2" placeholder="Ex.: Transformar vidas pelo esporte.">${esc(d.motto || "")}</textarea></div>
+    <div class="form-actions"><button class="btn btn-gold" type="submit">Salvar cartão</button></div></form></div>`;
+  return hero + hi;
+}; }
+Forms.dirProfile = async (form) => { const v = formValues(form), ig = igClean(v.instagram); if (ig && !/^[a-z0-9._]{1,30}$/.test(ig)) return toast("Instagram inválido. Use só letras, números, ponto e _.", "err"); await saveMyUserData({ cargo: String(v.cargo || "").trim().slice(0, 40), motto: String(v.motto || "").trim().slice(0, 120), instagram: ig }); toast("Cartão de visita atualizado.", "ok"); };
+
+/* cartão do usuário no menu lateral + topo */
+function renderSideUser() {
+  const me = Auth.me(), box = $("#sideUser"); if (!box || !me) return; const d = me.data || {}, ath = me.role === "atleta" ? state.athletes.find((a) => a.userId === me.id) : null;
+  box.innerHTML = `<button type="button" class="su" data-action="nav" data-view="profile" title="Meu perfil">${avatar(me.name, (ath && ath.photo) || d.photo, 52)}<span class="su-t"><b>${esc(me.name)}</b><em>${esc(meCargo())}</em>${d.motto && me.role !== "atleta" ? `<q>${esc(d.motto)}</q>` : ""}</span></button>`;
+  const tu = $("#topUser small"); if (tu) tu.textContent = meCargo();
+}
+{ const _ra = renderApp; renderApp = function () { _ra(); renderSideUser(); renderNavBadges(); }; }
+function renderNavBadges() {
+  if (Auth.role() !== "diretoria" && Auth.role() !== "comissao") return;
+  const put = (view, n) => { const b = document.querySelector(`#sideNav [data-view="${view}"]`); if (!b) return; let e = b.querySelector(".nb"); if (!n) { if (e) e.remove(); return; } if (!e) { e = document.createElement("span"); e.className = "nb"; b.appendChild(e); } e.textContent = n > 99 ? "99+" : n; };
+  put("signups", sgPending().length); put("users", state.users.filter((u) => u.status === "pendente").length);
+  const gp = { pessoas: ["signups", "users"] }; Object.entries(gp).forEach(([g, vs]) => { const h = document.querySelector(`#sideNav .nav-group-h[data-g="${g}"]`); if (!h) return; const n = (vs.includes("signups") ? sgPending().length : 0) + (vs.includes("users") ? state.users.filter((u) => u.status === "pendente").length : 0); let e = h.querySelector(".nb"); if (!n) { if (e) e.remove(); return; } if (!e) { e = document.createElement("span"); e.className = "nb"; h.insertBefore(e, h.querySelector(".chev")); } e.textContent = n; });
+}
+
+/* painel inicial: boas-vindas + atalhos */
+{ const _ov = VIEWS.overview.render; VIEWS.overview.render = function () {
+  const h = _ov.apply(this, arguments), me = Auth.me(); if (!me || me.role !== "diretoria") return h;
+  const hr = new Date().getHours(), gr = hr < 12 ? "Bom dia" : hr < 18 ? "Boa tarde" : "Boa noite", d = me.data || {}, first = String(me.name).split(" ")[0];
+  const days = ["Domingo", "Segunda-feira", "Terça-feira", "Quarta-feira", "Quinta-feira", "Sexta-feira", "Sábado"], t = new Date(), ds = `${days[t.getDay()]}, ${t.getDate()} de ${MONTHS_FULL[t.getMonth()].toLowerCase()} de ${t.getFullYear()}`;
+  const sg = sgPending().length, us = state.users.filter((u) => u.status === "pendente").length;
+  const quick = [["athletes", "👥", "Atletas"], ["attendance", "✅", "Chamada"], ["notices", "📢", "Comunicados"], ["treasury", "💰", "Caixa"], ["matches", "⚽", "Jogos"], ["content", "🖼️", "Site"]].filter(([k]) => menuOf().some((m) => m[0] === k));
+  return `<div class="dh"><div class="dh-main"><div class="dh-av">${avatar(me.name, d.photo, 64)}</div><div class="dh-t"><small>${esc(ds)}</small><h2>${gr}, ${esc(first)}! 👋</h2><p>${d.motto ? "“" + esc(d.motto) + "”" : "Painel da diretoria do Chute de Ouro FC."}</p></div></div>
+  ${sg || us ? `<div class="dh-alert">${sg ? `<button class="btn btn-sm btn-gold" data-action="nav" data-view="signups">📝 ${sg} inscrição(ões) pendente(s)</button>` : ""}${us ? `<button class="btn btn-sm btn-gold" data-action="nav" data-view="users">🔔 ${us} aprovação(ões) de acesso</button>` : ""}</div>` : ""}
+  <div class="dh-q">${quick.map(([k, i, l]) => `<button type="button" data-action="nav" data-view="${k}"><span>${i}</span>${l}</button>`).join("")}</div></div>` + h;
+}; }
 /* ===================== GRÁFICOS DO CAIXA ===================== */
 VIEWS.cashCharts = {
   render() {
