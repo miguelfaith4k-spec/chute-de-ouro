@@ -1121,6 +1121,52 @@ html.is-scroll .btn-gold::after,html.is-scroll .hero::before,html.is-scroll .rib
 .rcx-d.sel{outline:2px solid #f6d77a;outline-offset:2px;background:rgba(212,175,55,.2)}.rcx-d.today.sel{background:linear-gradient(145deg,#f6d77a,#c9a227)}
 .rcx-info{min-height:2.6em;margin:14px 4px 0;padding:11px 14px;border-radius:12px;background:rgba(212,175,55,.1);border:1px solid rgba(246,215,122,.25);color:#fff3c4;font-weight:600;font-size:.9rem}
 @media (max-width:420px){.rcx-days{gap:4px}.rcx-d{padding:7px 0}}
+/* ===== área logada: movimento ===== */
+@keyframes rise{from{opacity:0;transform:translateY(14px) scale(.98)}to{opacity:1;transform:none}}
+#view .rise{animation:rise .5s cubic-bezier(.2,.7,.2,1) both;animation-delay:calc(var(--i,0)*45ms)}
+.rip{position:absolute;border-radius:50%;background:radial-gradient(circle,rgba(246,215,122,.55),rgba(246,215,122,0) 70%);transform:scale(0);animation:ripA .6s ease-out forwards;pointer-events:none}
+@keyframes ripA{to{transform:scale(1);opacity:0}}
+/* cartões e blocos */
+#view .card,#view .kpi,#view .item{transition:transform .25s,border-color .25s,box-shadow .25s}
+#view .card:hover{transform:translateY(-3px);border-color:rgba(246,215,122,.45);box-shadow:0 14px 34px rgba(0,0,0,.45),0 0 0 1px rgba(246,215,122,.12)}
+#view .list .item:hover{transform:translateX(4px);border-color:rgba(246,215,122,.35)}
+/* abas */
+.subtabs .tab,.tabs .tab{position:relative;overflow:hidden;transition:transform .2s,background .25s,color .25s,border-color .25s,box-shadow .25s}
+.subtabs .tab:hover,.tabs .tab:hover{transform:translateY(-2px);border-color:rgba(246,215,122,.5)}
+.subtabs .tab.active,.tabs .tab.active{background:linear-gradient(135deg,#f6d77a,#c9a227)!important;color:#111!important;border-color:#fff3c4!important;box-shadow:0 6px 18px rgba(212,175,55,.35);animation:tabPop .35s ease}
+@keyframes tabPop{0%{transform:scale(.92)}60%{transform:scale(1.05)}100%{transform:scale(1)}}
+/* menu lateral */
+.side-nav button{position:relative;overflow:hidden}
+.side-nav button .ico{display:inline-block;transition:transform .25s}
+.side-nav button:hover .ico{transform:scale(1.25) rotate(-8deg)}
+.side-nav button.active .ico{animation:icoB 2.6s ease-in-out infinite}
+@keyframes icoB{50%{transform:translateY(-2px) scale(1.12)}}
+.su .avatar{animation:suGlow 3s ease-in-out infinite}
+@keyframes suGlow{50%{box-shadow:0 0 22px rgba(246,215,122,.75)}}
+#topUser .avatar{transition:transform .3s}#topUser .avatar:hover{transform:scale(1.12) rotate(6deg)}
+/* boas-vindas */
+.dh{transform:perspective(900px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transition:transform .25s ease-out;will-change:transform}
+.dh::before{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle at var(--gx,80%) var(--gy,0%),rgba(246,215,122,.2),transparent 45%);opacity:0;transition:opacity .3s}
+.dh:hover::before{opacity:1}
+.dh .wave{display:inline-block;transform-origin:70% 70%;animation:wave 2.4s ease-in-out infinite}
+@keyframes wave{0%,60%,100%{transform:rotate(0)}10%,30%{transform:rotate(16deg)}20%,40%{transform:rotate(-8deg)}50%{transform:rotate(10deg)}}
+.dh-av{position:relative}.dh-av::before{content:"";position:absolute;inset:-6px;border-radius:50%;background:conic-gradient(from 0deg,transparent 0 60%,#f6d77a 85%,transparent);animation:spin 4s linear infinite;-webkit-mask:radial-gradient(circle,transparent 62%,#000 64%);mask:radial-gradient(circle,transparent 62%,#000 64%)}
+@keyframes spin{to{transform:rotate(360deg)}}
+.dh-q button span{transition:transform .25s}.dh-q button:hover span{transform:translateY(-3px) scale(1.2) rotate(-6deg)}
+/* perfil */
+.pf-hero{transform:perspective(900px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transition:transform .25s ease-out;will-change:transform}
+.pf-cover{position:relative;overflow:hidden}
+.pf-cover::before{content:"";position:absolute;top:0;bottom:0;left:-60%;width:60%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.35),transparent);transform:skewX(-20deg);animation:pfShine 5s ease-in-out infinite}
+@keyframes pfShine{0%,55%{transform:translateX(0) skewX(-20deg)}100%{transform:translateX(420%) skewX(-20deg)}}
+.pf-spk{position:absolute;bottom:-8px;width:6px;height:6px;border-radius:50%;background:#fff3c4;box-shadow:0 0 10px #fff3c4;animation:spk 4s ease-in infinite;animation-delay:var(--d,0s);opacity:0}
+@keyframes spk{0%{transform:translateY(0);opacity:0}15%{opacity:.9}100%{transform:translateY(-110px);opacity:0}}
+.pf-av{animation:pfFloat 5s ease-in-out infinite}
+@keyframes pfFloat{50%{transform:translateY(-5px)}}
+.pf-av .avatar{box-shadow:0 0 0 3px #f6d77a,0 0 24px rgba(246,215,122,.55)}
+.pf-cam{transition:transform .25s}.pf-cam:hover{transform:scale(1.18) rotate(12deg)}
+.pf-cargo{position:relative;overflow:hidden}.pf-cargo::after{content:"";position:absolute;top:0;bottom:0;left:-40%;width:40%;background:linear-gradient(100deg,transparent,rgba(255,243,196,.6),transparent);transform:skewX(-20deg);animation:pfShine 4s ease-in-out infinite}
+.pf-quote{transition:opacity .35s,transform .35s}.pf-quote.swap{opacity:0;transform:translateY(6px)}
+@media (prefers-reduced-motion:reduce){#view .rise,.dh .wave,.dh-av::before,.pf-cover::before,.pf-spk,.pf-av,.pf-cargo::after,.su .avatar,.side-nav button.active .ico{animation:none!important}.dh,.pf-hero{transform:none!important}#view .rise{opacity:1}}
 /* eleição */
 .el-t{margin:0 0 10px;font-size:1.25rem}
 .el-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px}
@@ -10048,12 +10094,12 @@ const meCargo = () => { const d = meData(); return d.cargo || ROLE_LABEL[(Auth.m
   const h = _pr.apply(this, arguments), me = Auth.me(); if (!me || (me.role !== "diretoria" && me.role !== "comissao")) return h;
   const d = me.data || {}, hi = h.replace(/<label class="btn btn-gold"[^>]*>📷[^]*?<\/label>(?: <button class="btn btn-sm btn-ghost" data-action="myUserPhotoRemove">Remover foto<\/button>)?/, "");
   const hero = `<div class="pf-hero"><div class="pf-cover"></div><div class="pf-body"><div class="pf-av">${avatar(me.name, d.photo, 112)}<label class="pf-cam" title="Trocar foto" aria-label="Trocar foto"><span>📷</span><input type="file" accept="image/*" data-change="myUserPhoto" hidden></label></div>
-    <div class="pf-id"><h2>${esc(me.name)}</h2><span class="pf-cargo">${esc(meCargo())}</span>${d.motto ? `<blockquote class="pf-quote">“${esc(d.motto)}”</blockquote>` : `<p class="muted small">Adicione uma frase que represente você.</p>`}</div>
+    <div class="pf-id"><h2>${esc(me.name)}</h2><span class="pf-cargo">${esc(meCargo())}</span>${d.motto ? `<blockquote class="pf-quote">“${esc(String(d.motto).split("|")[0].trim())}”</blockquote>` : `<p class="muted small">Adicione uma frase que represente você.</p>`}</div>
     ${d.photo ? `<button class="btn btn-sm btn-ghost pf-rm" data-action="myUserPhotoRemove">Remover foto</button>` : ""}</div></div>
   <div class="card pf-card"><h3>✨ Meu cartão de visita</h3><p class="muted small" style="margin:6px 0 14px">Foto, cargo e frase aparecem no menu lateral e no topo do painel.</p>
     <form class="form" data-form="dirProfile"><div class="field"><label>Cargo / função</label><input type="text" name="cargo" maxlength="40" placeholder="Ex.: Presidente, Tesoureiro, Técnico" value="${esc(d.cargo || "")}"></div>
     <div class="field"><label>Instagram</label><input type="text" name="instagram" maxlength="60" placeholder="@seuusuario" value="${esc(d.instagram ? "@" + d.instagram : "")}"></div>
-    <div class="field full"><label>Minha frase (até 120 letras)</label><textarea name="motto" maxlength="120" rows="2" placeholder="Ex.: Transformar vidas pelo esporte.">${esc(d.motto || "")}</textarea></div>
+    <div class="field full"><label>Minha frase (até 120 letras · separe várias com | para alternar)</label><textarea name="motto" maxlength="120" rows="2" placeholder="Ex.: Transformar vidas pelo esporte.">${esc(d.motto || "")}</textarea></div>
     <div class="form-actions"><button class="btn btn-gold" type="submit">Salvar cartão</button></div></form></div>`;
   return hero + hi;
 }; }
@@ -10062,7 +10108,7 @@ Forms.dirProfile = async (form) => { const v = formValues(form), ig = igClean(v.
 /* cartão do usuário no menu lateral + topo */
 function renderSideUser() {
   const me = Auth.me(), box = $("#sideUser"); if (!box || !me) return; const d = me.data || {}, ath = me.role === "atleta" ? state.athletes.find((a) => a.userId === me.id) : null;
-  box.innerHTML = `<button type="button" class="su" data-action="nav" data-view="profile" title="Meu perfil">${avatar(me.name, (ath && ath.photo) || d.photo, 52)}<span class="su-t"><b>${esc(me.name)}</b><em>${esc(meCargo())}</em>${d.motto && me.role !== "atleta" ? `<q>${esc(d.motto)}</q>` : ""}</span></button>`;
+  box.innerHTML = `<button type="button" class="su" data-action="nav" data-view="profile" title="Meu perfil">${avatar(me.name, (ath && ath.photo) || d.photo, 52)}<span class="su-t"><b>${esc(me.name)}</b><em>${esc(meCargo())}</em>${d.motto && me.role !== "atleta" ? `<q>${esc(String(d.motto).split("|")[0].trim())}</q>` : ""}</span></button>`;
   const tu = $("#topUser small"); if (tu) tu.textContent = meCargo();
 }
 { const _ra = renderApp; renderApp = function () { _ra(); renderSideUser(); renderNavBadges(); }; }
@@ -10080,7 +10126,7 @@ function renderNavBadges() {
   const days = ["Domingo", "Segunda-feira", "Terça-feira", "Quarta-feira", "Quinta-feira", "Sexta-feira", "Sábado"], t = new Date(), ds = `${days[t.getDay()]}, ${t.getDate()} de ${MONTHS_FULL[t.getMonth()].toLowerCase()} de ${t.getFullYear()}`;
   const sg = sgPending().length, us = state.users.filter((u) => u.status === "pendente").length;
   const quick = [["athletes", "👥", "Atletas"], ["attendance", "✅", "Chamada"], ["notices", "📢", "Comunicados"], ["treasury", "💰", "Caixa"], ["matches", "⚽", "Jogos"], ["content", "🖼️", "Site"]].filter(([k]) => menuOf().some((m) => m[0] === k));
-  return `<div class="dh"><div class="dh-main"><div class="dh-av">${avatar(me.name, d.photo, 64)}</div><div class="dh-t"><small>${esc(ds)}</small><h2>${gr}, ${esc(first)}! 👋</h2><p>${d.motto ? "“" + esc(d.motto) + "”" : "Painel da diretoria do Chute de Ouro FC."}</p></div></div>
+  return `<div class="dh"><div class="dh-main"><div class="dh-av">${avatar(me.name, d.photo, 64)}</div><div class="dh-t"><small>${esc(ds)}</small><h2>${gr}, ${esc(first)}! 👋</h2><p>${d.motto ? "“" + esc(String(d.motto).split("|")[0].trim()) + "”" : "Painel da diretoria do Chute de Ouro FC."}</p></div></div>
   ${sg || us ? `<div class="dh-alert">${sg ? `<button class="btn btn-sm btn-gold" data-action="nav" data-view="signups">📝 ${sg} inscrição(ões) pendente(s)</button>` : ""}${us ? `<button class="btn btn-sm btn-gold" data-action="nav" data-view="users">🔔 ${us} aprovação(ões) de acesso</button>` : ""}</div>` : ""}
   <div class="dh-q">${quick.map(([k, i, l]) => `<button type="button" data-action="nav" data-view="${k}"><span>${i}</span>${l}</button>`).join("")}</div></div>` + h;
 }; }
@@ -10091,6 +10137,42 @@ function renderNavBadges() {
   const scan = () => document.querySelectorAll(SEL.replace(",.btn-gold::after", "")).forEach((el) => { if (!el._io) { el._io = 1; io.observe(el); } });
   scan(); setInterval(scan, 3000);
 })();
+/* ===================== ÁREA LOGADA: movimento e interação ===================== */
+(function () {
+  const red = matchMedia("(prefers-reduced-motion:reduce)").matches, fine = matchMedia("(pointer:fine)").matches;
+  /* contagem animada nos números do painel */
+  function countUp(el) {
+    const raw = el.textContent.trim(), m = /^(\d+)(%?)$/.exec(raw); if (!m || red) return; const to = Number(m[1]), suf = m[2]; if (to < 2 || to > 99999) return; const t0 = performance.now(), dur = 700 + Math.min(700, to * 6);
+    el.textContent = "0" + suf; (function step(t) { const k = Math.min(1, (t - t0) / dur), e = 1 - Math.pow(1 - k, 3); el.textContent = Math.round(to * e) + suf; if (k < 1) requestAnimationFrame(step); })(t0);
+  }
+  /* entrada escalonada dos blocos da tela */
+  function stagger() {
+    const v = document.getElementById("view"); if (!v) return; const key = ui.view + "|" + JSON.stringify(ui.sub || {}); if (stagger.k === key) return; stagger.k = key; let i = 0;
+    v.querySelectorAll(".kpis .kpi,.grid > .card,.two > .card,.card.gold,.dh-q button,.pf-card,.list > .item").forEach((e) => { if (i > 24) return; e.style.setProperty("--i", i++); e.classList.add("rise"); });
+    v.querySelectorAll(".kpi b").forEach(countUp);
+  }
+  { const _rv = renderView; renderView = function () { _rv.apply(this, arguments); try { stagger(); tiltInit(); } catch (e) { console.warn(e); } }; }
+  /* ondinha (ripple) nos botões */
+  document.addEventListener("pointerdown", (e) => {
+    if (red) return; const b = e.target.closest && e.target.closest("#app .btn,#app .tab,#app .side-nav button,#app .dh-q button"); if (!b) return;
+    const r = b.getBoundingClientRect(), s = Math.max(r.width, r.height) * 1.6, d = document.createElement("span"); d.className = "rip"; d.style.cssText = `width:${s}px;height:${s}px;left:${e.clientX - r.left - s / 2}px;top:${e.clientY - r.top - s / 2}px`;
+    if (getComputedStyle(b).position === "static") b.style.position = "relative"; b.style.overflow = b.style.overflow || "hidden"; b.appendChild(d); d.addEventListener("animationend", () => d.remove());
+  }, { passive: true });
+  /* inclinação 3D suave no cartão de perfil e no painel de boas-vindas (só com mouse) */
+  function tiltInit() {
+    if (!fine || red) return; document.querySelectorAll("#view .pf-hero,#view .dh").forEach((el) => {
+      if (el._tilt) return; el._tilt = 1; let raf = 0;
+      el.addEventListener("pointermove", (e) => { if (raf) return; raf = requestAnimationFrame(() => { raf = 0; const r = el.getBoundingClientRect(), x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5; el.style.setProperty("--rx", (-y * 5).toFixed(2) + "deg"); el.style.setProperty("--ry", (x * 7).toFixed(2) + "deg"); el.style.setProperty("--gx", ((x + .5) * 100).toFixed(0) + "%"); el.style.setProperty("--gy", ((y + .5) * 100).toFixed(0) + "%"); }); });
+      el.addEventListener("pointerleave", () => { el.style.setProperty("--rx", "0deg"); el.style.setProperty("--ry", "0deg"); });
+    });
+  }
+  /* relógio ao vivo no painel de boas-vindas */
+  setInterval(() => { const c = document.getElementById("dhClock"); if (!c || document.hidden) return; const n = new Date(); c.textContent = String(n.getHours()).padStart(2, "0") + ":" + String(n.getMinutes()).padStart(2, "0"); }, 15000);
+  /* frases que se alternam no perfil (se houver mais de uma, separadas por | ) */
+  setInterval(() => { const q = document.querySelector("#view .pf-quote[data-m]"); if (!q || document.hidden) return; const l = q.dataset.m.split("|").map((x) => x.trim()).filter(Boolean); if (l.length < 2) return; const i = (Number(q.dataset.i || 0) + 1) % l.length; q.dataset.i = i; q.classList.add("swap"); setTimeout(() => { q.textContent = "“" + l[i] + "”"; q.classList.remove("swap"); }, 350); }, 6000);
+})();
+{ const _pr = VIEWS.profile.render; VIEWS.profile.render = function () { let h = _pr.apply(this, arguments); const m = (meData().motto || ""); if (m.includes("|")) h = h.replace('<blockquote class="pf-quote">', `<blockquote class="pf-quote" data-m="${esc(m)}">`).replace(/“([^”]*)”<\/blockquote>/, (x, t) => "“" + esc(m.split("|")[0].trim()) + "”</blockquote>"); return h.replace('<div class="pf-cover"></div>', '<div class="pf-cover"><i class="pf-spk" style="left:12%;--d:0s"></i><i class="pf-spk" style="left:34%;--d:1.2s"></i><i class="pf-spk" style="left:58%;--d:2.1s"></i><i class="pf-spk" style="left:81%;--d:.6s"></i></div>'); }; }
+{ const _ov = VIEWS.overview.render; VIEWS.overview.render = function () { let h = _ov.apply(this, arguments); const n = new Date(), t = String(n.getHours()).padStart(2, "0") + ":" + String(n.getMinutes()).padStart(2, "0"); return h.replace(/<small>([^<]*)<\/small><h2>/, `<small>$1 · <span id="dhClock">${t}</span></small><h2>`).replace("! 👋</h2>", '! <span class="wave">👋</span></h2>'); }; }
 /* ===================== GRÁFICOS DO CAIXA ===================== */
 VIEWS.cashCharts = {
   render() {
