@@ -1038,6 +1038,15 @@ html.a11y-hc .sec-head h2{background:none!important;-webkit-text-fill-color:#fff
 html.a11y-hc .btn{border:2px solid #f6d77a!important}html.a11y-hc .hero-dim{background:rgba(0,0,0,.85)!important}
 @media (max-width:420px){#botFab span{display:none}#botFab{padding:12px 14px}}
 @media (prefers-reduced-motion:reduce){#botFab{animation:none}}
+/* botões flutuantes: menores, em coluna e na paleta dourada */
+#uxDock{position:fixed;right:12px;bottom:62px;z-index:760;display:flex;flex-direction:column;align-items:center;gap:8px}
+#a11yFab,#botFab,#cdoTop{position:static!important;left:auto;right:auto;bottom:auto;transform:none;width:40px;height:40px;padding:0;border-radius:50%;display:grid;place-items:center;font-size:19px;line-height:1;cursor:pointer;color:#111;border:1px solid #fff3c4;background:linear-gradient(145deg,#f6d77a,#d4af37 55%,#a8801c);box-shadow:0 5px 14px rgba(0,0,0,.55),0 0 12px rgba(212,175,55,.3);-webkit-backdrop-filter:none;backdrop-filter:none;animation:none}
+#botFab span{display:none}
+#a11yFab:hover,#botFab:hover{filter:brightness(1.1);transform:translateY(-2px)!important}
+#cdoTop{position:fixed!important;right:12px;bottom:14px;width:40px;height:40px;font-size:18px}
+#uxDock:has(#botBox:not([hidden])) #a11yFab{display:none}
+#botBox{right:10px;bottom:10px}
+@media (min-width:900px){#uxDock{right:18px;bottom:68px}#cdoTop{right:18px}}
 /* eleição */
 .el-t{margin:0 0 10px;font-size:1.25rem}
 .el-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px}
@@ -9941,8 +9950,8 @@ Actions.botChip = (el) => botAsk(el.dataset.q);
 Actions.botGo = (el) => { const t = document.querySelector(el.dataset.g); if (t) { Actions.botClose(); t.scrollIntoView({ behavior: "smooth", block: "start" }); } };
 Forms.botSend = (f) => { const i = $("#botIn"); const v = i.value; i.value = ""; botAsk(v); };
 (function () {
-  const wrap = document.createElement("div"); wrap.id = "uxDock"; wrap.innerHTML = `<button type="button" id="a11yFab" data-action="a11yOpen" aria-label="Acessibilidade" title="Acessibilidade">♿</button><button type="button" id="srchFab" data-action="srchOpen" aria-label="Buscar no site" title="Buscar">🔍</button>
-  <button type="button" id="botFab" data-action="botOpen" aria-label="Abrir assistente de dúvidas">💬 <span>Dúvidas?</span></button>
+  const wrap = document.createElement("div"); wrap.id = "uxDock"; wrap.innerHTML = `<button type="button" id="a11yFab" data-action="a11yOpen" aria-label="Acessibilidade" title="Acessibilidade"><svg viewBox="0 0 24 24" width="22" height="22" fill="#111" aria-hidden="true"><circle cx="12" cy="4" r="2.2"/><path d="M5 8.5h14v2.2h-5.2V13l3.2 6.6-2 1-2.9-5.8h-.2l-2.9 5.8-2-1L10.2 13v-2.3H5z"/></svg></button><button type="button" id="srchFab" data-action="srchOpen" aria-label="Buscar no site" title="Buscar">🔍</button>
+  <button type="button" id="botFab" data-action="botOpen" aria-label="Abrir assistente de dúvidas" title="Dúvidas?"><svg viewBox="0 0 24 24" width="22" height="22" fill="#111" aria-hidden="true"><path d="M4 4h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H9l-5 4v-4H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z"/><circle cx="8" cy="11" r="1.3" fill="#d4af37"/><circle cx="12" cy="11" r="1.3" fill="#d4af37"/><circle cx="16" cy="11" r="1.3" fill="#d4af37"/></svg></button>
   <section id="botBox" hidden aria-label="Assistente de dúvidas"><header><img src="logo-dark.png" alt="" width="30" height="30"><div><b>Assistente Chute de Ouro</b><small>Responde dúvidas do site</small></div><button type="button" data-action="botClose" aria-label="Fechar">✕</button></header><div id="botLog" aria-live="polite"></div><form data-form="botSend" autocomplete="off"><input id="botIn" type="text" maxlength="200" placeholder="Digite sua dúvida…" aria-label="Sua dúvida"><button class="btn btn-gold btn-sm" type="submit">Enviar</button></form></section>`;
   document.body.appendChild(wrap);
 })();
