@@ -1008,6 +1008,36 @@ body:has(#app:not([hidden]))::before{display:none!important}
 .imx-bar{grid-column:2/4;height:6px;border-radius:9px;background:rgba(255,255,255,.08);overflow:hidden}.imx-bar i{display:block;height:100%;width:var(--w);border-radius:9px;background:linear-gradient(90deg,var(--c),#fff3c4);animation:imxBar 1s ease both;animation-delay:var(--d);transform-origin:left}
 @keyframes imxBar{from{transform:scaleX(0)}}
 @media (prefers-reduced-motion:reduce){.imx-seg,.imx-bar i{animation:none}}
+/* ===== busca, acessibilidade, assistente ===== */
+body:has(#app:not([hidden])) #uxDock,body:has(#app:not([hidden])) #srchBtn{display:none!important}
+#a11yFab{position:fixed;left:10px;bottom:84px;z-index:760;width:46px;height:46px;border-radius:50%;border:1px solid rgba(246,215,122,.6);background:rgba(9,9,11,.88);font-size:22px;cursor:pointer;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);box-shadow:0 6px 16px rgba(0,0,0,.5)}
+#srchFab{display:none}
+#botFab{position:fixed;right:12px;bottom:68px;z-index:760;padding:11px 16px;border-radius:99px;border:0;font-weight:800;font-size:14px;cursor:pointer;color:#111;background:linear-gradient(135deg,#f6d77a,#d4af37 55%,#a8801c);box-shadow:0 8px 22px rgba(0,0,0,.55),0 0 18px rgba(212,175,55,.35);animation:botP 3s ease-in-out infinite}
+@keyframes botP{50%{transform:translateY(-3px)}}
+#botBox{position:fixed;right:10px;bottom:10px;z-index:1100;width:min(94vw,380px);height:min(74vh,540px);display:flex;flex-direction:column;border-radius:20px;overflow:hidden;border:1px solid rgba(246,215,122,.55);background:#0d0d11;box-shadow:0 20px 60px rgba(0,0,0,.7)}
+#botBox[hidden]{display:none}
+#botBox header{display:flex;align-items:center;gap:10px;padding:12px 14px;background:linear-gradient(135deg,#1c1708,#0d0d11);border-bottom:1px solid rgba(246,215,122,.3)}
+#botBox header div{flex:1;line-height:1.2}#botBox header small{display:block;color:var(--muted);font-size:.72rem}#botBox header button{background:none;border:0;color:#fff;font-size:18px;cursor:pointer}
+#botLog{flex:1;overflow:auto;padding:14px;display:flex;flex-direction:column;gap:10px}
+.bot-m{max-width:88%;padding:10px 13px;border-radius:16px;font-size:.92rem;line-height:1.45;animation:botIn .25s ease}@keyframes botIn{from{opacity:0;transform:translateY(8px)}}
+.bot-m.b{align-self:flex-start;background:#17171d;border:1px solid rgba(255,255,255,.08);border-bottom-left-radius:4px}.bot-m.u{align-self:flex-end;background:linear-gradient(135deg,#f6d77a,#c9a227);color:#111;font-weight:600;border-bottom-right-radius:4px}
+.bot-b{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+#botBox form{display:flex;gap:8px;padding:10px;border-top:1px solid rgba(255,255,255,.08)}#botBox form input{flex:1;min-width:0;border-radius:99px;padding:10px 14px}
+.srch-in{width:100%;margin:6px 0 12px;padding:13px 16px;border-radius:14px;font-size:1rem}
+.srch-out{display:grid;gap:8px;max-height:55vh;overflow:auto}
+.srch-r{display:grid;gap:3px;text-align:left;padding:11px 13px;border-radius:12px;border:1px solid rgba(255,255,255,.08);background:rgba(255,255,255,.03);color:inherit;font:inherit;cursor:pointer;transition:border-color .2s,transform .2s}.srch-r:hover{border-color:#f6d77a;transform:translateX(3px)}.srch-r .tag{justify-self:start}.srch-r small{color:var(--muted)}
+.a11y-p{display:grid;gap:10px}.a11y-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border-radius:12px;border:1px solid rgba(255,255,255,.08);flex-wrap:wrap}.a11y-row input[type=checkbox]{width:22px;height:22px;accent-color:#d4af37}
+.ics-b{margin-left:auto;align-self:center;white-space:nowrap}
+html.a11y-na *,html.a11y-na *::before,html.a11y-na *::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}html.a11y-na #heroFx,html.a11y-na .snow,html.a11y-na #themeConf{display:none!important}
+html.a11y-ul a{text-decoration:underline!important}
+html.a11y-hc{--bg:#000;--bg2:#000;--card:#000;--card2:#000;--txt:#fff;--muted:#f0f0f0;--dim:#e0e0e0;--line:#f6d77a}
+html.a11y-hc body,html.a11y-hc section.block,html.a11y-hc section.block.alt{background:#000!important;color:#fff!important}
+html.a11y-hc .card,html.a11y-hc section.block .card,html.a11y-hc .uni-card,html.a11y-hc .why-c,html.a11y-hc .steps li,html.a11y-hc .imx,html.a11y-hc .imx-r,html.a11y-hc .pn-card,html.a11y-hc .ig-c,html.a11y-hc .kpi,html.a11y-hc .num-card,html.a11y-hc details{background:#000!important;border:2px solid #f6d77a!important;color:#fff!important}
+html.a11y-hc p,html.a11y-hc .muted,html.a11y-hc small,html.a11y-hc li,html.a11y-hc span{color:#fff!important}
+html.a11y-hc .sec-head h2{background:none!important;-webkit-text-fill-color:#fff!important;color:#fff!important}
+html.a11y-hc .btn{border:2px solid #f6d77a!important}html.a11y-hc .hero-dim{background:rgba(0,0,0,.85)!important}
+@media (max-width:420px){#botFab span{display:none}#botFab{padding:12px 14px}}
+@media (prefers-reduced-motion:reduce){#botFab{animation:none}}
 /* eleição */
 .el-t{margin:0 0 10px;font-size:1.25rem}
 .el-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px}
@@ -9791,6 +9821,132 @@ Actions.extApply = async () => {
   for (const i of ids) { const r = (ui.ext || [])[i]; if (r && !Store.get("uniforms", r.o.id).paid) { await Actions.uoPaid({ dataset: { id: r.o.id } }); n++; } }
   closeModal(); toast(n ? n + " pagamento(s) confirmado(s) e lançado(s) no caixa." : "Nada marcado.", n ? "ok" : "err");
 };
+
+/* ===================== AGENDA NO CELULAR (.ics) ===================== */
+const icsEsc = (t) => String(t || "").replace(/\\/g, "\\\\").replace(/\n/g, "\\n").replace(/,/g, "\\,").replace(/;/g, "\\;");
+function icsBuild(list) {
+  const pad = (n) => String(n).padStart(2, "0"), stamp = new Date().toISOString().replace(/[-:]/g, "").replace(/\.\d+/, ""), L = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Chute de Ouro FC//Agenda//PT-BR", "CALSCALE:GREGORIAN", "METHOD:PUBLISH", "X-WR-CALNAME:Chute de Ouro FC"];
+  list.forEach((e, i) => {
+    const d = String(e.date || "").replace(/-/g, ""); if (d.length !== 8) return; L.push("BEGIN:VEVENT", `UID:cdo-${d}-${i}-${norm(e.title).replace(/[^a-z0-9]/g, "").slice(0, 12)}@chute-de-ouro`, `DTSTAMP:${stamp}`);
+    const tm = /^(\d{1,2}):(\d{2})/.exec(e.time || "");
+    if (tm) { const h = Number(tm[1]), m = Number(tm[2]), end = new Date(2000, 0, 1, h, m + (e.mins || 90)); L.push(`DTSTART:${d}T${pad(h)}${pad(m)}00`, `DTEND:${d}T${pad(end.getHours())}${pad(end.getMinutes())}00`); }
+    else { const nx = new Date(e.date + "T12:00:00"); nx.setDate(nx.getDate() + 1); L.push(`DTSTART;VALUE=DATE:${d}`, `DTEND;VALUE=DATE:${nx.getFullYear()}${pad(nx.getMonth() + 1)}${pad(nx.getDate())}`); }
+    L.push(`SUMMARY:${icsEsc(e.title)}`); if (e.place) L.push(`LOCATION:${icsEsc(e.place)}`); if (e.notes) L.push(`DESCRIPTION:${icsEsc(e.notes)}`);
+    L.push("BEGIN:VALARM", "TRIGGER:-PT60M", "ACTION:DISPLAY", `DESCRIPTION:${icsEsc(e.title)}`, "END:VALARM", "END:VEVENT");
+  });
+  L.push("END:VCALENDAR"); return L.join("\r\n");
+}
+function icsDownload(list, name) {
+  if (!list.length) return toast("Nada para adicionar à agenda.", "err");
+  const blob = new Blob([icsBuild(list)], { type: "text/calendar;charset=utf-8" }), a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name + ".ics"; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500); toast("Agenda baixada. Abra o arquivo para adicionar ao calendário.", "ok");
+}
+const icsEvents = () => [...state.events].filter((e) => String(e.date) >= todayISO()).sort((a, b) => String(a.date + (a.time || "")).localeCompare(String(b.date + (b.time || "")))).map((e) => ({ date: e.date, time: e.time, title: e.title, place: e.place || (e.base ? baseShort(e.base) : ""), notes: e.notes || "" }));
+Actions.icsEv = (el) => { const e = icsEvents()[Number(el.dataset.i)]; if (e) icsDownload([e], "evento-chute-de-ouro"); };
+Actions.icsAll = () => icsDownload(icsEvents(), "calendario-chute-de-ouro");
+Actions.icsPlan = () => { const base = (ui.calPub || {}).base || "", from = todayISO(); icsDownload(occurrences(from, isoAdd(from, 60), base).map((o) => ({ date: o.date, time: o.time, title: `${o.title}${o.category ? " " + o.category : ""} · Chute de Ouro`, place: baseShort(o.base), notes: o.coach ? "Técnico: " + o.coach : "" })), "treinos-chute-de-ouro"); };
+function renderIcsBtns() {
+  const box = $("#pubEvents"); if (box) { box.querySelectorAll(".event").forEach((ev, i) => { if (ev.querySelector(".ics-b")) return; const b = document.createElement("button"); b.type = "button"; b.className = "btn btn-xs ics-b"; b.dataset.action = "icsEv"; b.dataset.i = i; b.textContent = "📅 Agenda"; ev.appendChild(b); }); const sec = $("#calendario .sec-head"); if (sec && !sec.querySelector(".ics-all") && icsEvents().length) { const b = document.createElement("button"); b.type = "button"; b.className = "btn btn-sm ics-all"; b.dataset.action = "icsAll"; b.textContent = "📅 Adicionar todos à minha agenda"; b.style.alignSelf = "flex-start"; sec.appendChild(b); } }
+  const ps = $("#cronograma .sec-head"); if (ps && !ps.querySelector(".ics-pl") && planCfg().rules.length) { const b = document.createElement("button"); b.type = "button"; b.className = "btn btn-sm ics-pl"; b.dataset.action = "icsPlan"; b.textContent = "📅 Levar os treinos para minha agenda"; b.style.alignSelf = "flex-start"; ps.appendChild(b); }
+}
+{ const _rpI = renderPublic; renderPublic = function () { _rpI(); renderIcsBtns(); }; }
+
+/* ===================== BUSCA NO SITE ===================== */
+function siteIndex() {
+  const I = [], add = (type, t, x, go) => { if (t) I.push({ type, t, x: x || "", go, n: norm(t + " " + (x || "")) }); };
+  document.querySelectorAll("#site section[id]").forEach((s) => { if (s.hidden || !s.offsetHeight) return; const h = s.querySelector(".sec-head h2"); if (h) add("Seção", h.textContent, (s.querySelector(".sec-head p") || {}).textContent, "#" + s.id); });
+  document.querySelectorAll("#participar .faq details").forEach((d) => add("Pergunta", d.querySelector("summary").textContent, (d.querySelector("p") || {}).textContent, "#participar"));
+  state.announcements.forEach((n) => add("Comunicado", n.title, n.body, "#comunicados"));
+  state.events.filter((e) => String(e.date) >= todayISO()).forEach((e) => add("Evento", e.title, `${fmtDate(e.date)} ${e.time || ""} ${e.place || ""} ${e.notes || ""}`, "#calendario"));
+  state.bases.forEach((b) => add("Base", b.name, b.place + " " + (b.description || ""), "#bases"));
+  state.team.forEach((p) => add("Equipe", p.name, p.role, "#equipe"));
+  (ui.roster || []).forEach((r) => add("Atleta", r.name, r.year ? categoryOf(r.year + "-01-01") : "", "ath:" + r.name));
+  state.gallery.forEach((g) => add("Foto", g.caption || g.category, g.category, "#comunicados"));
+  pnList().filter(pnOpen).forEach((p) => add("Peneira", p.title, `${p.date ? fmtDate(p.date) : ""} ${p.place || ""}`, "#peneira"));
+  return I;
+}
+function siteSearch(q) {
+  const toks = norm(q).split(/\s+/).filter((t) => t.length >= 2); if (!toks.length) return [];
+  return siteIndex().map((it) => { if (!toks.every((t) => it.n.includes(t))) return null; const tn = norm(it.t); return { it, s: toks.reduce((s, t) => s + (tn.includes(t) ? 3 : 1) + (tn.startsWith(t) ? 2 : 0), 0) + (it.type === "Seção" ? 1 : 0) }; }).filter(Boolean).sort((a, b) => b.s - a.s).slice(0, 12).map((x) => x.it);
+}
+function srchHTML(q) {
+  const r = siteSearch(q); if (!norm(q)) return '<p class="muted small" style="text-align:center;padding:14px">Digite para buscar atletas, comunicados, eventos, bases, perguntas e seções.</p>';
+  if (!r.length) return `<div class="empty">Nada encontrado para “${esc(q)}”.<br><button class="btn btn-sm" style="margin-top:10px" data-action="botOpen">💬 Perguntar ao assistente</button></div>`;
+  return r.map((it, i) => `<button type="button" class="srch-r" data-action="srchGo" data-g="${esc(it.go)}"><span class="tag">${esc(it.type)}</span><b>${esc(it.t)}</b>${it.x ? `<small>${esc(String(it.x).trim().slice(0, 110))}</small>` : ""}</button>`).join("");
+}
+Actions.srchOpen = () => { openModal(`<div class="modal-head"><h3>🔍 Buscar no site</h3></div><input id="srchQ" class="srch-in" type="search" placeholder="Ex.: uniforme, peneira, nome do atleta…" autocomplete="off" data-input="srchQ"><div id="srchOut" class="srch-out">${srchHTML("")}</div>`); setTimeout(() => { const i = $("#srchQ"); if (i) i.focus(); }, 60); };
+Inputs.srchQ = (el) => { clearTimeout(Inputs._st); Inputs._st = setTimeout(() => { const o = $("#srchOut"); if (o) o.innerHTML = srchHTML(el.value); }, 120); };
+Actions.srchGo = (el) => { const g = el.dataset.g; closeModal(); if (g.startsWith("ath:")) { const nm = g.slice(4); setTimeout(() => Actions.profOpen({ dataset: { name: nm } }), 120); return; } const t = document.querySelector(g); if (t) t.scrollIntoView({ behavior: "smooth", block: "start" }); };
+document.addEventListener("keydown", (e) => { if (e.key === "/" && !/INPUT|TEXTAREA|SELECT/.test((e.target || {}).tagName || "") && !($("#app") && !$("#app").hidden)) { e.preventDefault(); Actions.srchOpen(); } });
+
+/* ===================== ACESSIBILIDADE ===================== */
+const A11Y = { z: 100, hc: false, ul: false, na: false };
+(function () { try { Object.assign(A11Y, JSON.parse(localStorage.getItem("cdo_a11y") || "{}")); } catch (e) { } })();
+function a11yApply() {
+  const h = document.documentElement; h.classList.toggle("a11y-hc", !!A11Y.hc); h.classList.toggle("a11y-ul", !!A11Y.ul); h.classList.toggle("a11y-na", !!A11Y.na);
+  ["#site", "footer"].forEach((s) => { const e = document.querySelector(s); if (e) e.style.zoom = A11Y.z === 100 ? "" : String(A11Y.z / 100); });
+  try { localStorage.setItem("cdo_a11y", JSON.stringify(A11Y)); } catch (e) { }
+}
+function a11yPanel() {
+  openModal(`<div class="modal-head"><h3>♿ Acessibilidade</h3></div><div class="a11y-p">
+  <div class="a11y-row"><span>Tamanho do texto: <b id="a11yZ">${A11Y.z}%</b></span><div class="pill-row"><button class="btn btn-sm" data-action="a11yZ" data-d="-10" aria-label="Diminuir texto">A−</button><button class="btn btn-sm" data-action="a11yZ" data-d="0">Normal</button><button class="btn btn-sm" data-action="a11yZ" data-d="10" aria-label="Aumentar texto">A+</button></div></div>
+  ${[["hc", "🌗 Alto contraste"], ["ul", "🔗 Sublinhar links"], ["na", "⏸️ Pausar animações"]].map(([k, l]) => `<label class="a11y-row"><span>${l}</span><input type="checkbox" data-change="a11yTog" data-k="${k}" ${A11Y[k] ? "checked" : ""}></label>`).join("")}
+  <div class="a11y-row"><span>🔊 Leitura em voz alta</span><div class="pill-row"><button class="btn btn-sm btn-gold" data-action="a11yRead">▶ Ler esta parte</button><button class="btn btn-sm" data-action="a11yStop">⏹ Parar</button></div></div>
+  <p class="small muted">Dica: selecione um texto e toque em “Ler esta parte” para ouvir só ele. Sem seleção, lemos a seção que está na tela.</p><button class="btn btn-sm btn-danger" data-action="a11yReset">Restaurar padrão</button></div>`);
+}
+Actions.a11yOpen = a11yPanel;
+Actions.a11yZ = (el) => { const d = Number(el.dataset.d); A11Y.z = d === 0 ? 100 : Math.max(90, Math.min(150, A11Y.z + d)); a11yApply(); const z = $("#a11yZ"); if (z) z.textContent = A11Y.z + "%"; };
+Changes.a11yTog = (el) => { A11Y[el.dataset.k] = el.checked; a11yApply(); };
+Actions.a11yReset = () => { Object.assign(A11Y, { z: 100, hc: false, ul: false, na: false }); a11yApply(); window.speechSynthesis && speechSynthesis.cancel(); a11yPanel(); };
+Actions.a11yStop = () => { if (window.speechSynthesis) speechSynthesis.cancel(); };
+Actions.a11yRead = () => {
+  if (!("speechSynthesis" in window)) return toast("Seu aparelho não tem leitura em voz alta.", "err");
+  let txt = String(getSelection() || "").trim();
+  if (!txt) { const secs = [...document.querySelectorAll("#site section[id]")].filter((s) => !s.hidden && s.offsetHeight), cur = secs.filter((s) => s.getBoundingClientRect().top < innerHeight * .5).pop() || secs[0]; if (cur) txt = (cur.innerText || "").replace(/\s+/g, " ").trim(); }
+  if (!txt) return toast("Nada para ler.", "err"); closeModal(); speechSynthesis.cancel();
+  const parts = txt.slice(0, 6000).match(/[^.!?\n]{1,180}[.!?]?/g) || [txt], vs = speechSynthesis.getVoices(), v = vs.find((x) => /pt[-_]BR/i.test(x.lang)) || vs.find((x) => /^pt/i.test(x.lang));
+  parts.forEach((p) => { if (!p.trim()) return; const u = new SpeechSynthesisUtterance(p.trim()); u.lang = "pt-BR"; if (v) u.voice = v; u.rate = .95; speechSynthesis.speak(u); }); toast("Lendo… toque em Acessibilidade › Parar para encerrar.", "ok");
+};
+a11yApply();
+
+/* ===================== ASSISTENTE DE DÚVIDAS ===================== */
+const botWa = () => { const n = ucWaNumber(); return n ? `https://wa.me/${n}?text=${encodeURIComponent("Olá! Tenho uma dúvida sobre o Chute de Ouro FC.")}` : ""; };
+const BOT = [
+  { k: ["inscri", "inscrev", "matricul", "entrar no time", "participar", "como faco", "quero jogar", "vaga"], a: () => `Para entrar é simples: preencha o formulário de inscrição do atleta (rápido, pelo celular). Depois de aprovada, o atleta passa a treinar na base definida pela diretoria.`, btn: () => [["📝 Fazer inscrição", (SITE_LINKS && SITE_LINKS.formUrl) || "#participar"]] },
+  { k: ["gratuit", "pagar", "mensalidade", "custa", "preco", "valor", "gratis"], a: () => `A participação é totalmente gratuita. A única coisa paga é o uniforme${Number(shopCfg().completo) > 0 ? ` (a partir de ${brl(shopCfg().completo)})` : ""}.` },
+  { k: ["horario", "treino", "dia", "quando treina", "que horas", "semana"], a: () => { const f = todayISO(), o = planCfg().rules.length ? occurrences(f, isoAdd(f, 7)).slice(0, 6) : []; return o.length ? "Próximos treinos:\n" + o.map((x) => `• ${["dom", "seg", "ter", "qua", "qui", "sex", "sáb"][dAt(x.date).getDay()]} ${fmtDate(x.date).slice(0, 5)}${x.time ? " às " + x.time : ""} · ${baseShort(x.base)}${x.category ? " · " + x.category : ""}`).join("\n") : "Os horários dos treinos aparecem na seção Cronograma (quando a diretoria publica). Se não encontrar, fale com a diretoria."; }, btn: () => [["📆 Ver cronograma", "#cronograma"]] },
+  { k: ["onde", "base", "local", "endereco", "campo", "estadio", "areninha", "gerera", "pedras", "mapa", "chegar"], a: () => state.bases.length ? "Treinamos em:\n" + [...state.bases].sort((a, b) => (a.order || 9) - (b.order || 9)).map((b) => `• ${b.name} (${b.place})`).join("\n") : "Veja a seção Bases.", btn: () => [["📍 Ver as bases", "#bases"]] },
+  { k: ["uniforme", "camisa", "camiseta", "blusa", "short", "comprar", "numero da camisa"], a: () => `O uniforme é o único item pago. Escolha a camisa na seção Uniforme, coloque nome, número e tamanho, e pague por Pix (QR Code ou copia e cola).`, btn: () => [["👕 Ver uniformes", "#loja"]] },
+  { k: ["peneira", "teste", "avaliacao", "olheiro"], a: () => { const l = pnList().filter(pnOpen); return l.length ? "Peneiras abertas:\n" + l.map((p) => `• ${p.title}${p.date ? " · " + fmtDate(p.date) : ""}${p.place ? " · " + p.place : ""}`).join("\n") : "No momento não há peneira aberta. Acompanhe o site e o Instagram."; }, btn: () => (pnList().some(pnOpen) ? [["🧢 Inscrever na peneira", "#peneira"]] : []) },
+  { k: ["levar", "chuteira", "caneleira", "agua", "material"], a: () => "O atleta precisa levar chuteira, caneleira e garrafa d’água." },
+  { k: ["idade", "categoria", "sub", "anos", "crianca"], a: () => "Recebemos crianças e jovens de várias idades. A categoria (Sub) é definida pela data de nascimento. Se tiver dúvida sobre a idade do seu filho, fale com a diretoria." },
+  { k: ["patrocin", "apoi", "doar", "doacao", "ajudar", "parceir", "contribu"], a: () => "Você pode apoiar o clube com uma contribuição por Pix, virar apoiador (com cartão e benefícios) ou patrocinar com a sua marca. Tudo vai direto para o caixa, que é público.", btn: () => [["💛 Quero apoiar", "#apoiadores"], ["🏢 Patrocinar", "#patrocinadores"]] },
+  { k: ["voluntar"], a: () => "Quem ajuda em eventos e jogos ganha horas registradas e certificado de voluntariado. Faça seu cadastro na seção Seja voluntário.", btn: () => [["🙋 Ser voluntário", "#voluntarios"]] },
+  { k: ["contato", "falar", "whatsapp", "telefone", "diretoria", "atendente", "humano"], a: () => "Claro! Chame a diretoria pelo WhatsApp.", btn: () => (botWa() ? [["💬 Falar no WhatsApp", botWa()]] : []) },
+  { k: ["instagram", "rede social", "redes"], a: () => "Siga a gente no Instagram para ver as novidades.", btn: () => [["📸 Instagram", SITE_LINKS.instagram]] },
+  { k: ["oi", "ola", "bom dia", "boa tarde", "boa noite", "e ai"], a: () => "Olá! 👋 Sou o assistente do Chute de Ouro FC. Pergunte sobre inscrição, treinos, uniforme, peneira ou como apoiar." },
+];
+const BOT_CHIPS = ["Como me inscrevo?", "É gratuito?", "Horários dos treinos", "Onde são os treinos?", "Uniforme", "Peneira", "Como apoiar?", "Falar com a diretoria"];
+function botAnswer(q) {
+  const n = norm(q), words = n.split(/\s+/); let best = null, bs = 0;
+  BOT.forEach((it) => { let s = 0; it.k.forEach((k) => { if (n.includes(k)) s += k.length > 3 ? 2 : (words.includes(k) ? 2 : 0); }); if (s > bs) { bs = s; best = it; } });
+  if (best) return { t: best.a(), b: best.btn ? best.btn() : [] };
+  const r = siteSearch(q).slice(0, 3); if (r.length) return { t: "Encontrei isto no site:", b: r.map((x) => ["🔎 " + x.t.slice(0, 40), x.go.startsWith("ath:") ? "ath" : x.go]).filter((x) => x[1] !== "ath") };
+  return { t: "Não encontrei essa resposta no site. Chame a diretoria que ela te ajuda!", b: botWa() ? [["💬 Falar no WhatsApp", botWa()]] : [] };
+}
+function botMsg(who, html) { const l = $("#botLog"); if (!l) return; const d = document.createElement("div"); d.className = "bot-m " + who; d.innerHTML = html; l.appendChild(d); l.scrollTop = l.scrollHeight; }
+function botAsk(q) { q = String(q || "").trim().slice(0, 200); if (!q) return; botMsg("u", esc(q)); const a = botAnswer(q); setTimeout(() => botMsg("b", esc(a.t).replace(/\n/g, "<br>") + (a.b.length ? `<div class="bot-b">${a.b.map(([t, h]) => h.startsWith("#") ? `<button type="button" class="btn btn-xs" data-action="botGo" data-g="${esc(h)}">${esc(t)}</button>` : `<a class="btn btn-xs" href="${esc(h)}" target="_blank" rel="noopener">${esc(t)}</a>`).join("")}</div>` : "")), 350); }
+Actions.botOpen = () => { closeModal(); const p = $("#botBox"); if (!p) return; p.hidden = false; $("#botFab").hidden = true; if (!$("#botLog").children.length) botMsg("b", "Olá! 👋 Sou o assistente do <b>Chute de Ouro FC</b>. Como posso ajudar?<div class=\"bot-b\">" + BOT_CHIPS.map((c) => `<button type="button" class="btn btn-xs" data-action="botChip" data-q="${esc(c)}">${esc(c)}</button>`).join("") + "</div>"); setTimeout(() => { const i = $("#botIn"); if (i) i.focus(); }, 60); };
+Actions.botClose = () => { $("#botBox").hidden = true; $("#botFab").hidden = false; };
+Actions.botChip = (el) => botAsk(el.dataset.q);
+Actions.botGo = (el) => { const t = document.querySelector(el.dataset.g); if (t) { Actions.botClose(); t.scrollIntoView({ behavior: "smooth", block: "start" }); } };
+Forms.botSend = (f) => { const i = $("#botIn"); const v = i.value; i.value = ""; botAsk(v); };
+(function () {
+  const wrap = document.createElement("div"); wrap.id = "uxDock"; wrap.innerHTML = `<button type="button" id="a11yFab" data-action="a11yOpen" aria-label="Acessibilidade" title="Acessibilidade">♿</button><button type="button" id="srchFab" data-action="srchOpen" aria-label="Buscar no site" title="Buscar">🔍</button>
+  <button type="button" id="botFab" data-action="botOpen" aria-label="Abrir assistente de dúvidas">💬 <span>Dúvidas?</span></button>
+  <section id="botBox" hidden aria-label="Assistente de dúvidas"><header><img src="logo-dark.png" alt="" width="30" height="30"><div><b>Assistente Chute de Ouro</b><small>Responde dúvidas do site</small></div><button type="button" data-action="botClose" aria-label="Fechar">✕</button></header><div id="botLog" aria-live="polite"></div><form data-form="botSend" autocomplete="off"><input id="botIn" type="text" maxlength="200" placeholder="Digite sua dúvida…" aria-label="Sua dúvida"><button class="btn btn-gold btn-sm" type="submit">Enviar</button></form></section>`;
+  document.body.appendChild(wrap);
+})();
+(function () { const t = $("#menuToggle"); if (!t || $("#srchBtn")) return; const b = document.createElement("button"); b.type = "button"; b.id = "srchBtn"; b.className = "btn btn-icon"; b.dataset.action = "srchOpen"; b.setAttribute("aria-label", "Buscar no site"); b.textContent = "🔍"; t.parentNode.insertBefore(b, t); })();
 
 /* ===================== GRÁFICOS DO CAIXA ===================== */
 VIEWS.cashCharts = {
