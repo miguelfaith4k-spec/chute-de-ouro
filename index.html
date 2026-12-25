@@ -988,6 +988,26 @@ body:has(#app:not([hidden]))::before{display:none!important}
 .prof-k{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.prof-k div{padding:12px 4px;border-radius:14px;border:1px solid rgba(246,215,122,.3);background:linear-gradient(160deg,#17171d,#0d0d11)}
 .prof-k b{display:block;font-size:1.7rem;line-height:1;background:linear-gradient(180deg,#fff3c4,#d4af37);-webkit-background-clip:text;background-clip:text;color:transparent}.prof-k span{display:block;margin-top:4px;font-size:.66rem;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
 .prof-c{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:12px}.prof-c span{padding:6px 12px;border-radius:99px;border:1px solid rgba(246,215,122,.35);background:rgba(246,215,122,.08);font-size:.82rem}
+/* ===== mapa de impacto (painel) ===== */
+.imx-stats{display:grid;grid-template-columns:1fr 1fr 1.4fr;gap:10px;margin-bottom:18px}
+.imx-stats div{padding:14px 8px;text-align:center;border-radius:16px;border:1px solid rgba(255,255,255,.08);background:linear-gradient(160deg,#17171d,#0d0d11)}
+.imx-stats b{display:block;font-size:1.8rem;line-height:1.1;background:linear-gradient(180deg,#fff3c4,#d4af37);-webkit-background-clip:text;background-clip:text;color:transparent}.imx-stats b.imx-t{font-size:1.15rem;line-height:1.5}
+.imx-stats span{display:block;margin-top:4px;font-size:.66rem;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.imx{display:grid;gap:20px;align-items:center;padding:20px;border-radius:20px;border:1px solid rgba(246,215,122,.25);background:radial-gradient(circle at 0 0,rgba(212,175,55,.1),transparent 50%),linear-gradient(160deg,#15151b,#0d0d11)}
+@media (min-width:760px){.imx{grid-template-columns:minmax(240px,320px) 1fr;padding:28px}}
+.imx-chart{position:relative;width:min(100%,300px);margin:0 auto}.imx-chart svg{width:100%;height:auto;display:block;filter:drop-shadow(0 8px 24px rgba(0,0,0,.5))}
+.imx-seg{cursor:pointer;transition:opacity .25s,stroke-width .25s;animation:imxIn 1s ease both;animation-delay:var(--d)}.imx-seg.dim{opacity:.28}.imx-seg.on{stroke-width:32}.imx-seg:hover{stroke-width:31}
+@keyframes imxIn{from{opacity:0;stroke-width:6}}
+.imx-c{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;pointer-events:none;padding:0 22%}
+.imx-c b{font-size:2.4rem;line-height:1;background:linear-gradient(180deg,#fff3c4,#d4af37);-webkit-background-clip:text;background-clip:text;color:transparent}.imx-c span{font-size:.8rem;font-weight:700;margin-top:4px}.imx-c small{color:var(--muted);font-size:.72rem}
+.imx-list{display:grid;gap:8px}
+.imx-r{display:grid;grid-template-columns:30px 1fr auto;gap:2px 10px;align-items:center;text-align:left;padding:10px 12px;border-radius:12px;border:1px solid rgba(255,255,255,.07);background:rgba(255,255,255,.03);cursor:pointer;color:inherit;font:inherit;transition:transform .2s,border-color .2s,background .2s;-webkit-tap-highlight-color:transparent}
+.imx-r:hover,.imx-r.on{transform:translateX(4px);border-color:var(--c);background:rgba(255,255,255,.06)}
+.imx-k{grid-row:1/3;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-weight:900;font-size:.8rem;background:var(--c);color:#111}
+.imx-n{font-weight:700}.imx-v{font-size:.85rem;color:var(--muted)}.imx-v b{color:#fff;font-size:1rem}
+.imx-bar{grid-column:2/4;height:6px;border-radius:9px;background:rgba(255,255,255,.08);overflow:hidden}.imx-bar i{display:block;height:100%;width:var(--w);border-radius:9px;background:linear-gradient(90deg,var(--c),#fff3c4);animation:imxBar 1s ease both;animation-delay:var(--d);transform-origin:left}
+@keyframes imxBar{from{transform:scaleX(0)}}
+@media (prefers-reduced-motion:reduce){.imx-seg,.imx-bar i{animation:none}}
 /* eleição */
 .el-t{margin:0 0 10px;font-size:1.25rem}
 .el-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px}
@@ -1426,7 +1446,7 @@ t();setInterval(function(){if(!document.hidden)t()},1000);setTimeout(function(){
   <!-- MAPA DE IMPACTO -->
   <section class="block alt" id="impacto" hidden>
     <div class="container">
-      <div class="sec-head"><span class="eyebrow">Onde atuamos</span><h2>Mapa de impacto</h2><p>Cada camisa é um bairro. Toque para ver de onde vêm os atletas do Chute de Ouro.</p></div>
+      <div class="sec-head"><span class="eyebrow">Onde atuamos</span><h2>Mapa de impacto</h2><p>De onde vêm os atletas do Chute de Ouro: a participação de cada bairro no nosso time. Toque para ver os detalhes.</p></div>
       <div id="pubImp"></div>
     </div>
   </section>
@@ -9499,6 +9519,25 @@ renderPubImpact = function () {
 };
 Actions.imPick = (el) => imSelect(Number(el.dataset.i));
 Actions.imTab = (el) => { ui.imTab = el.dataset.t; const b = $("#pubImp"); if (!b) return; b.querySelectorAll(".imf-tabs button").forEach((x) => x.classList.toggle("on", x.dataset.t === ui.imTab)); $("#imCampo").hidden = ui.imTab !== "campo"; $("#imRank").hidden = ui.imTab !== "rank"; };
+/* ===================== MAPA DE IMPACTO: painel com gráfico de rosca e ranking ===================== */
+const IMX_COL = ["#f6d77a", "#d4af37", "#b8901f", "#e8c14f", "#9c7a14", "#c9a227", "#7a5d0a", "#fff0b3"];
+renderPubImpact = function () {
+  const sec = $("#impacto"), box = $("#pubImp"); if (!sec || !box) return; const m = imModel(); sec.hidden = !m; if (!m) return; ui.imModel = m;
+  const items = m.all, tot = items.reduce((t, x) => t + x.n, 0) || 1, R = 74, C = 2 * Math.PI * R, top = items.find((x) => !x.o) || items[0], col = (x, i) => (x.o ? "#6b7280" : IMX_COL[i % IMX_COL.length]);
+  let acc = 0; const segs = items.map((x, i) => { const len = Math.max(2, (x.n / tot) * C - 3), s = `<circle class="imx-seg" data-action="imxPick" data-i="${i}" cx="100" cy="100" r="${R}" fill="none" stroke="${col(x, i)}" stroke-width="26" stroke-dasharray="${len} ${C - len}" stroke-dashoffset="${-acc}" transform="rotate(-90 100 100)" style="--d:${i * 90}ms"><title>${esc(x.b)}: ${x.n}</title></circle>`; acc += (x.n / tot) * C; return s; }).join("");
+  box.innerHTML = `<div class="imx-stats"><div><b>${m.d.t}</b><span>Atletas</span></div><div><b>${m.d.k}</b><span>Bairros</span></div><div><b class="imx-t">${esc(top.b)}</b><span>Maior bairro</span></div></div>
+  <div class="imx"><div class="imx-chart"><svg viewBox="0 0 200 200" role="img" aria-label="Participação de cada bairro no time"><circle cx="100" cy="100" r="${R}" fill="none" stroke="rgba(255,255,255,.05)" stroke-width="26"/>${segs}</svg><div class="imx-c" id="imxC"><b>${m.d.t}</b><span>atletas</span></div></div>
+  <div class="imx-list">${items.map((x, i) => { const pct = Math.round((x.n / tot) * 100); return `<button type="button" class="imx-r" data-action="imxPick" data-i="${i}" style="--c:${col(x, i)};--w:${Math.max(4, Math.round((x.n / items[0].n) * 100))}%;--d:${i * 70}ms"><span class="imx-k">${x.o ? "🏘️" : i + 1}</span><span class="imx-n">${esc(x.b)}</span><span class="imx-v"><b>${x.n}</b> · ${pct}%</span><span class="imx-bar"><i></i></span></button>`; }).join("")}</div></div>
+  <p class="muted small" style="text-align:center;margin:14px 0 0">Mostramos só bairros com 3 ou mais atletas. Os demais ficam juntos em “Outros bairros”, para proteger a privacidade das crianças.</p>`;
+  if (ui.imSel != null && items[ui.imSel]) imxSel(ui.imSel);
+};
+function imxSel(i) {
+  const m = ui.imModel, box = $("#pubImp"); if (!m || !box) return; const items = m.all, tot = items.reduce((t, x) => t + x.n, 0) || 1; ui.imSel = i; const x = items[i], c = $("#imxC"); if (!x || !c) return;
+  box.querySelectorAll(".imx-r").forEach((e) => e.classList.toggle("on", Number(e.dataset.i) === i)); box.querySelectorAll(".imx-seg").forEach((e) => { e.classList.toggle("on", Number(e.dataset.i) === i); e.classList.toggle("dim", Number(e.dataset.i) !== i); });
+  c.innerHTML = `<b>${Math.round((x.n / tot) * 100)}%</b><span>${esc(x.b)}</span><small>${x.n} ${x.n === 1 ? "atleta" : "atletas"}</small>`;
+}
+Actions.imxPick = (el) => { const i = Number(el.dataset.i); if (ui.imSel === i) { ui.imSel = null; const m = ui.imModel; $("#pubImp").querySelectorAll(".imx-r,.imx-seg").forEach((e) => e.classList.remove("on", "dim")); const c = $("#imxC"); if (c && m) c.innerHTML = `<b>${m.d.t}</b><span>atletas</span>`; } else imxSel(i); };
+
 /* ===================== ANO NOVO: brinde e pedido ===================== */
 const nyYear = () => (new Date().getMonth() === 11 ? new Date().getFullYear() + 1 : new Date().getFullYear());
 Actions.nyWish = () => openForm({ title: "✨ Faça um pedido para " + nyYear(), intro: '<p class="small muted" style="margin-bottom:10px">Escreva o seu desejo para o novo ano. Ele sobe aos céus numa estrela e não fica salvo em lugar nenhum.</p>', submit: "Lançar aos céus ✨",
