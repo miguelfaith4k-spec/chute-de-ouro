@@ -1259,6 +1259,16 @@ html.ps-open{overflow:hidden}
 @keyframes anW{from{transform:scaleX(0)}}
 .an-r b{text-align:right}.an-r em{font-style:normal;color:var(--muted);font-size:.75rem;text-align:right}
 @media (max-width:520px){.an-r{grid-template-columns:minmax(0,1fr) 1fr auto}.an-r em{display:none}}
+/* ===== reuniões / materiais ===== */
+.mt-l{display:grid;gap:10px}.mt-c{display:grid;grid-template-columns:64px 1fr;gap:12px;padding:12px;border-radius:14px;border:1px solid rgba(246,215,122,.25);background:rgba(255,255,255,.03)}.mt-c.off{opacity:.6}
+.mt-c .pr-ac{grid-column:1/3}.mt-d,.mtp-d{display:grid;place-content:center;text-align:center;border-radius:12px;background:linear-gradient(160deg,#f6d77a,#b8901c);color:#111;min-height:64px}.mt-d b,.mtp-d b{font-size:1.7rem;line-height:1}.mt-d small,.mtp-d small{font-size:.7rem;text-transform:uppercase;letter-spacing:.08em;font-weight:800}
+.mt-i h4{margin:0 0 4px}.mt-inv{padding:20px;border-radius:16px;border:2px solid rgba(246,215,122,.6);text-align:center;background:radial-gradient(circle at 50% 0,#3a2a05,#0b0b12 75%)}.mt-inv small{letter-spacing:.3em;color:#f6d77a}.mt-inv h3{margin:6px 0}.mt-big{display:block;font-size:2.6rem;color:#f6d77a;line-height:1.1}.mt-big span{font-size:1rem;letter-spacing:.1em;text-transform:uppercase}
+#mtTxt{width:100%;border-radius:12px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.04);color:#fff;padding:10px;font:inherit;font-size:13px}
+.mtp{margin:0 0 22px;padding:18px;border-radius:20px;border:1px solid rgba(246,215,122,.4);background:linear-gradient(160deg,rgba(246,215,122,.1),rgba(255,255,255,.02))}
+.mtp-h{display:flex;gap:12px;align-items:center;margin-bottom:14px}.mtp-h>span{font-size:1.8rem}.mtp-h h3{margin:0}.mtp-h small{color:var(--muted)}
+.mtp-g{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}.mtp-c{display:grid;grid-template-columns:62px 1fr;gap:12px;padding:12px;border-radius:14px;background:rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.08)}.mtp-c.off{opacity:.6}.mtp-c h4{margin:0 0 4px}.mtp-i p{margin:2px 0;font-size:.88rem}.mtp-n{color:var(--muted)}.mtp-a{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.mat{padding:12px;border-radius:14px;border:1px solid rgba(255,255,255,.08);background:rgba(255,255,255,.03);display:grid;gap:10px}.mat.low{border-color:rgba(255,120,120,.5)}.mat-h{display:flex;justify-content:space-between;gap:10px}.mat-n{text-align:right}.mat-n b{font-size:1.8rem;color:#f6d77a;line-height:1;display:block}.mat-n small{color:var(--muted)}
+.mat-l{display:grid;gap:6px}.mat-x{display:flex;justify-content:space-between;gap:8px;align-items:center;font-size:.85rem;padding:6px 10px;border-radius:10px;background:rgba(0,0,0,.3)}
 /* eleição */
 .el-t{margin:0 0 10px;font-size:1.25rem}
 .el-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px}
@@ -4233,7 +4243,7 @@ const SUPABASE_CDN = "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm"
 const ROLE_LABEL = { diretoria: "Diretoria", comissao: "Comissão Técnica", responsavel: "Responsável", atleta: "Atleta" };
 const STATUS_LABEL = { ativo: "Ativo", pendente: "Pendente", bloqueado: "Bloqueado" };
 const PUBLIC_COLS = ["bases", "announcements", "gallery", "sponsors", "events", "matches", "treasury", "team"];
-const PRIVATE_COLS = ["athletes", "trainings", "attendance", "evaluations", "lineups", "reports", "contacts", "punishments", "rsvps", "credentials", "notices", "consents", "raffles", "achievements", "uniforms", "bulletins", "breads", "contributions", "signups", "schoolcards", "users"];
+const PRIVATE_COLS = ["athletes", "trainings", "attendance", "evaluations", "lineups", "reports", "contacts", "punishments", "rsvps", "credentials", "notices", "consents", "raffles", "achievements", "uniforms", "bulletins", "breads", "contributions", "signups", "schoolcards", "materials", "users"];
 const ALL_COLS = [...PUBLIC_COLS, ...PRIVATE_COLS];
 const FALLBACK_LOGO = "logo-dark.png";
 
@@ -4359,7 +4369,7 @@ function defaultState() {
     v: 1, settings: clone(DEFAULT_SETTINGS), bases: clone(DEFAULT_BASES),
     announcements: [{ id: "boas-vindas", title: "Inscrições recebidas!", body: "Obrigado às famílias que inscreveram seus atletas. Em breve divulgaremos o cronograma de treinos de cada base.", date: todayISO(), pinned: true }],
     gallery: [], sponsors: [], events: [], athletes: [], trainings: [], attendance: [], evaluations: [],
-    lineups: [], reports: [], contacts: [], punishments: [], rsvps: [], credentials: [], notices: [], consents: [], raffles: [], achievements: [], uniforms: [], treasury: [], team: [], bulletins: [], breads: [], contributions: [], signups: [], schoolcards: [], matches: [], users: [],
+    lineups: [], reports: [], contacts: [], punishments: [], rsvps: [], credentials: [], notices: [], consents: [], raffles: [], achievements: [], uniforms: [], treasury: [], team: [], bulletins: [], breads: [], contributions: [], signups: [], schoolcards: [], materials: [], matches: [], users: [],
     pendingVerifications: {}, outbox: [], session: null, me: null,
   };
 }
@@ -10404,6 +10414,128 @@ Changes.anDays = (el) => { ui.an.days = Number(el.value); ui.an.data = null; anL
 Actions.anReload = () => { anLoad(true); renderView(); };
 Actions.anCopy = (el) => { const t = "https://chute-de-ouro.pages.dev/?src=" + el.dataset.s; (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(() => toast("Link copiado!", "ok"), () => toast(t, "ok")); };
 { const mn = MENUS.diretoria; if (mn && !mn.some((x) => x[0] === "analytics")) mn.push(["analytics", "📊", "Visitas do site"]); const g = MENU_GROUPS.diretoria.find((x) => x[0] === "site"); if (g && !g[2].includes("analytics")) g[2].push("analytics"); }
+/* ===================== REUNIÕES, MATERIAIS E RELATÓRIO MENSAL ===================== */
+const MT_AUD = ["Pais e atletas", "Somente pais e responsáveis", "Somente atletas", "Toda a comunidade", "Comissão técnica e diretoria"];
+const mtPlace = (e) => e.place || (e.base ? baseShort(e.base) : "A definir");
+const mtList = () => state.events.filter((e) => e.meeting || e.type === "Reunião").sort((a, b) => String(a.date + (a.time || "")).localeCompare(String(b.date + (b.time || ""))));
+const mtWhen = (e) => { const d = new Date(e.date + "T12:00:00"); return ["domingo", "segunda-feira", "terça-feira", "quarta-feira", "quinta-feira", "sexta-feira", "sábado"][d.getDay()] + ", " + fmtDate(e.date) + (e.time ? " às " + e.time : ""); };
+const mtText = (e) => `📣 *CONVITE — ${e.title}*\n\n👥 Para: ${e.audience || MT_AUD[0]}\n📅 ${mtWhen(e)}\n📍 ${mtPlace(e)}${e.notes ? "\n\n📝 Assunto: " + e.notes : ""}\n\nSua presença é muito importante! 💛🖤\n*Chute de Ouro FC* — Formando atletas, construindo sonhos!\nhttps://chute-de-ouro.pages.dev/`;
+const mtFields = (x = {}) => [{ name: "title", label: "Título da reunião", value: x.title || "Reunião com pais e atletas", required: true, full: true }, { name: "date", label: "Data", type: "date", value: x.date || todayISO(), required: true }, { name: "time", label: "Horário", type: "time", value: x.time || "", required: true }, { name: "audience", label: "Quem deve vir", type: "select", options: MT_AUD, value: x.audience || MT_AUD[0] }, { name: "mins", label: "Duração", type: "select", options: [["30", "30 minutos"], ["60", "1 hora"], ["90", "1h30"], ["120", "2 horas"]], value: String(x.mins || 60) }, { name: "base", label: "Base", type: "select", options: [["", "—"], ...baseOptions(false)], value: x.base || "" }, { name: "place", label: "Local (se for outro lugar)", value: x.place || "", full: true }, { name: "notes", label: "Assunto / pauta", type: "textarea", value: x.notes || "", full: true }];
+const mtSave = (v, old) => Store.save("events", Object.assign({}, old || {}, v, { type: "Reunião", meeting: true, mins: Number(v.mins) || 60 }));
+VIEWS.meetings = {
+  render() {
+    needDir(); const l = mtList(), t = todayISO(), up = l.filter((e) => e.date >= t), past = l.filter((e) => e.date < t).reverse();
+    const card = (e) => `<div class="mt-c rise ${e.cancelled ? "off" : ""}"><div class="mt-d"><b>${e.date.slice(8)}</b><small>${MONTHS[Number(e.date.slice(5, 7)) - 1]}</small></div><div class="mt-i"><h4>${esc(e.title)} ${e.cancelled ? '<span class="tag bad">Cancelada</span>' : ""}</h4><p class="small muted">🕒 ${esc(e.time || "—")} · 📍 ${esc(mtPlace(e))}</p><p class="small">👥 ${esc(e.audience || MT_AUD[0])}</p>${e.notes ? `<p class="small muted">${esc(e.notes)}</p>` : ""}</div>
+      <div class="pr-ac"><button class="btn btn-xs btn-gold" data-action="mtInvite" data-id="${e.id}">📨 Convite</button><button class="btn btn-xs" data-action="mtEdit" data-id="${e.id}">Editar</button><button class="btn btn-xs" data-action="mtCancel" data-id="${e.id}">${e.cancelled ? "Reativar" : "Cancelar"}</button><button class="btn btn-xs btn-danger" data-action="cDel" data-col="events" data-id="${e.id}">Excluir</button></div></div>`;
+    return `<div class="card gold"><div class="pr-hero"><div><h3>🤝 Reuniões com pais e atletas</h3><p class="muted small" style="margin-top:4px">Marque a reunião, gere o convite (imagem + texto para o WhatsApp) e ela aparece automaticamente no site, com data, horário e local.</p></div><div class="pr-btns"><button class="btn btn-gold" data-action="mtNew">+ Nova reunião</button></div></div></div>
+    <div class="toolbar" style="margin:16px 0 8px"><span class="grow muted small">${up.length} próxima(s)</span></div>${up.length ? `<div class="mt-l">${up.map(card).join("")}</div>` : `<div class="empty">Nenhuma reunião marcada. Toque em <b>+ Nova reunião</b>.</div>`}
+    ${past.length ? `<details class="card" style="margin-top:16px"><summary><b>Reuniões anteriores (${past.length})</b></summary><div class="mt-l" style="margin-top:10px">${past.slice(0, 20).map(card).join("")}</div></details>` : ""}`;
+  },
+};
+Actions.mtNew = () => { needDir(); openForm({ title: "Nova reunião", fields: mtFields(), submit: "Marcar reunião", onSubmit: async (v) => { await mtSave(v); toast("Reunião marcada! Já aparece no site.", "ok"); } }); };
+Actions.mtEdit = (el) => { needDir(); const x = Store.get("events", el.dataset.id); if (x) openForm({ title: "Editar reunião", fields: mtFields(x), onSubmit: async (v) => { await mtSave(v, x); toast("Reunião atualizada.", "ok"); } }); };
+Actions.mtCancel = async (el) => { needDir(); const x = Store.get("events", el.dataset.id); if (!x) return; if (!x.cancelled && !(await confirmDialog("Cancelar esta reunião? Ela continua no site marcada como cancelada.", { ok: "Cancelar reunião" }))) return; await Store.save("events", Object.assign({}, x, { cancelled: !x.cancelled })); toast(x.cancelled ? "Reunião reativada." : "Reunião cancelada.", "ok"); };
+function wrapTxt(c, t, x, y, w, lh, max) { const words = String(t || "").split(/\s+/); let line = "", n = 0; for (const wd of words) { const tt = line ? line + " " + wd : wd; if (c.measureText(tt).width > w && line) { if (++n >= max) { c.fillText(line.replace(/\s*\S*$/, "") + "…", x, y); return y + lh; } c.fillText(line, x, y); y += lh; line = wd; } else line = tt; } if (line) { c.fillText(line, x, y); y += lh; } return y; }
+async function mtImage(e) {
+  const W = 1080, H = 1350, cv = document.createElement("canvas"); cv.width = W; cv.height = H; const c = cv.getContext("2d");
+  const bg = c.createRadialGradient(W / 2, 300, 80, W / 2, 500, 1100); bg.addColorStop(0, "#3a2a05"); bg.addColorStop(1, "#08080c"); c.fillStyle = bg; c.fillRect(0, 0, W, H);
+  const g = c.createLinearGradient(0, 0, W, H); g.addColorStop(0, "#fff3c4"); g.addColorStop(.5, "#d4af37"); g.addColorStop(1, "#8a6d0a");
+  c.strokeStyle = g; c.lineWidth = 10; c.strokeRect(36, 36, W - 72, H - 72); c.lineWidth = 2; c.strokeRect(58, 58, W - 116, H - 116);
+  const lg = await imgDataURL("logo-dark.png"); if (lg) { const h = 200, w = lg.w / lg.h * h; const im = new Image(); await new Promise((ok) => { im.onload = ok; im.src = lg.url; }); c.drawImage(im, (W - w) / 2, 96, w, h); }
+  c.textAlign = "center"; c.fillStyle = g; c.font = "700 34px Inter,Arial,sans-serif"; c.fillText("C O N V I T E", W / 2, 360);
+  c.fillStyle = "#fff"; c.font = "800 66px Inter,Arial,sans-serif"; let y = wrapTxt(c, e.title, W / 2, 440, 880, 76, 2);
+  c.fillStyle = g; c.fillRect(W / 2 - 60, y - 24, 120, 6); y += 40;
+  const d = new Date(e.date + "T12:00:00"), dow = ["DOMINGO", "SEGUNDA-FEIRA", "TERÇA-FEIRA", "QUARTA-FEIRA", "QUINTA-FEIRA", "SEXTA-FEIRA", "SÁBADO"][d.getDay()];
+  c.fillStyle = g; c.font = "800 150px Inter,Arial,sans-serif"; c.fillText(e.date.slice(8), W / 2, y + 130);
+  c.fillStyle = "#f4e7b5"; c.font = "700 40px Inter,Arial,sans-serif"; c.fillText(MONTHS_FULL[Number(e.date.slice(5, 7)) - 1].toUpperCase() + " DE " + e.date.slice(0, 4), W / 2, y + 190); c.font = "600 32px Inter,Arial,sans-serif"; c.fillStyle = "#c9c9d2"; c.fillText(dow, W / 2, y + 235);
+  y += 300; c.fillStyle = "#fff"; c.font = "800 56px Inter,Arial,sans-serif"; c.fillText("🕒 " + (e.time || "—"), W / 2, y); y += 70; c.font = "600 38px Inter,Arial,sans-serif"; y = wrapTxt(c, "📍 " + mtPlace(e), W / 2, y, 900, 48, 2); y += 6; c.fillStyle = "#f6d77a"; c.font = "700 34px Inter,Arial,sans-serif"; y = wrapTxt(c, "👥 " + (e.audience || MT_AUD[0]), W / 2, y, 900, 44, 2);
+  if (e.notes) { y += 10; c.fillStyle = "#c9c9d2"; c.font = "500 30px Inter,Arial,sans-serif"; wrapTxt(c, e.notes, W / 2, y, 880, 40, 3); }
+  c.fillStyle = g; c.font = "800 34px Inter,Arial,sans-serif"; c.fillText("Sua presença é muito importante! 💛🖤", W / 2, H - 150); c.fillStyle = "#c9c9d2"; c.font = "500 28px Inter,Arial,sans-serif"; c.fillText("Chute de Ouro FC · Formando atletas, construindo sonhos!", W / 2, H - 100);
+  return new Promise((ok) => cv.toBlob(ok, "image/png"));
+}
+Actions.mtInvite = (el) => {
+  needDir(); const e = Store.get("events", el.dataset.id); if (!e) return; ui.mtE = e;
+  openModal(`<div class="modal-head"><h3>📨 Convite da reunião</h3></div><div class="pe"><div class="mt-inv"><small>CONVITE</small><h3>${esc(e.title)}</h3><b class="mt-big">${e.date.slice(8)} <span>${MONTHS[Number(e.date.slice(5, 7)) - 1]}</span></b><p>🕒 ${esc(e.time || "—")} · 📍 ${esc(mtPlace(e))}</p><p>👥 ${esc(e.audience || MT_AUD[0])}</p>${e.notes ? `<p class="muted small">${esc(e.notes)}</p>` : ""}</div>
+    <textarea id="mtTxt" rows="8" readonly>${esc(mtText(e))}</textarea>
+    <div class="pr-btns"><button class="btn btn-gold" data-action="mtShare">📤 Compartilhar imagem + texto</button><button class="btn" data-action="mtImg">🖼️ Baixar imagem</button><button class="btn" data-action="mtCopy">📋 Copiar texto</button><button class="btn" data-action="mtWa">💬 WhatsApp</button></div><p class="muted small">No celular, “Compartilhar” abre o WhatsApp com a imagem. A reunião já está visível no site.</p></div>`, "wide");
+};
+Actions.mtImg = async () => { const e = ui.mtE, b = await mtImage(e), a = document.createElement("a"); a.href = URL.createObjectURL(b); a.download = "convite-reuniao-" + e.date + ".png"; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 800); toast("Imagem baixada.", "ok"); };
+Actions.mtCopy = () => { const t = mtText(ui.mtE); (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(() => toast("Texto copiado!", "ok"), () => { const x = $("#mtTxt"); x.select(); toast("Selecione e copie o texto.", "ok"); }); };
+Actions.mtWa = () => { window.open("https://wa.me/?text=" + encodeURIComponent(mtText(ui.mtE)), "_blank"); };
+Actions.mtShare = async () => { const e = ui.mtE; try { const b = await mtImage(e), f = new File([b], "convite.png", { type: "image/png" }); if (navigator.canShare && navigator.canShare({ files: [f] })) await navigator.share({ files: [f], text: mtText(e), title: e.title }); else if (navigator.share) await navigator.share({ text: mtText(e), title: e.title }); else Actions.mtImg(); } catch (x) { if (x && x.name !== "AbortError") toast("Não foi possível compartilhar. Use “Baixar imagem”.", "err"); } };
+/* ---- vitrine pública ---- */
+function renderPubMeet() {
+  let sec = $("#reunioes"); const l = mtList().filter((e) => e.date >= todayISO());
+  if (!sec) { const ref = $("#historia"); if (!ref) return; sec = document.createElement("section"); sec.className = "block alt"; sec.id = "reunioes"; sec.hidden = true; sec.innerHTML = '<div class="container"><div class="sec-head"><span class="eyebrow">Fique por dentro</span><h2>Reuniões com pais e atletas</h2><p>Anote na agenda e conte com a sua presença.</p></div><div id="pubMeet"></div></div>'; ref.parentNode.insertBefore(sec, ref); }
+  const m = $("#pubMeet"); sec.hidden = !l.length;
+  m.innerHTML = l.length ? `<div class="mtp-g">${l.slice(0, 4).map((e) => `<article class="mtp-c ${e.cancelled ? "off" : ""}"><div class="mtp-d"><b>${e.date.slice(8)}</b><small>${MONTHS[Number(e.date.slice(5, 7)) - 1]}</small></div><div class="mtp-i"><h4>${esc(e.title)}${e.cancelled ? ' <span class="tag bad">Cancelada</span>' : ""}</h4><p>🕒 ${esc(e.time || "—")} · 📍 ${esc(mtPlace(e))}</p><p>👥 ${esc(e.audience || MT_AUD[0])}</p>${e.notes ? `<p class="mtp-n">${esc(e.notes)}</p>` : ""}${e.cancelled ? "" : `<div class="mtp-a"><button class="btn btn-xs" data-action="mtpIcs" data-id="${e.id}">📅 Salvar na agenda</button><button class="btn btn-xs" data-action="mtpShare" data-id="${e.id}">📤 Compartilhar</button></div>`}</div></article>`).join("")}</div>` : "";
+}
+{ const _rpM = renderPublic; renderPublic = function () { _rpM(); renderPubMeet(); }; }
+Actions.mtpIcs = (el) => { const e = Store.get("events", el.dataset.id); if (e) icsDownload([{ date: e.date, time: e.time, mins: e.mins || 60, title: e.title + " · Chute de Ouro", place: mtPlace(e), notes: (e.audience ? e.audience + ". " : "") + (e.notes || "") }], "reuniao-chute-de-ouro"); };
+Actions.mtpShare = async (el) => { const e = Store.get("events", el.dataset.id); if (!e) return; try { if (navigator.share) await navigator.share({ text: mtText(e), title: e.title }); else { await navigator.clipboard.writeText(mtText(e)); toast("Convite copiado!", "ok"); } } catch (x) { } };
+/* ---- materiais ---- */
+const MAT_CATS = ["Bolas", "Coletes", "Cones e marcadores", "Uniformes", "Redes e traves", "Primeiros socorros", "Outros"];
+const matLoaned = (m) => (m.loans || []).reduce((s, l) => s + Number(l.qty || 0), 0), matFree = (m) => Math.max(0, Number(m.total || 0) - matLoaned(m)), matLow = (m) => matFree(m) <= Number(m.min || 0) && Number(m.total || 0) > 0 && m.min !== "" && m.min !== undefined;
+const matFields = (x = {}) => [{ name: "name", label: "Item", value: x.name, required: true, full: true }, { name: "cat", label: "Categoria", type: "select", options: MAT_CATS, value: x.cat || MAT_CATS[0] }, { name: "total", label: "Quantidade total", type: "number", value: x.total ?? "", required: true }, { name: "min", label: "Avisar quando sobrar até", type: "number", value: x.min ?? 1 }, { name: "loc", label: "Onde fica guardado", value: x.loc || "", full: true }, { name: "notes", label: "Observações", type: "textarea", value: x.notes || "", full: true }];
+ui.mat = ui.mat || { q: "", cat: "" };
+VIEWS.materials = {
+  render() {
+    needDir(); const all = state.materials, q = norm(ui.mat.q || ""), l = all.filter((m) => (!ui.mat.cat || m.cat === ui.mat.cat) && (!q || norm(m.name).includes(q))).sort((a, b) => String(a.name).localeCompare(String(b.name), "pt-BR"));
+    const tot = all.reduce((s, m) => s + Number(m.total || 0), 0), out = all.reduce((s, m) => s + matLoaned(m), 0), low = all.filter(matLow).length;
+    return `<div class="card gold"><div class="pr-hero"><div><h3>🎽 Controle de materiais</h3><p class="muted small" style="margin-top:4px">Bolas, coletes, cones e uniformes: quanto tem, quem está com cada item e o que precisa repor.</p></div><div class="pr-btns"><button class="btn btn-gold" data-action="matNew">+ Novo item</button><button class="btn" data-action="matPdf">📄 Baixar lista (PDF)</button></div></div></div>
+    <div class="kpis" style="margin-top:14px"><div class="kpi"><small>Itens</small><b>${all.length}</b><span>${tot} unidades</span></div><div class="kpi"><small>Emprestados</small><b>${out}</b><span>unidades fora</span></div><div class="kpi"><small>Precisa repor</small><b style="${low ? "color:#ff8a8a" : ""}">${low}</b><span>${low ? "estoque baixo" : "tudo certo"}</span></div></div>
+    <div class="toolbar" style="margin:14px 0 8px"><input type="search" placeholder="Buscar item…" value="${esc(ui.mat.q || "")}" data-input="matQ" style="flex:1;min-width:160px"><select data-change="matCat"><option value="">Todas as categorias</option>${MAT_CATS.map((c) => `<option ${ui.mat.cat === c ? "selected" : ""}>${c}</option>`).join("")}</select></div>
+    ${l.length ? `<div class="mt-l">${l.map((m) => { const p = m.total ? Math.round(matFree(m) / m.total * 100) : 0; return `<div class="mat rise ${matLow(m) ? "low" : ""}"><div class="mat-h"><div><b>${esc(m.name)}</b> <span class="tag">${esc(m.cat || "")}</span> ${matLow(m) ? '<span class="tag bad">Repor</span>' : ""}<br><small class="muted">${m.loc ? "📍 " + esc(m.loc) : "Sem local definido"}</small></div><div class="mat-n"><b>${matFree(m)}</b><small>de ${Number(m.total || 0)} livres</small></div></div><div class="an-b"><i style="width:${Math.max(3, p)}%"></i></div>
+      ${(m.loans || []).length ? `<div class="mat-l">${m.loans.map((ln) => `<div class="mat-x"><span>👤 <b>${esc(ln.who)}</b> · ${ln.qty} un. · ${fmtDate(ln.date)}${ln.note ? " · " + esc(ln.note) : ""}</span><button class="btn btn-xs" data-action="matBack" data-id="${m.id}" data-l="${ln.id}">Devolvido</button></div>`).join("")}</div>` : ""}
+      <div class="pr-ac"><button class="btn btn-xs btn-gold" data-action="matLend" data-id="${m.id}" ${matFree(m) ? "" : "disabled"}>Entregar</button><button class="btn btn-xs" data-action="matEdit" data-id="${m.id}">Editar</button><button class="btn btn-xs btn-danger" data-action="matDel" data-id="${m.id}">Excluir</button></div></div>`; }).join("")}</div>` : `<div class="empty">${all.length ? "Nada encontrado." : "Nenhum item ainda. Toque em <b>+ Novo item</b> e cadastre as bolas, coletes e cones."}</div>`}`;
+  },
+};
+const matClean = (v) => ({ name: v.name.trim(), cat: v.cat, total: Math.max(0, Number(v.total) || 0), min: Math.max(0, Number(v.min) || 0), loc: (v.loc || "").trim(), notes: (v.notes || "").trim() });
+Actions.matNew = () => { needDir(); openForm({ title: "Novo item", fields: matFields(), onSubmit: async (v) => { await Store.save("materials", Object.assign(matClean(v), { loans: [] })); toast("Item cadastrado.", "ok"); } }); };
+Actions.matEdit = (el) => { needDir(); const m = Store.get("materials", el.dataset.id); if (m) openForm({ title: "Editar item", fields: matFields(m), onSubmit: async (v) => { const c = matClean(v); if (c.total < matLoaned(m)) throw new Error("O total não pode ser menor que o que está emprestado (" + matLoaned(m) + ")."); await Store.save("materials", Object.assign({}, m, c)); toast("Item atualizado.", "ok"); } }); };
+Actions.matDel = async (el) => { needDir(); if (await confirmDialog("Excluir este item do controle?", { ok: "Excluir" })) { await Store.remove("materials", el.dataset.id); toast("Item excluído.", "ok"); } };
+Actions.matLend = (el) => { needDir(); const m = Store.get("materials", el.dataset.id); if (!m) return; openForm({ title: "Entregar: " + m.name, intro: `<p class="small muted">Disponível: <b>${matFree(m)}</b> unidade(s).</p>`, fields: [{ name: "who", label: "Quem está levando", required: true, full: true }, { name: "qty", label: "Quantidade", type: "number", value: "1", required: true }, { name: "note", label: "Observação (opcional)", full: true }], submit: "Registrar entrega", onSubmit: async (v) => { const q = Number(v.qty) || 0; if (q < 1 || q > matFree(m)) throw new Error("Quantidade inválida. Disponível: " + matFree(m) + "."); await Store.save("materials", Object.assign({}, m, { loans: [...(m.loans || []), { id: uid(), who: v.who.trim(), qty: q, date: todayISO(), note: (v.note || "").trim() }] })); toast("Entrega registrada.", "ok"); } }); };
+Actions.matBack = async (el) => { needDir(); const m = Store.get("materials", el.dataset.id); if (!m) return; await Store.save("materials", Object.assign({}, m, { loans: (m.loans || []).filter((l) => l.id !== el.dataset.l) })); toast("Devolução registrada.", "ok"); };
+Inputs.matQ = (el) => { ui.mat.q = el.value; const p = el.selectionStart; renderView(); const n = $('[data-input="matQ"]'); if (n) { n.focus(); n.setSelectionRange(p, p); } };
+Changes.matCat = (el) => { ui.mat.cat = el.value; renderView(); };
+Actions.matPdf = () => { needDir(); downloadPdfReport("materiais-chute-de-ouro.pdf", "Controle de materiais", "Chute de Ouro FC", ["Item", "Categoria", "Total", "Emprestados", "Livres", "Onde fica", "Com quem está"], [...state.materials].sort((a, b) => String(a.name).localeCompare(String(b.name), "pt-BR")).map((m) => [m.name, m.cat, m.total, matLoaned(m), matFree(m), m.loc, (m.loans || []).map((l) => l.who + " (" + l.qty + ")").join("; ")]), { footer: "Documento interno do Chute de Ouro FC." }); };
+/* ---- relatório mensal ---- */
+ui.mr = ui.mr || { ym: todayISO().slice(0, 7) };
+function mrData(ym) {
+  const inM = (d) => String(d || "").slice(0, 7) === ym, tr = state.trainings.filter((t) => inM(t.date)), ids = new Set(tr.map((t) => t.id)), at = state.attendance.filter((a) => ids.has(a.trainingId)), pres = at.filter((a) => a.status === "presente").length;
+  const mt = state.matches.filter((m) => inM(m.date)), sc = mt.filter(hasScore), w = sc.filter((m) => Number(m.goalsFor) > Number(m.goalsAgainst)).length, d = sc.filter((m) => Number(m.goalsFor) === Number(m.goalsAgainst)).length;
+  const cx = state.treasury.filter((e) => inM(e.date)), ent = cx.filter((e) => e.type === "entrada").reduce((s, e) => s + Number(e.amount || 0), 0), sai = cx.filter((e) => e.type === "saida").reduce((s, e) => s + Number(e.amount || 0), 0);
+  return { ym, ativos: state.athletes.length, novos: state.athletes.filter((a) => inM(a.createdAt)).length, treinos: tr.length, freq: at.length ? Math.round(pres / at.length * 100) : null, jogos: mt.length, v: w, e: d, d: sc.length - w - d, gp: sc.reduce((s, m) => s + Number(m.goalsFor), 0), gc: sc.reduce((s, m) => s + Number(m.goalsAgainst), 0), eventos: state.events.filter((e) => inM(e.date)).sort((a, b) => String(a.date).localeCompare(b.date)), ent, sai, saldoMes: ent - sai, saldo: cashSum("entrada") - cashSum("saida"), repor: state.materials.filter(matLow).length };
+}
+const mrLabel = (ym) => MONTHS_FULL[Number(ym.slice(5)) - 1] + " de " + ym.slice(0, 4);
+VIEWS.mreport = {
+  render() {
+    needDir(); const ym = ui.mr.ym, d = mrData(ym), opts = []; for (let i = 0; i < 14; i++) { const t = new Date(); t.setDate(1); t.setMonth(t.getMonth() - i); opts.push(t.getFullYear() + "-" + String(t.getMonth() + 1).padStart(2, "0")); }
+    return `<div class="card gold"><div class="pr-hero"><div><h3>📑 Relatório mensal</h3><p class="muted small" style="margin-top:4px">Resumo do mês pronto para mostrar a patrocinadores e à prefeitura. Só números do clube: nenhum dado pessoal de criança.</p></div><div class="pr-btns"><select data-change="mrMonth">${opts.map((o) => `<option value="${o}" ${o === ym ? "selected" : ""}>${mrLabel(o)}</option>`).join("")}</select><button class="btn btn-gold" data-action="mrPdf">📄 Baixar PDF</button></div></div></div>
+    <div class="kpis" style="margin-top:14px"><div class="kpi"><small>Atletas</small><b>${d.ativos}</b><span>${d.novos} novo(s) no mês</span></div><div class="kpi"><small>Treinos</small><b>${d.treinos}</b><span>${d.freq === null ? "sem presença lançada" : d.freq + "% de presença"}</span></div><div class="kpi"><small>Jogos</small><b>${d.jogos}</b><span>${d.v}V ${d.e}E ${d.d}D · ${d.gp}x${d.gc} gols</span></div></div>
+    <div class="two" style="margin-top:14px"><div class="card"><h3>💰 Caixa do mês</h3><div class="an-l"><div class="an-r" style="grid-template-columns:1fr auto"><span>Entradas</span><b style="color:#7be3a0">${brl(d.ent)}</b></div><div class="an-r" style="grid-template-columns:1fr auto"><span>Saídas</span><b style="color:#ff8a8a">${brl(d.sai)}</b></div><div class="an-r" style="grid-template-columns:1fr auto"><span>Resultado do mês</span><b>${brl(d.saldoMes)}</b></div><div class="an-r" style="grid-template-columns:1fr auto"><span>Saldo atual do caixa</span><b>${brl(d.saldo)}</b></div></div></div>
+    <div class="card"><h3>📅 Eventos e reuniões</h3>${d.eventos.length ? `<div class="an-l">${d.eventos.map((e) => `<div class="an-r" style="grid-template-columns:50px 1fr"><b>${fmtDate(e.date).slice(0, 5)}</b><span>${esc(e.title)}${e.type ? " · " + esc(e.type) : ""}</span></div>`).join("")}</div>` : `<p class="muted small" style="margin-top:8px">Nenhum evento no mês.</p>`}</div></div>`;
+  },
+};
+Changes.mrMonth = (el) => { ui.mr.ym = el.value; renderView(); };
+Actions.mrPdf = async () => {
+  needDir(); const d = mrData(ui.mr.ym);
+  try {
+    toast("Gerando PDF…", "ok"); await loadScript("jspdf.umd.min.js"); await loadScript("jspdf.plugin.autotable.min.js");
+    const { jsPDF } = window.jspdf, doc = new jsPDF({ unit: "pt", format: "a4" }), W = doc.internal.pageSize.getWidth(), logo = await imgDataURL(logoLight());
+    let x = 40; if (logo) { const h = 54, w = logo.w / logo.h * h; doc.addImage(logo.url, "PNG", 40, 28, w, h); x = 40 + w + 14; }
+    doc.setFont("helvetica", "bold"); doc.setFontSize(18); doc.setTextColor(17); doc.text("Relatório mensal — " + mrLabel(d.ym), x, 52); doc.setFont("helvetica", "normal"); doc.setFontSize(9); doc.setTextColor(90); doc.text("Chute de Ouro FC · Itaitinga/CE · Gerado em " + fmtDate(todayISO()), x, 68);
+    doc.setDrawColor(212, 175, 55); doc.setLineWidth(2); doc.line(40, 92, W - 40, 92);
+    const sec = (title, rows, y) => { doc.autoTable({ startY: y, margin: { left: 40, right: 40 }, head: [[title, ""]], body: rows, styles: { fontSize: 10, cellPadding: 6 }, headStyles: { fillColor: [28, 28, 34], textColor: [245, 211, 107] }, columnStyles: { 0: { cellWidth: 260, fontStyle: "bold" }, 1: { halign: "right" } }, alternateRowStyles: { fillColor: [246, 246, 248] } }); return doc.lastAutoTable.finalY + 16; };
+    let y = sec("Atletas e treinos", [["Atletas atendidos", String(d.ativos)], ["Novos atletas no mês", String(d.novos)], ["Treinos realizados", String(d.treinos)], ["Presença média", d.freq === null ? "—" : d.freq + "%"]], 108);
+    y = sec("Jogos", [["Jogos no mês", String(d.jogos)], ["Vitórias / empates / derrotas", `${d.v} / ${d.e} / ${d.d}`], ["Gols (pró x contra)", `${d.gp} x ${d.gc}`]], y);
+    y = sec("Caixa (transparência)", [["Entradas", brl(d.ent)], ["Saídas", brl(d.sai)], ["Resultado do mês", brl(d.saldoMes)], ["Saldo atual", brl(d.saldo)]], y);
+    y = sec("Eventos e reuniões do mês", d.eventos.length ? d.eventos.map((e) => [e.title + (e.type ? " (" + e.type + ")" : ""), fmtDate(e.date)]) : [["Nenhum evento no mês", "—"]], y);
+    doc.setFontSize(8); doc.setTextColor(120); doc.text("Chute de Ouro FC — escola de futebol social e gratuita. Relatório com dados agregados; não contém dados pessoais.", 40, doc.internal.pageSize.getHeight() - 30);
+    doc.save("relatorio-" + d.ym + ".pdf"); toast("PDF baixado.", "ok");
+  } catch (e) { console.error(e); toast("Não foi possível gerar o PDF.", "err"); }
+};
+{ const mn = MENUS.diretoria; const add = (id, ic, lb, grp) => { if (mn && !mn.some((x) => x[0] === id)) mn.push([id, ic, lb]); const g = MENU_GROUPS.diretoria.find((x) => x[0] === grp); if (g && !g[2].includes(id)) g[2].push(id); }; add("meetings", "🤝", "Reuniões", "comunicacao"); add("materials", "🎽", "Materiais", "treinos"); add("mreport", "📑", "Relatório mensal", "site"); }
 /* ===================== GRÁFICOS DO CAIXA ===================== */
 VIEWS.cashCharts = {
   render() {
