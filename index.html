@@ -838,6 +838,24 @@ html.xmas.xday #xposter{display:block;position:relative;overflow:hidden;margin:4
 @keyframes xpJig{0%,100%{transform:rotate(0)}20%{transform:rotate(-8deg) scale(1.06)}45%{transform:rotate(7deg) scale(1.06)}70%{transform:rotate(-4deg)}}
 @keyframes xpPop{0%{transform:scale(.6)}60%{transform:scale(1.25)}100%{transform:scale(1)}}@keyframes xpGlow{to{filter:drop-shadow(0 3px 0 rgba(120,20,20,.9)) drop-shadow(0 0 14px rgba(246,215,122,.55))}}
 /* ===== Ano Novo (26/12 a 10/01) ===== */
+/* ===== Ano Novo: virada, faixa, glitter, metas ===== */
+#nyRib{overflow:hidden;white-space:nowrap;background:linear-gradient(90deg,#7a5d0a,#f6d77a 30%,#fff3c4 50%,#f6d77a 70%,#7a5d0a);color:#1a1405;font-weight:800;font-size:.78rem;letter-spacing:.12em;padding:7px 0;position:relative;z-index:5}.nyr-t{display:inline-block;animation:nyMq 34s linear infinite}
+@keyframes nyMq{from{transform:translateX(0)}to{transform:translateX(-33.33%)}}
+#nyGl{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:2}
+.nysp{position:fixed;width:7px;height:7px;border-radius:50%;pointer-events:none;z-index:1300;transform:translate(-50%,-50%);animation:nySp .75s ease-out forwards}
+@keyframes nySp{to{transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) scale(.2);opacity:0}}
+.ny-goals{margin:14px 0 0}.ny-goals small{display:block;margin-bottom:8px;font-size:.72rem;letter-spacing:.12em;text-transform:uppercase;color:#f6d77a;font-weight:700}.ny-goals div{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+.ny-goals button{padding:7px 11px;border-radius:99px;border:1px solid rgba(246,215,122,.5);background:rgba(255,255,255,.06);color:#fff;font:inherit;font-size:.78rem;cursor:pointer;transition:.15s}.ny-goals button:hover{background:rgba(246,215,122,.18)}.ny-goals button.on{background:linear-gradient(135deg,#f6d77a,#b8901c);color:#111;border-color:#f6d77a;font-weight:700}
+#nyShow{position:fixed;inset:0;z-index:100000;background:radial-gradient(ellipse at 50% 100%,#3a2a05,#05050a 70%);display:grid;place-items:center;animation:nyIn .6s ease-out;touch-action:manipulation}#nyShow.out{opacity:0;transition:opacity .5s}
+@keyframes nyIn{from{opacity:0}to{opacity:1}}#nyShow canvas{position:absolute;inset:0;width:100%;height:100%}
+.nys-c{position:relative;z-index:2;text-align:center;padding:20px;max-width:560px;pointer-events:none}.nys-c button{pointer-events:auto}
+.nys-c small{display:block;letter-spacing:.35em;text-transform:uppercase;color:#f6d77a;font-weight:800;font-size:.78rem;animation:nyIn 1.2s ease-out}
+.nys-c h2{margin:8px 0 14px;line-height:.95;display:grid;gap:0}.nys-c h2 span{font-size:clamp(2.2rem,11vw,4rem);font-weight:900;letter-spacing:.18em;color:#fff3c4;text-shadow:0 0 22px rgba(246,215,122,.8);animation:nyZoom 1s cubic-bezier(.2,1.4,.4,1) both}
+.nys-c h2 b{font-size:clamp(5rem,32vw,11rem);font-weight:900;background:linear-gradient(180deg,#fff3c4,#f6d77a 45%,#b8901c);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 28px rgba(246,215,122,.7));animation:nyZoom 1.2s .3s cubic-bezier(.2,1.4,.4,1) both,nyGlow 2.4s 1.5s ease-in-out infinite alternate}
+@keyframes nyZoom{from{transform:scale(.2);opacity:0}to{transform:scale(1);opacity:1}}@keyframes nyGlow{from{filter:drop-shadow(0 0 14px rgba(246,215,122,.4))}to{filter:drop-shadow(0 0 42px rgba(246,215,122,1))}}
+.nys-c p{color:rgba(255,255,255,.9);font-size:1rem;margin:0 0 18px;animation:nyIn 2s .8s ease-out both}.nys-c em{display:block;margin-top:14px;font-style:normal;font-size:.72rem;color:rgba(255,255,255,.55)}
+@media (prefers-reduced-motion:reduce){.nyr-t{animation:none}.nys-c h2 span,.nys-c h2 b{animation:none}}
+
 html.th-anonovo #themeDeco{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='66' height='22'%3E%3Cpath d='M0 0h22L11 20z' fill='%23f6d77a'/%3E%3Cpath d='M22 0h22L33 20z' fill='%23111111'/%3E%3Cpath d='M44 0h22L55 20z' fill='%23ffffff'/%3E%3C/svg%3E")}
 html.th-anonovo .theme-tag{background:linear-gradient(90deg,#c9a227,#f6d77a 50%,#fff3c4);color:#111}
 html.th-anonovo .hero-logo{animation:nyLogo 3.2s ease-in-out infinite alternate}
@@ -1603,6 +1621,36 @@ function t(){var n=new Date(),y=n.getFullYear(),Y=n.getMonth()===11?y+1:y,g=new 
 var s=Math.floor(df/1e3),D=Math.floor(s/86400);d("nyD").textContent=D;d("nyH").textContent=p(Math.floor(s%86400/3600));d("nyM").textContent=p(Math.floor(s%3600/60));d("nyS").textContent=p(s%60);d("nyTit").textContent=D===0?"É hoje à noite! 🥂":"Faltam para "+Y;
 d("nyMsg").textContent=D===0?"Prepare o brinde: a virada de "+Y+" está chegando!":D===1?"É amanhã! Já separou a roupa branca?":"Que "+Y+" seja o nosso ano de ouro. 🌟"}
 t();setInterval(function(){if(!document.hidden)t()},1000);setTimeout(function(){go()},400)})()</script>
+<script>/* Ano Novo: virada, glitter, ribbon e metas */(function(){var h=document.documentElement,qs=/[?&]virada=1/.test(location.search);if(!h.classList.contains("th-anonovo")&&!qs)return;var d=new Date(),Y=d.getMonth()===11?d.getFullYear()+1:d.getFullYear(),red=matchMedia("(prefers-reduced-motion:reduce)").matches,TG=new Date(Y,0,1).getTime(),shown=false,cols=["#f6d77a","#ffffff","#fbbf24","#38bdf8","#f472b6","#a3e635","#fb923c"];
+function app(){var a=document.getElementById("app");return a&&!a.hidden}
+/* faixa */
+if(h.classList.contains("th-anonovo")&&!document.getElementById("nyRib")){var rb=document.createElement("div");rb.id="nyRib";rb.setAttribute("aria-hidden","true");var tx="🎆 FELIZ "+Y+" &nbsp;•&nbsp; "+Y+" É DE OURO &nbsp;•&nbsp; CHUTE DE OURO FC DESEJA UM ANO DE MUITOS GOLS &nbsp;•&nbsp; ";rb.innerHTML="<div class=nyr-t>"+tx+tx+tx+"</div>";document.body.insertBefore(rb,document.body.firstChild)}
+/* glitter dourado de fundo */
+if(h.classList.contains("th-anonovo")&&!red){var gc=document.createElement("canvas");gc.id="nyGl";gc.setAttribute("aria-hidden","true");document.body.appendChild(gc);var g=gc.getContext("2d"),gw=0,gh=0,gp=[],dp=Math.min(2,devicePixelRatio||1);function gs(){gw=innerWidth;gh=innerHeight;gc.width=gw*dp;gc.height=gh*dp;g.setTransform(dp,0,0,dp,0,0)}gs();addEventListener("resize",gs);for(var i=0;i<38;i++)gp.push({x:Math.random()*gw,y:Math.random()*gh,r:1+Math.random()*2.4,v:.25+Math.random()*.7,s:Math.random()*6.3,c:Math.random()<.7?"#f6d77a":"#fff"});
+(function gf(){if(!document.hidden&&!app()){g.clearRect(0,0,gw,gh);for(var i=0;i<gp.length;i++){var p=gp[i];p.y+=p.v;p.s+=.05;p.x+=Math.sin(p.s)*.4;if(p.y>gh+6){p.y=-6;p.x=Math.random()*gw}g.globalAlpha=.35+.45*Math.abs(Math.sin(p.s*1.7));g.fillStyle=p.c;g.beginPath();g.arc(p.x,p.y,p.r,0,6.3);g.fill()}g.globalAlpha=1}requestAnimationFrame(gf)})();
+/* toque em qualquer lugar solta faíscas */
+document.addEventListener("pointerdown",function(e){if(app()||e.target.closest("a,button,input,textarea,select,label,#nyShow,.nyc,.modal"))return;spark(e.clientX,e.clientY)},{passive:true});
+function spark(x,y){var n=14;for(var i=0;i<n;i++){var s=document.createElement("i");s.className="nysp";var a=Math.PI*2*i/n,r=26+Math.random()*34;s.style.left=x+"px";s.style.top=y+"px";s.style.setProperty("--dx",Math.cos(a)*r+"px");s.style.setProperty("--dy",Math.sin(a)*r+"px");s.style.background=cols[i%cols.length];document.body.appendChild(s);setTimeout(function(el){el.remove()},800,s)}}}
+/* metas do ano */
+var box=document.querySelector(".nyc-btns");if(box&&!document.getElementById("nyGoals")){var gl=document.createElement("div");gl.id="nyGoals";gl.className="ny-goals";gl.innerHTML="<small>Qual é a sua meta para "+Y+"?</small><div>"+[["⚽","Mais gols"],["🏆","Ser campeão"],["💪","Não faltar aos treinos"],["📚","Ir bem na escola"],["🤝","Trazer um amigo"],["🌟","Ser destaque"]].map(function(x){return"<button type=button data-g='"+x[0]+" "+x[1]+"'>"+x[0]+" "+x[1]+"</button>"}).join("")+"</div>";box.parentNode.insertBefore(gl,box.nextSibling);gl.addEventListener("click",function(e){var b=e.target.closest("button");if(!b)return;b.classList.toggle("on");var el=document.createElement("div");el.className="ny-wish";el.innerHTML="<span>🌟</span><b>Meta "+Y+": "+b.dataset.g.replace(/</g,"")+"</b>";document.body.appendChild(el);el.addEventListener("animationend",function(){el.remove()});var f=document.getElementById("nyFire");if(f)f.click()})}
+/* show da virada */
+function show(){if(shown||app())return;shown=true;try{localStorage.setItem("cdo_ny_"+Y,"1")}catch(e){}var o=document.createElement("div");o.id="nyShow";o.innerHTML="<canvas></canvas><div class=nys-c><small>✨ É meia-noite ✨</small><h2><span>FELIZ</span><b>"+Y+"</b></h2><p>Que seja um ano de ouro: muitos gols, saúde e união para toda a família Chute de Ouro!</p><button type=button class='btn btn-gold' id=nysGo>⚽ Entrar no site</button><em>Toque na tela para soltar mais fogos</em></div>";document.body.appendChild(o);document.body.style.overflow="hidden";var c=o.querySelector("canvas"),x=c.getContext("2d"),W=0,H=0,dp=Math.min(2,devicePixelRatio||1),ps=[],rk=[],cf=[],run=true,t0=performance.now(),lt=0;
+function rs(){W=innerWidth;H=innerHeight;c.width=W*dp;c.height=H*dp;x.setTransform(dp,0,0,dp,0,0)}rs();addEventListener("resize",rs);
+function bu(px,py){var a=cols[Math.random()*7|0],b=cols[Math.random()*7|0],n=70,big=Math.random()<.3;for(var i=0;i<n;i++){var an=Math.PI*2*i/n,v=(big?2.4:1.6)+Math.random()*2.2;ps.push({x:px,y:py,vx:Math.cos(an)*v,vy:Math.sin(an)*v,l:1,c:i%3?a:b})}}
+function la(px,ty){rk.push({x:px,y:H,ty:ty!=null?ty:H*(.1+Math.random()*.4),vy:-9-Math.random()*3})}
+for(var i=0;i<(red?0:90);i++)cf.push({x:Math.random()*innerWidth,y:-Math.random()*innerHeight,w:4+Math.random()*5,v:1.2+Math.random()*2.2,s:Math.random()*6.3,c:cols[i%7]});
+function fr(t){if(!run)return;x.globalCompositeOperation="destination-out";x.fillStyle="rgba(0,0,0,.22)";x.fillRect(0,0,W,H);x.globalCompositeOperation="lighter";
+for(var i=rk.length-1;i>=0;i--){var r=rk[i];r.y+=r.vy;x.fillStyle="#fff";x.fillRect(r.x-1.5,r.y,3,9);if(r.y<=r.ty){bu(r.x,r.y);rk.splice(i,1)}}
+for(var j=ps.length-1;j>=0;j--){var q=ps[j];q.x+=q.vx;q.y+=q.vy;q.vy+=.045;q.vx*=.988;q.l-=.012;if(q.l<=0){ps.splice(j,1);continue}x.globalAlpha=q.l;x.fillStyle=q.c;x.beginPath();x.arc(q.x,q.y,2.2,0,6.3);x.fill()}
+x.globalCompositeOperation="source-over";for(var k=0;k<cf.length;k++){var f=cf[k];f.y+=f.v;f.s+=.06;f.x+=Math.sin(f.s)*1.1;if(f.y>H+10){f.y=-10;f.x=Math.random()*W}x.globalAlpha=.9;x.fillStyle=f.c;x.fillRect(f.x,f.y,f.w,f.w*.5)}x.globalAlpha=1;
+var iv=(t-t0<9000)?260:900;if(!red&&t-lt>iv){lt=t;la(W*(.08+Math.random()*.84))}requestAnimationFrame(fr)}
+if(red){for(var z=0;z<5;z++)bu(W*(.15+z*.18),H*.3)}requestAnimationFrame(fr);
+o.addEventListener("pointerdown",function(e){if(e.target.closest("button"))return;la(e.clientX,Math.max(40,e.clientY));la(e.clientX+30,Math.max(40,e.clientY-40))});
+document.getElementById("nysGo").addEventListener("click",function(){run=false;o.classList.add("out");document.body.style.overflow="";setTimeout(function(){o.remove()},500)})}
+window.cdoVirada=show;
+function chk(){var n=Date.now();if(shown)return;if(n>=TG&&n<TG+864e5*10&&!app()){if(!(function(){try{return localStorage.getItem("cdo_ny_"+Y)}catch(e){return 1}})())show()}}
+if(qs)setTimeout(show,600);
+setInterval(function(){if(document.hidden)return;var n=Date.now();if(n>=TG&&n-TG<5e3)show();else chk()},1000);setTimeout(chk,1500)})()</script>
 <div class="recess" id="recess" aria-live="polite"><div class="rcx">
   <div class="rcx-top"><span class="rcx-badge" id="rcBadge">⏸️ Recesso de fim de ano</span><h3>Voltamos dia <b>11 de janeiro</b></h3><p>Diretoria e comissão técnica em recesso. Toque em um dia para ver o aviso.</p></div>
   <div class="rcx-cd" aria-label="Tempo para o retorno"><div><b id="rcD">0</b><span>dias</span></div><div><b id="rcH">00</b><span>horas</span></div><div><b id="rcM">00</b><span>min</span></div></div>
