@@ -839,7 +839,7 @@ html.xmas.xday #xposter{display:block;position:relative;overflow:hidden;margin:4
 @keyframes xpPop{0%{transform:scale(.6)}60%{transform:scale(1.25)}100%{transform:scale(1)}}@keyframes xpGlow{to{filter:drop-shadow(0 3px 0 rgba(120,20,20,.9)) drop-shadow(0 0 14px rgba(246,215,122,.55))}}
 /* ===== Ano Novo (26/12 a 10/01) ===== */
 /* ===== Ano Novo: virada, faixa, glitter, metas ===== */
-#nyRib{overflow:hidden;white-space:nowrap;background:linear-gradient(90deg,#7a5d0a,#f6d77a 30%,#fff3c4 50%,#f6d77a 70%,#7a5d0a);color:#1a1405;font-weight:800;font-size:.78rem;letter-spacing:.12em;padding:7px 0;position:relative;z-index:5}.nyr-t{display:inline-block;animation:nyMq 34s linear infinite}
+#nyRib{overflow:hidden;white-space:nowrap;height:34px;min-height:0;line-height:20px;box-sizing:border-box;background:linear-gradient(90deg,#7a5d0a,#f6d77a 30%,#fff3c4 50%,#f6d77a 70%,#7a5d0a);color:#1a1405;font-weight:800;font-size:.78rem;letter-spacing:.12em;padding:7px 0;position:relative;z-index:5}.nyr-t{display:inline-block;animation:nyMq 34s linear infinite}
 @keyframes nyMq{from{transform:translateX(0)}to{transform:translateX(-33.33%)}}
 #nyGl{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:2}
 .nysp{position:fixed;width:7px;height:7px;border-radius:50%;pointer-events:none;z-index:1300;transform:translate(-50%,-50%);animation:nySp .75s ease-out forwards}
@@ -1356,6 +1356,16 @@ html.ps-open{overflow:hidden}
 .psp-h{margin:20px 0 10px;color:#f6d77a}.psp-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:10px}.psp-s{display:grid;gap:3px;justify-items:center;text-align:center;padding:10px 6px;border-radius:14px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08)}.psp-s b{font-size:.78rem;line-height:1.2}.psp-s small{color:var(--muted);font-size:.68rem}
 .psp-ring{width:64px;height:64px;border-radius:50%;display:grid;place-items:center;font-size:30px;border:3px double #f6d77a;background:radial-gradient(circle,rgba(246,215,122,.2),rgba(246,215,122,.04));transform:rotate(-8deg);box-shadow:0 0 14px rgba(246,215,122,.25)}.psp-s.lock{opacity:.45}.psp-s.lock .psp-ring{border-color:#666;box-shadow:none;background:none;filter:grayscale(1)}.psp-s.new .psp-ring{animation:pspStamp .7s cubic-bezier(.2,1.6,.4,1) both}@keyframes pspStamp{from{transform:scale(2.2) rotate(-30deg);opacity:0}to{transform:rotate(-8deg);opacity:1}}.psp-s.new:after{content:"NOVO";font-size:.6rem;font-weight:900;color:#111;background:#f6d77a;border-radius:6px;padding:1px 6px}
 .psp-ic{display:flex;flex-wrap:wrap;gap:6px}.psp-ic .pe-f{font-size:1.3rem;padding:6px 12px}.psp-pick{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:6px}.psp-p{display:flex;gap:10px;align-items:center;padding:9px 12px;border-radius:12px;border:1px solid rgba(255,255,255,.08);background:rgba(255,255,255,.03);cursor:pointer}.psp-p.on{border-color:#f6d77a;background:rgba(246,215,122,.1)}.psp-p input{width:20px;height:20px;accent-color:#d4af37}.psp-p small{display:block;color:var(--muted)}
+/* mascote */
+#mascot{position:fixed;left:10px;bottom:12px;z-index:745;display:flex;flex-direction:column;align-items:flex-start;gap:8px;max-width:min(78vw,300px)}#mascot[hidden]{display:none}
+html.xmas #mascot,html.th-anonovo #mascot{bottom:80px}
+body:has(#app:not([hidden])) #mascot,html.ps-open #mascot{display:none!important}
+.mc-av{width:62px;height:62px;border-radius:50%;border:2px solid #f6d77a;background:radial-gradient(circle at 30% 25%,#3a2a05,#0b0b12);display:grid;place-items:center;cursor:pointer;padding:0;box-shadow:0 6px 18px rgba(0,0,0,.55),0 0 18px rgba(246,215,122,.4);animation:sBob 2.6s ease-in-out infinite;-webkit-tap-highlight-color:transparent}.mc-av img{width:44px;height:44px;object-fit:contain}.mc-av.jump{animation:mcJ .5s ease-out}
+@keyframes mcJ{30%{transform:translateY(-16px) scale(1.12)}60%{transform:translateY(0) scale(.95)}}
+.mc-bub{position:relative;padding:12px 14px 10px;border-radius:16px 16px 16px 4px;background:#0d0d11;border:1px solid #f6d77a;box-shadow:0 10px 30px rgba(0,0,0,.6);color:#fff}.mc-bub[hidden]{display:none}.mc-bub.in{animation:mcIn .35s cubic-bezier(.2,1.4,.4,1)}@keyframes mcIn{from{transform:scale(.6) translateY(10px);opacity:0;transform-origin:left bottom}to{transform:none;opacity:1}}
+.mc-bub p{margin:0 14px 8px 0;font-size:.86rem;line-height:1.35;min-height:2.4em}.mc-b{display:flex;gap:6px;flex-wrap:wrap}.mc-x{position:absolute;top:4px;right:6px;background:none;border:0;color:rgba(255,255,255,.6);cursor:pointer;font-size:14px}
+.mc-fx{position:fixed;bottom:-30px;z-index:100001;font-size:28px;pointer-events:none;animation:mcUp 2.2s ease-out forwards}@keyframes mcUp{to{transform:translateY(-110vh) rotate(360deg);opacity:0}}
+@media (prefers-reduced-motion:reduce){.mc-av{animation:none}}
 /* eleição */
 .el-t{margin:0 0 10px;font-size:1.25rem}
 .el-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px}
@@ -1648,7 +1658,7 @@ t();setInterval(function(){if(!document.hidden)t()},1000);setTimeout(function(){
 <script>/* Ano Novo: virada, glitter, ribbon e metas */(function(){var h=document.documentElement,qs=/[?&]virada=1/.test(location.search);if(!h.classList.contains("th-anonovo")&&!qs)return;var d=new Date(),Y=d.getMonth()===11?d.getFullYear()+1:d.getFullYear(),red=matchMedia("(prefers-reduced-motion:reduce)").matches,TG=new Date(Y,0,1).getTime(),shown=false,cols=["#f6d77a","#ffffff","#fbbf24","#38bdf8","#f472b6","#a3e635","#fb923c"];
 function app(){var a=document.getElementById("app");return a&&!a.hidden}
 /* faixa */
-if(h.classList.contains("th-anonovo")&&!document.getElementById("nyRib")){var rb=document.createElement("div");rb.id="nyRib";rb.setAttribute("aria-hidden","true");var tx="🎆 FELIZ "+Y+" &nbsp;•&nbsp; "+Y+" É DE OURO &nbsp;•&nbsp; CHUTE DE OURO FC DESEJA UM ANO DE MUITOS GOLS &nbsp;•&nbsp; ";rb.innerHTML="<div class=nyr-t>"+tx+tx+tx+"</div>";document.body.insertBefore(rb,document.body.firstChild)}
+if(false){var rb=document.createElement("div");rb.id="nyRib";rb.setAttribute("aria-hidden","true");var tx="🎆 FELIZ "+Y+" &nbsp;•&nbsp; "+Y+" É DE OURO &nbsp;•&nbsp; CHUTE DE OURO FC DESEJA UM ANO DE MUITOS GOLS &nbsp;•&nbsp; ";rb.innerHTML="<div class=nyr-t>"+tx+tx+tx+"</div>";var hs=document.getElementById("inicio");if(hs&&hs.parentNode)hs.parentNode.insertBefore(rb,hs.nextSibling);else document.body.insertBefore(rb,document.body.firstChild)}
 /* glitter dourado de fundo */
 if(h.classList.contains("th-anonovo")&&!red){var gc=document.createElement("canvas");gc.id="nyGl";gc.setAttribute("aria-hidden","true");document.body.appendChild(gc);var g=gc.getContext("2d"),gw=0,gh=0,gp=[],dp=Math.min(2,devicePixelRatio||1);function gs(){gw=innerWidth;gh=innerHeight;gc.width=gw*dp;gc.height=gh*dp;g.setTransform(dp,0,0,dp,0,0)}gs();addEventListener("resize",gs);for(var i=0;i<38;i++)gp.push({x:Math.random()*gw,y:Math.random()*gh,r:1+Math.random()*2.4,v:.25+Math.random()*.7,s:Math.random()*6.3,c:Math.random()<.7?"#f6d77a":"#fff"});
 (function gf(){if(!document.hidden&&!app()){g.clearRect(0,0,gw,gh);for(var i=0;i<gp.length;i++){var p=gp[i];p.y+=p.v;p.s+=.05;p.x+=Math.sin(p.s)*.4;if(p.y>gh+6){p.y=-6;p.x=Math.random()*gw}g.globalAlpha=.35+.45*Math.abs(Math.sin(p.s*1.7));g.fillStyle=p.c;g.beginPath();g.arc(p.x,p.y,p.r,0,6.3);g.fill()}g.globalAlpha=1}requestAnimationFrame(gf)})();
@@ -11211,6 +11221,52 @@ Actions.pspUndo = () => { needStaff(); const a = Store.get("athletes", ui.psp.id
 { const add = (r, ent, after) => { const mn = MENUS[r]; if (!mn) return; if (!mn.some((x) => x[0] === ent[0])) { const i = mn.findIndex((x) => x[0] === after); mn.splice(i < 0 ? mn.length : i + 1, 0, ent); } const g = (MENU_GROUPS[r] || []).find((x) => x[0] === "atleta"); if (g && !g[2].includes(ent[0])) g[2].push(ent[0]); };
   ["diretoria", "comissao", "atleta", "responsavel"].forEach((r) => add(r, ["passport", "🛂", "Passaporte do atleta"], "achievements"));
   { const mn = MENUS.diretoria; if (mn && !mn.some((x) => x[0] === "telao")) mn.push(["telao", "📺", "Telão de eventos"]); const g = (MENU_GROUPS.diretoria || []).find((x) => x[0] === "comunicacao"); if (g && !g[2].includes("telao")) g[2].push("telao"); } }
+/* ===================== MASCOTE DO CLUBE ===================== */
+const mcCfg = () => Object.assign({ on: true, name: "Ouro", tips: [] }, S().mascotCfg || {});
+const mcSections = { bases: "Aqui estão as nossas bases de treino! Veja o local mais perto de você. 📍", peneira: "Quer jogar no Chute de Ouro? Veja se tem peneira aberta e inscreva o atleta! 🧢", loja: "Esse é o uniforme! É o único item pago do clube, e dá para pagar por Pix. 👕", apoiadores: "Quem apoia ajuda um sonho a crescer. Obrigado por passar por aqui! 💛", patrocinadores: "Essas empresas acreditam nos nossos atletas. Que tal a sua marca aqui? 🏢", voluntarios: "Quer ajudar em eventos e jogos? Faça o cadastro de voluntário! 🙋", numeros: "Olha só os números do clube. Cada um deles é uma criança no campo! ⚽", impacto: "Esse é o impacto do nosso trabalho na comunidade. 🌟", caixa: "Aqui o caixa é aberto: dá para ver cada real que entra e sai. 🔎", torneios: "Tem torneio rolando! Vem torcer com a gente. 🏆", historia: "Essa é a nossa história: nasceu pequena e cresceu com a força da comunidade! 🦁", ingressos: "Garanta o seu ingresso e venha torcer! 🎟️" };
+function mcTips() {
+  const c = mcCfg(), t = todayISO(), h = new Date().getHours(), out = [], nm = c.name, add = (x, w = 1) => { for (let i = 0; i < w; i++) out.push(x); };
+  add(`${h < 12 ? "Bom dia" : h < 18 ? "Boa tarde" : "Boa noite"}! Eu sou o ${nm}, o leão do Chute de Ouro. 🦁`);
+  try { const o = planCfg().rules.length ? occurrences(t, t) : []; if (o.length) add(`Hoje tem treino${o[0].time ? " às " + o[0].time : ""} na base ${baseShort(o[0].base)}! Traga chuteira, caneleira e água. ⚽`, 3); } catch (e) { }
+  const ev = state.events.filter((e) => !e.draft && String(e.date) >= t && String(e.date) <= isoAdd(t, 14)).sort((a, b) => String(a.date).localeCompare(String(b.date)))[0]; if (ev) add(`Anote na agenda: ${ev.title} no dia ${fmtDate(ev.date).slice(0, 5)}${ev.time ? " às " + ev.time : ""}! 📅`, 3);
+  const m = state.matches.filter(hasScore).sort((a, b) => String(b.date).localeCompare(String(a.date)))[0]; if (m && m.date >= isoAdd(t, -20)) { const o = outcome(m)[0]; add(o === "Vitória" ? `Vencemos o ${m.opponent} por ${m.goalsFor} a ${m.goalsAgainst}! Que time! 🔥` : o === "Empate" ? `Empatamos com o ${m.opponent} em ${m.goalsFor} a ${m.goalsAgainst}. Foi jogo duro! 💪` : `Perdemos para o ${m.opponent} por ${m.goalsFor} a ${m.goalsAgainst}, mas aprendemos muito. Bora treinar! 💛`, 2); }
+  try { const p = pnList().filter(pnOpen)[0]; if (p) add(`Tem peneira aberta: ${p.title}${p.date ? " em " + fmtDate(p.date).slice(0, 5) : ""}! Corre e faz a inscrição. 🧢`, 3); } catch (e) { }
+  const th = window.CDO_THEME; if (th === "anonovo") add(`Feliz ${new Date().getMonth() === 11 ? new Date().getFullYear() + 1 : new Date().getFullYear()}! Que seja um ano de ouro para todos nós! 🎆`, 2); if (th === "natal") add("Feliz Natal! Que o Papai Noel traga muitos gols! 🎄", 2);
+  ["O Chute de Ouro é uma escola social de futebol, e a participação é gratuita! 💛", "Aqui todo mundo joga: o importante é aprender, crescer e fazer amigos. 🤝", "Sabia que dá para ver o caixa do clube aqui no site? Transparência é a nossa marca! 🔎", "Fique de olho: toda semana tem novidade por aqui. 👀", "Quer apoiar o clube? Uma ajudinha por Pix já faz a diferença! 💛"].forEach((x) => add(x));
+  c.tips.forEach((x) => add(x, 3)); return out;
+}
+(function () {
+  if (document.getElementById("mascot") || !document.getElementById("inicio")) return;
+  const w = document.createElement("div"); w.id = "mascot"; w.hidden = true;
+  w.innerHTML = `<div class="mc-bub" id="mcBub" hidden><button type="button" class="mc-x" data-action="mcHide" aria-label="Esconder o mascote">✕</button><p id="mcTxt"></p><div class="mc-b"><button type="button" class="btn btn-xs" data-action="mcNext">Outra dica</button><button type="button" class="btn btn-xs btn-gold" data-action="mcAsk">💬 Tirar dúvida</button></div></div><button type="button" class="mc-av" id="mcAv" data-action="mcTap" aria-label="Mascote do clube"><img src="logo-dark.png" alt="" width="52" height="52"></button>`;
+  document.body.appendChild(w); const red = matchMedia("(prefers-reduced-motion:reduce)").matches; let idx = Math.floor(Math.random() * 7), tm = 0, ty = 0, taps = 0, lastTap = 0, off = false;
+  try { off = localStorage.getItem("cdo_mc_off") === new Date().toDateString(); } catch (e) { }
+  const bub = () => document.getElementById("mcBub"), txt = () => document.getElementById("mcTxt");
+  function say(s, hold) { if (document.getElementById("app") && !document.getElementById("app").hidden) return; const b = bub(); b.hidden = false; b.classList.remove("in"); void b.offsetWidth; b.classList.add("in"); clearInterval(ty); const el = txt(); if (red) el.textContent = s; else { el.textContent = ""; let i = 0; ty = setInterval(() => { el.textContent = s.slice(0, ++i); if (i >= s.length) clearInterval(ty); }, 18); } clearTimeout(tm); tm = setTimeout(() => { b.hidden = true; }, hold || 9000 + s.length * 40); }
+  const next = () => { const l = mcTips(); idx = (idx + 1) % l.length; return l[idx % l.length]; };
+  Actions.mcNext = () => say(next(), 14000); Actions.mcAsk = () => { bub().hidden = true; Actions.botOpen(); };
+  Actions.mcHide = () => { bub().hidden = true; clearTimeout(tm); w.hidden = true; try { localStorage.setItem("cdo_mc_off", new Date().toDateString()); } catch (e) { } toast("Mascote escondido por hoje.", "ok"); };
+  Actions.mcTap = () => { const n = Date.now(); taps = n - lastTap < 700 ? taps + 1 : 1; lastTap = n; const av = document.getElementById("mcAv"); av.classList.remove("jump"); void av.offsetWidth; av.classList.add("jump"); if (taps >= 5) { taps = 0; say("ROOOOAAAR! 🦁⚽ Você me achou no modo gol!", 6000); const e = ["⚽", "🏆", "⭐", "💛"]; for (let i = 0; i < 18; i++) { const s = document.createElement("span"); s.className = "mc-fx"; s.textContent = e[i % 4]; s.style.left = (10 + Math.random() * 80) + "vw"; s.style.animationDelay = Math.random() * .6 + "s"; document.body.appendChild(s); setTimeout(() => s.remove(), 2600); } return; } const b = bub(); if (b.hidden) say(next(), 12000); else b.hidden = true; };
+  const cfg = () => mcCfg().on !== false && !off;
+  function refresh() { w.hidden = !cfg(); }
+  setTimeout(() => { refresh(); if (!w.hidden) setTimeout(() => say(mcTips()[0], 8000), 2500); }, 3500);
+  setInterval(() => { refresh(); if (!w.hidden && !document.hidden && bub().hidden && !document.documentElement.classList.contains("ps-open") && Math.random() < .5) say(next()); }, 40000);
+  if ("IntersectionObserver" in window) { const seen = {}; const io = new IntersectionObserver((es) => es.forEach((e) => { if (!e.isIntersecting || seen[e.target.id] || w.hidden || !bub().hidden) return; seen[e.target.id] = 1; say(mcSections[e.target.id], 9000); }), { threshold: .55 }); Object.keys(mcSections).forEach((id) => { const s = document.getElementById(id); if (s) io.observe(s); }); }
+})();
+VIEWS.mascot = {
+  render() {
+    needDir(); const c = mcCfg();
+    return `<div class="card gold"><div class="pr-hero"><div><h3>🦁 Mascote do site</h3><p class="muted small" style="margin-top:4px">O mascote aparece no canto do site público, solta dicas sozinho (treino de hoje, próximo evento, último resultado, peneira aberta), comenta as seções e leva o visitante ao assistente de dúvidas.</p></div></div></div>
+    <div class="card" style="margin-top:14px"><label class="tvc-i"><input type="checkbox" data-change="mcOn" ${c.on !== false ? "checked" : ""}> <b>Mostrar o mascote no site</b></label>
+    <div class="field full" style="margin-top:12px"><label>Nome do mascote</label><input type="text" maxlength="20" value="${esc(c.name)}" data-change="mcName"></div>
+    <div class="field full"><label>Dicas suas (uma por linha, aparecem com mais frequência)</label><textarea rows="5" maxlength="900" data-change="mcTips" placeholder="Domingo tem festival na Areninha, vem com a família!\nTraga um amigo para treinar com a gente!">${esc(c.tips.join("\n"))}</textarea></div>
+    <p class="small muted">Quem fechar o mascote no site não o vê de novo no mesmo dia. As dicas automáticas usam os dados que já estão no site.</p></div>`;
+  },
+};
+Changes.mcOn = async (el) => { needDir(); await Store.save("settings", { mascotCfg: Object.assign({}, mcCfg(), { on: el.checked }) }); toast("Salvo.", "ok"); };
+Changes.mcName = async (el) => { needDir(); await Store.save("settings", { mascotCfg: Object.assign({}, mcCfg(), { name: el.value.trim().slice(0, 20) || "Ouro" }) }); toast("Salvo.", "ok"); };
+Changes.mcTips = async (el) => { needDir(); await Store.save("settings", { mascotCfg: Object.assign({}, mcCfg(), { tips: el.value.split("\n").map((x) => x.trim().slice(0, 140)).filter(Boolean).slice(0, 15) }) }); toast("Dicas salvas.", "ok"); };
+{ const mn = MENUS.diretoria; if (mn && !mn.some((x) => x[0] === "mascot")) mn.push(["mascot", "🦁", "Mascote do site"]); const g = (MENU_GROUPS.diretoria || []).find((x) => x[0] === "site"); if (g && !g[2].includes("mascot")) g[2].push("mascot"); }
 /* ===================== GRÁFICOS DO CAIXA ===================== */
 VIEWS.cashCharts = {
   render() {
