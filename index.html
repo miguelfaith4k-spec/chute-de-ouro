@@ -1299,6 +1299,12 @@ html.ps-open{overflow:hidden}
 .exs-ok{width:84px;height:84px;border-radius:50%;display:grid;place-items:center;font-size:2.8rem;color:#111;background:linear-gradient(135deg,#f6d77a,#b8901c);box-shadow:0 0 40px rgba(246,215,122,.5);animation:psPop .7s both}
 .exs-load{width:42px;height:42px;border-radius:50%;border:4px solid rgba(246,215,122,.25);border-top-color:#f6d77a;animation:exSpin 1s linear infinite}@keyframes exSpin{to{transform:rotate(360deg)}}
 .exsch{padding:12px;border-radius:14px;border:1px dashed rgba(246,215,122,.4);background:rgba(246,215,122,.05);display:grid;gap:8px}.exsch-g{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}.exsch input{width:100%;border-radius:10px;border:1px solid rgba(255,255,255,.14);background:rgba(0,0,0,.35);color:#fff;padding:9px;font:inherit;color-scheme:dark}.exs-cd{font-size:clamp(2rem,10vw,3.4rem);font-weight:800;font-variant-numeric:tabular-nums;background:linear-gradient(180deg,#fff3c4,#d4af37);-webkit-background-clip:text;background-clip:text;color:transparent}.exs-dl{margin-left:10px;color:#f6d77a;font-weight:700}.exs-dl.warn{color:#ff8a8a;animation:exBl 1s infinite}@keyframes exBl{50%{opacity:.5}}
+.pdc{display:grid;grid-template-columns:54px 1fr auto;gap:12px;align-items:center;padding:10px 12px;border-radius:14px;border:1px solid rgba(255,255,255,.08);background:rgba(255,255,255,.03)}.pdc.in{border-color:rgba(246,215,122,.4)}
+.pdc-n{display:grid;place-items:center;height:48px;border-radius:12px;background:rgba(255,255,255,.06);font-size:1.4rem;font-weight:800;color:var(--muted)}.pdc.in .pdc-n{background:linear-gradient(135deg,#f6d77a,#b8901c);color:#111}
+.pdc-t{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}.pdc-a{display:flex;gap:6px}
+.pd-sk{display:grid;gap:4px}.pd-sk label{display:flex;justify-content:space-between;font-weight:600}.pd-sk b{color:#f6d77a}.pd-sk input[type=range]{width:100%;accent-color:#d4af37;height:30px}
+.pd-avg{text-align:center;padding:10px;border-radius:12px;background:rgba(246,215,122,.1);border:1px solid rgba(246,215,122,.35)}.pd-avg b{font-size:1.8rem;color:#f6d77a;margin-left:8px}
+@media (max-width:480px){.pdc{grid-template-columns:46px 1fr}.pdc-a{grid-column:1/3;justify-content:flex-end}}
 /* eleição */
 .el-t{margin:0 0 10px;font-size:1.25rem}
 .el-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px}
@@ -4273,7 +4279,7 @@ const SUPABASE_CDN = "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm"
 const ROLE_LABEL = { diretoria: "Diretoria", comissao: "Comissão Técnica", responsavel: "Responsável", atleta: "Atleta" };
 const STATUS_LABEL = { ativo: "Ativo", pendente: "Pendente", bloqueado: "Bloqueado" };
 const PUBLIC_COLS = ["bases", "announcements", "gallery", "sponsors", "events", "matches", "treasury", "team"];
-const PRIVATE_COLS = ["athletes", "trainings", "attendance", "evaluations", "lineups", "reports", "contacts", "punishments", "rsvps", "credentials", "notices", "consents", "raffles", "achievements", "uniforms", "bulletins", "breads", "contributions", "signups", "schoolcards", "materials", "minutes", "exams", "exam_subs", "users"];
+const PRIVATE_COLS = ["athletes", "trainings", "attendance", "evaluations", "lineups", "reports", "contacts", "punishments", "rsvps", "credentials", "notices", "consents", "raffles", "achievements", "uniforms", "bulletins", "breads", "contributions", "signups", "schoolcards", "materials", "minutes", "exams", "exam_subs", "pn_aval", "users"];
 const ALL_COLS = [...PUBLIC_COLS, ...PRIVATE_COLS];
 const FALLBACK_LOGO = "logo-dark.png";
 
@@ -4399,7 +4405,7 @@ function defaultState() {
     v: 1, settings: clone(DEFAULT_SETTINGS), bases: clone(DEFAULT_BASES),
     announcements: [{ id: "boas-vindas", title: "Inscrições recebidas!", body: "Obrigado às famílias que inscreveram seus atletas. Em breve divulgaremos o cronograma de treinos de cada base.", date: todayISO(), pinned: true }],
     gallery: [], sponsors: [], events: [], athletes: [], trainings: [], attendance: [], evaluations: [],
-    lineups: [], reports: [], contacts: [], punishments: [], rsvps: [], credentials: [], notices: [], consents: [], raffles: [], achievements: [], uniforms: [], treasury: [], team: [], bulletins: [], breads: [], contributions: [], signups: [], schoolcards: [], materials: [], minutes: [], exams: [], exam_subs: [], matches: [], users: [],
+    lineups: [], reports: [], contacts: [], punishments: [], rsvps: [], credentials: [], notices: [], consents: [], raffles: [], achievements: [], uniforms: [], treasury: [], team: [], bulletins: [], breads: [], contributions: [], signups: [], schoolcards: [], materials: [], minutes: [], exams: [], exam_subs: [], pn_aval: [], matches: [], users: [],
     pendingVerifications: {}, outbox: [], session: null, me: null,
   };
 }
@@ -10846,6 +10852,76 @@ setInterval(() => { if (ui.view === "exams" && !ui.exm.open && !document.querySe
 Actions.exoReload = () => { ui.exo = null; renderView(); };
 { const mn = MENUS.diretoria; if (mn && !mn.some((x) => x[0] === "exams")) mn.push(["exams", "🎓", "Provas"]); const g = MENU_GROUPS.diretoria.find((x) => x[0] === "atleta"); if (g && !g[2].includes("exams")) g[2].push("exams"); ["atleta", "responsavel"].forEach((r) => { if (MENUS[r] && !MENUS[r].some((x) => x[0] === "examsOpen")) MENUS[r].push(["examsOpen", "🎓", "Provas"]); }); }
 { const m = /[?&]prova=([\w-]{3,64})/.exec(location.search); if (m) { const go = () => setTimeout(() => Actions.exPlay({ dataset: { id: m[1] } }), 400); document.readyState === "loading" ? document.addEventListener("DOMContentLoaded", go) : go(); } }
+/* ===================== DIA DA PENEIRA (ficha digital) ===================== */
+const PD_SK = [["passe", "Passe"], ["drible", "Drible"], ["chute", "Finalização"], ["velocidade", "Velocidade"], ["atitude", "Atitude e postura"]];
+const PD_DEC = { aprovado: ["Aprovado", "ok", "aprovado"], espera: ["Lista de espera", "warn", "espera"], recusado: ["Não selecionado", "bad", "recusado"] };
+ui.pd = ui.pd || { pn: "", list: null, q: "", f: "todos", err: "" };
+const pdAval = (id) => state.pn_aval.find((a) => a.id === id) || null;
+const pdAvg = (a) => { const v = PD_SK.map((k) => Number(((a || {}).scores || {})[k[0]])).filter((n) => n > 0); return v.length ? v.reduce((x, y) => x + y, 0) / v.length : null; };
+const pdFmt = (n) => (n === null ? "—" : n.toFixed(1).replace(".", ","));
+function pdRows() {
+  const pn = ui.pd.pn, base = (ui.pd.list || []).filter((x) => x.peneira === pn).map((x) => ({ id: x.id, nome: x.nome, nasc: x.nasc, pos: x.pos, tel: x.tel, resp: x.resp, insc: x }));
+  const walks = state.pn_aval.filter((a) => a.pn === pn && a.walk).map((a) => ({ id: a.id, nome: a.nome, nasc: a.nasc, pos: a.pos, walk: true }));
+  return [...base, ...walks].map((r) => Object.assign(r, { a: pdAval(r.id) })).sort((x, y) => (x.a && x.a.num ? x.a.num : 9999) - (y.a && y.a.num ? y.a.num : 9999) || norm(x.nome).localeCompare(norm(y.nome)));
+}
+async function pdLoad() {
+  const u = ui.pd; u.err = ""; try { u.list = await igRpc(Auth.isDir() ? "peneira_listar" : "peneira_listar_equipe"); if (Auth.isDir()) u.list = u.list.map((x) => x); await Cloud.pull(["pn_aval"]); } catch (e) { u.list = u.list || []; u.err = e.message || "Não foi possível carregar as inscrições."; } if (ui.view === "pnday") renderView();
+}
+VIEWS.pnday = {
+  render() {
+    needStaff(); const u = ui.pd, cfg = pnList();
+    if (!u.pn || !cfg.some((p) => p.id === u.pn)) u.pn = ((cfg.find((p) => p.date === todayISO()) || cfg.find((p) => !p.date || p.date >= todayISO()) || cfg[0]) || {}).id || "";
+    if (u.list === null) { u.list = []; pdLoad(); }
+    const p = cfg.find((x) => x.id === u.pn); if (!p) return `<div class="empty">Nenhuma peneira cadastrada. Crie uma em <b>Peneiras</b>.</div>`;
+    const all = pdRows(), q = norm(u.q || ""), pres = all.filter((r) => r.a && r.a.presente), ev = all.filter((r) => pdAvg(r.a) !== null), ap = all.filter((r) => r.a && r.a.decision === "aprovado");
+    const rows = all.filter((r) => (!q || norm(r.nome).includes(q) || String((r.a || {}).num || "") === q) && (u.f === "todos" || (u.f === "presentes" && r.a && r.a.presente) || (u.f === "avaliar" && r.a && r.a.presente && pdAvg(r.a) === null) || (u.f === "aprovados" && r.a && r.a.decision === "aprovado") || (u.f === "ausentes" && !(r.a && r.a.presente))));
+    return `<div class="card gold"><div class="pr-hero"><div><h3>🧢 Dia da peneira</h3><p class="muted small" style="margin-top:4px">Registre quem chegou, dê as notas de cada candidato pelo celular e veja o ranking na hora.</p></div><div class="pr-btns"><select data-change="pdPn">${cfg.map((x) => `<option value="${x.id}" ${x.id === u.pn ? "selected" : ""}>${esc(x.title)}${x.date ? " · " + fmtDate(x.date) : ""}</option>`).join("")}</select><button class="btn" data-action="pdReload">↻ Atualizar</button></div></div></div>
+    ${u.err ? `<div class="alert err" style="margin-top:12px">${esc(u.err)}</div>` : ""}
+    <div class="kpis" style="margin-top:14px"><div class="kpi"><small>Candidatos</small><b>${all.length}</b><span>inscritos + na hora</span></div><div class="kpi"><small>Presentes</small><b>${pres.length}</b><span>${all.length - pres.length} faltam</span></div><div class="kpi"><small>Avaliados</small><b>${ev.length}</b><span>${ap.length} aprovado(s)</span></div></div>
+    <div class="toolbar" style="margin:14px 0 8px"><input type="search" placeholder="Buscar nome ou nº…" value="${esc(u.q || "")}" data-input="pdQ" style="flex:1;min-width:150px"><button class="btn btn-sm" data-action="pdWalk">+ Candidato na hora</button><button class="btn btn-sm btn-gold" data-action="pdRank">🏆 Ranking</button><button class="btn btn-sm" data-action="pdPdf">📄 PDF</button></div>
+    <div class="pe-fl" style="margin-bottom:10px">${[["todos", "Todos"], ["ausentes", "Ainda não chegaram"], ["presentes", "Presentes"], ["avaliar", "Falta avaliar"], ["aprovados", "Aprovados"]].map(([k, l]) => `<button type="button" class="pe-f ${u.f === k ? "on" : ""}" data-action="pdF" data-f="${k}">${l}</button>`).join("")}</div>
+    ${rows.length ? `<div class="mt-l">${rows.map((r) => { const a = r.a, m = pdAvg(a), d = a && a.decision ? PD_DEC[a.decision] : null; return `<div class="pdc ${a && a.presente ? "in" : ""}"><div class="pdc-n">${a && a.num ? a.num : "—"}</div><div class="pdc-i"><b>${esc(r.nome)}</b>${r.walk ? ' <span class="tag info">na hora</span>' : ""}<br><small class="muted">${r.nasc ? pnAge(r.nasc) + " anos · " : ""}${esc(r.pos || "—")}${d ? "" : ""}</small><div class="pdc-t">${a && a.presente ? '<span class="tag ok">Presente</span>' : '<span class="tag">Ausente</span>'}${m !== null ? `<span class="tag">⭐ ${pdFmt(m)}</span>` : ""}${d ? `<span class="tag ${d[1]}">${d[0]}</span>` : ""}</div></div><div class="pdc-a">${a && a.presente ? `<button class="btn btn-xs btn-gold" data-action="pdEval" data-id="${r.id}">${m === null ? "Avaliar" : "Reavaliar"}</button><button class="btn btn-xs" data-action="pdUndo" data-id="${r.id}" aria-label="Desfazer presença">↩</button>` : `<button class="btn btn-xs btn-gold" data-action="pdIn" data-id="${r.id}">✔ Chegou</button>`}</div></div>`; }).join("")}</div>` : `<div class="empty">${u.list.length || all.length ? "Ninguém encontrado." : "Nenhuma inscrição nesta peneira ainda. Use “+ Candidato na hora”."}</div>`}
+    ${Auth.isDir() ? `<div class="card" style="margin-top:16px"><h3>📣 Depois da peneira</h3><p class="muted small" style="margin:6px 0 10px">Quando o ranking estiver certo, publique as decisões nas inscrições (a família vê pelo código) e avise os aprovados.</p><div class="pr-btns"><button class="btn btn-gold" data-action="pdPublish">Publicar decisões nas inscrições</button><button class="btn" data-action="pdNotify">💬 Avisar aprovados (WhatsApp)</button></div></div>` : ""}`;
+  },
+};
+Changes.pdPn = (el) => { ui.pd.pn = el.value; renderView(); };
+Actions.pdF = (el) => { ui.pd.f = el.dataset.f; renderView(); };
+Actions.pdReload = () => { pdLoad(); toast("Atualizando…", "ok"); };
+Inputs.pdQ = (el) => { ui.pd.q = el.value; const p = el.selectionStart; renderView(); const n = $('[data-input="pdQ"]'); if (n) { n.focus(); n.setSelectionRange(p, p); } };
+const pdSave = (r, patch) => Store.save("pn_aval", Object.assign({}, r.a || { id: r.id, pn: ui.pd.pn, nome: r.nome, nasc: r.nasc, pos: r.pos, walk: !!r.walk }, patch, { by: (state.me && state.me.name) || "" }));
+Actions.pdIn = async (el) => { needStaff(); const r = pdRows().find((x) => x.id === el.dataset.id); if (!r) return; const used = state.pn_aval.filter((a) => a.pn === ui.pd.pn).map((a) => Number(a.num) || 0); const num = (r.a && r.a.num) || Math.max(0, ...used) + 1; await pdSave(r, { presente: true, num }); toast(`${r.nome.split(" ")[0]} · número ${num}`, "ok"); };
+Actions.pdUndo = async (el) => { needStaff(); const r = pdRows().find((x) => x.id === el.dataset.id); if (r && r.a && await confirmDialog("Desfazer a presença? As notas desta ficha continuam guardadas.", { ok: "Desfazer" })) await pdSave(r, { presente: false }); };
+Actions.pdWalk = () => { needStaff(); openForm({ title: "Candidato na hora", size: "", submit: "Adicionar e marcar presença", fields: [{ name: "nome", label: "Nome completo", required: true, full: true }, { name: "nasc", label: "Data de nascimento", type: "date", required: true }, { name: "pos", label: "Posição", type: "select", options: pnPos.map((x) => [x, x]), value: "Ainda não sei" }], onSubmit: async (v) => { const id = "w_" + uid(), used = state.pn_aval.filter((a) => a.pn === ui.pd.pn).map((a) => Number(a.num) || 0); await Store.save("pn_aval", { id, pn: ui.pd.pn, nome: v.nome.trim(), nasc: v.nasc, pos: v.pos, walk: true, presente: true, num: Math.max(0, ...used) + 1, by: (state.me && state.me.name) || "" }); toast("Candidato adicionado.", "ok"); } }); };
+Actions.pdEval = (el) => {
+  needStaff(); const r = pdRows().find((x) => x.id === el.dataset.id); if (!r) return; const a = r.a || {}, sc = a.scores || {};
+  openModal(`<div class="modal-head"><h3>⚽ Nº ${a.num || "—"} · ${esc(r.nome)}</h3></div><div class="pe"><p class="small muted">${r.nasc ? pnAge(r.nasc) + " anos · " : ""}${esc(r.pos || "")}</p>
+    ${PD_SK.map(([k, l]) => `<div class="pd-sk"><label>${l} <b id="pdv_${k}">${sc[k] || "—"}</b></label><input type="range" min="0" max="10" step="1" value="${sc[k] || 0}" data-input="pdRange" data-k="${k}"></div>`).join("")}
+    <div class="pd-avg">Média <b id="pdAvg">${pdFmt(pdAvg(a))}</b></div>
+    <div class="field full"><label>Observações</label><textarea id="pdCom" rows="2" placeholder="Ex.: canhoto, ótima visão de jogo">${esc(a.comment || "")}</textarea></div>
+    <div class="field full"><label>Decisão</label><div class="pe-fl" id="pdDec">${[["", "Em análise"], ...Object.entries(PD_DEC).map(([k, v]) => [k, v[0]])].map(([k, l]) => `<button type="button" class="pe-f ${(a.decision || "") === k ? "on" : ""}" data-action="pdDecPick" data-d="${k}">${l}</button>`).join("")}</div></div>
+    <div class="form-actions"><button class="btn" type="button" data-action="closeModal">Cancelar</button><button class="btn btn-gold" type="button" data-action="pdEvalSave" data-id="${r.id}">Salvar ficha</button></div></div>`, "");
+  ui.pdDec = a.decision || "";
+};
+Inputs.pdRange = (el) => { const o = $("#pdv_" + el.dataset.k); if (o) o.textContent = el.value === "0" ? "—" : el.value; const v = $$("input[data-input=pdRange]").map((i) => Number(i.value)).filter((n) => n > 0); $("#pdAvg").textContent = v.length ? pdFmt(v.reduce((x, y) => x + y, 0) / v.length) : "—"; };
+Actions.pdDecPick = (el) => { ui.pdDec = el.dataset.d; $$("#pdDec .pe-f").forEach((b) => b.classList.toggle("on", b === el)); };
+Actions.pdEvalSave = async (el) => { needStaff(); const r = pdRows().find((x) => x.id === el.dataset.id), scores = {}; $$("input[data-input=pdRange]").forEach((i) => { if (Number(i.value) > 0) scores[i.dataset.k] = Number(i.value); }); await pdSave(r, { scores, comment: $("#pdCom").value.trim(), decision: ui.pdDec || "" }); closeModal(); toast("Ficha salva.", "ok"); };
+function pdRanked() { return pdRows().filter((r) => pdAvg(r.a) !== null).sort((x, y) => pdAvg(y.a) - pdAvg(x.a) || norm(x.nome).localeCompare(norm(y.nome))); }
+Actions.pdRank = () => {
+  needStaff(); const l = pdRanked();
+  openModal(`<div class="modal-head"><h3>🏆 Ranking da peneira</h3></div><div class="pe">${l.length ? `<div class="mt-l">${l.map((r, i) => { const d = r.a.decision ? PD_DEC[r.a.decision] : null; return `<div class="mat-x"><span><b>${i + 1}º</b> · Nº ${r.a.num || "—"} · <b>${esc(r.nome)}</b><br><small class="muted">${esc(r.pos || "")}${d ? ` · <span class="tag ${d[1]}">${d[0]}</span>` : ""}</small></span><b style="font-size:1.3rem;color:#f6d77a">${pdFmt(pdAvg(r.a))}</b></div>`; }).join("")}</div><div class="pr-btns"><button class="btn btn-gold" data-action="pdTop">Aprovar os melhores…</button></div>` : '<div class="empty">Ainda não há candidatos avaliados.</div>'}</div>`, "wide");
+};
+Actions.pdTop = () => { needStaff(); openForm({ title: "Aprovar os melhores", size: "", submit: "Aprovar", intro: '<p class="small muted">Marca como <b>Aprovado</b> os N primeiros do ranking que ainda não têm decisão. Você pode ajustar depois, ficha por ficha.</p>', fields: [{ name: "n", label: "Quantos aprovar", type: "number", value: "10", required: true }], onSubmit: async (v) => { const n = Math.max(1, Math.round(Number(v.n))), l = pdRanked().filter((r) => !r.a.decision).slice(0, n); for (const r of l) await pdSave(r, { decision: "aprovado" }); toast(`${l.length} aprovado(s).`, "ok"); Actions.pdRank(); } }); };
+Actions.pdPublish = async () => {
+  needDir(); const l = pdRows().filter((r) => r.insc && r.a && r.a.decision); if (!l.length) return toast("Nenhuma decisão para publicar.", "err");
+  if (!(await confirmDialog(`Publicar a decisão de ${l.length} candidato(s) nas inscrições? As famílias verão o resultado ao consultar o código.`, { ok: "Publicar" }))) return;
+  let n = 0; for (const r of l) { try { await igRpc("peneira_atualizar", { p_id: r.id, p_status: PD_DEC[r.a.decision][2], p_obs: r.insc.obs || "" }); n++; } catch (e) { } } toast(`${n} inscrição(ões) atualizada(s).`, "ok"); pdLoad();
+};
+Actions.pdNotify = () => {
+  needDir(); const p = pnList().find((x) => x.id === ui.pd.pn) || {}, l = pdRows().filter((r) => r.a && r.a.decision === "aprovado" && r.tel);
+  openModal(`<div class="modal-head"><h3>💬 Avisar aprovados</h3></div><div class="pe">${l.length ? `<div class="mt-l">${l.map((r) => { const w = typeof waCheck === "function" ? null : null, tel = String(r.tel).replace(/\D/g, ""), num = tel.startsWith("55") ? tel : "55" + tel, msg = `Olá, ${r.resp || "responsável"}! Temos uma ótima notícia: ${r.nome} foi *APROVADO(A)* na peneira "${p.title || ""}" do Chute de Ouro FC! 🎉⚽ Em breve a diretoria passa os próximos passos. Parabéns!`; return `<div class="mat-x"><span><b>${esc(r.nome)}</b><br><small class="muted">${esc(r.resp || "")}</small></span><a class="btn btn-xs btn-gold" target="_blank" rel="noopener" href="https://wa.me/${num}?text=${encodeURIComponent(msg)}">Enviar</a></div>`; }).join("")}</div>` : '<div class="empty">Nenhum aprovado com telefone cadastrado (candidatos na hora não têm).</div>'}</div>`, "wide");
+};
+Actions.pdPdf = () => { needStaff(); const p = pnList().find((x) => x.id === ui.pd.pn) || {}; downloadPdfReport("peneira-" + (p.date || todayISO()) + ".pdf", "Peneira — " + (p.title || ""), (p.date ? fmtDate(p.date) : "") + (p.place ? " · " + p.place : ""), ["Nº", "Candidato", "Idade", "Posição", "Presença", "Média", "Decisão"], pdRows().map((r) => [r.a && r.a.num ? r.a.num : "", r.nome, r.nasc ? pnAge(r.nasc) : "", r.pos, r.a && r.a.presente ? "Presente" : "Ausente", pdFmt(pdAvg(r.a)), r.a && r.a.decision ? PD_DEC[r.a.decision][0] : ""]), { footer: "Documento interno — contém dados de menores. Não divulgar." }); };
+{ const add = (k) => { const mn = MENUS[k]; if (mn && !mn.some((x) => x[0] === "pnday")) mn.push(["pnday", "🧢", "Dia da peneira"]); }; add("diretoria"); add("comissao"); MENU_GROUPS.diretoria.forEach((g) => { if (g[2].includes("peneiras") && !g[2].includes("pnday")) g[2].push("pnday"); }); }
 /* ===================== GRÁFICOS DO CAIXA ===================== */
 VIEWS.cashCharts = {
   render() {
