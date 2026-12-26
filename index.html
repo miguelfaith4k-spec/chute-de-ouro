@@ -1332,6 +1332,30 @@ html.ps-open{overflow:hidden}
 .tp-it{display:grid;gap:2px;text-align:left;padding:10px 12px;border-radius:12px;border:1px solid rgba(255,255,255,.08);border-left:3px solid #f6d77a;background:rgba(255,255,255,.04);color:#fff;font:inherit;cursor:pointer}.tp-it.g{border-left-color:#7bb8ff}.tp-it span,.tp-it small{font-size:.8rem;color:var(--muted)}.tp-it:hover{background:rgba(246,215,122,.08)}
 .tp-year{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}.tp-ym{display:grid;gap:4px;text-align:left;padding:12px;border-radius:14px;border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.03);color:#fff;font:inherit;cursor:pointer;align-content:start}.tp-ym.now{border-color:#f6d77a}.tp-ym:hover{background:rgba(246,215,122,.08)}.tp-n{font-size:1.8rem;font-weight:800;color:#f6d77a;line-height:1}
 .tp-card{padding:12px;border-radius:14px;border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.03);display:grid;gap:6px}
+/* telão */
+#tvStage{position:fixed;inset:0;z-index:100000;background:#05050a;color:#fff;display:grid;place-items:center;overflow:hidden;font-family:var(--font,system-ui)}.tv-bg{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 120%,#4a3606,#05050a 62%);animation:tvBg 14s ease-in-out infinite alternate}@keyframes tvBg{to{filter:hue-rotate(12deg) brightness(1.15)}}
+#tvBody{position:relative;z-index:2;width:100%;height:100%;display:grid;place-items:center}#tvBody.tv-in{animation:tvIn .8s ease-out}@keyframes tvIn{from{opacity:0;transform:scale(.97)}to{opacity:1;transform:none}}
+.tv-c{text-align:center;padding:4vmin;width:min(92vw,1400px)}.tv-logo{height:30vmin;max-height:300px;filter:drop-shadow(0 0 3vmin rgba(246,215,122,.5));animation:nyLogo 3s ease-in-out infinite alternate}
+.tv-c h1{font-size:clamp(2.4rem,8vmin,7rem);margin:2vmin 0;line-height:1;background:linear-gradient(90deg,#fff3c4,#f6d77a,#fff3c4);-webkit-background-clip:text;background-clip:text;color:transparent}
+.tv-sub{font-size:clamp(1.1rem,3vmin,2.4rem);color:rgba(255,255,255,.8)}.tv-clock{margin-top:3vmin;font-size:clamp(2.4rem,9vmin,7rem);font-weight:800;color:#f6d77a;font-variant-numeric:tabular-nums;letter-spacing:.05em}
+.tv-c h2{font-size:clamp(1.6rem,5.4vmin,4rem);margin:0 0 3vmin;color:#f6d77a}.tv-list{display:grid;gap:1.6vmin;text-align:left}
+.tv-row{display:flex;align-items:center;gap:2.4vmin;padding:2vmin 3vmin;border-radius:2vmin;background:rgba(255,255,255,.07);border:1px solid rgba(246,215,122,.35)}.tv-row b{display:block;font-size:clamp(1.2rem,3.4vmin,2.6rem)}.tv-row span{display:block;color:rgba(255,255,255,.7);font-size:clamp(.9rem,2.2vmin,1.7rem);margin-top:.4vmin}
+.tv-day{min-width:9vmin;text-align:center;padding:1vmin;border-radius:1.4vmin;background:linear-gradient(180deg,#f6d77a,#b8901c);color:#111}.tv-day b{font-size:clamp(1.6rem,5vmin,3.6rem);line-height:1}.tv-day small{font-weight:800;text-transform:uppercase;font-size:clamp(.7rem,1.8vmin,1.3rem)}
+.tv-row.res{border-left:1.2vmin solid #888}.tv-row.res.ok{border-left-color:#4ade80}.tv-row.res.bad{border-left-color:#f87171}.tv-row.res.warn{border-left-color:#fbbf24}.tv-sc{font-size:clamp(1.6rem,5vmin,3.6rem);font-weight:900;color:#f6d77a;white-space:nowrap}.tv-sc b{display:inline;font-size:inherit}.tv-row em{margin-left:auto;font-style:normal;font-weight:800;color:#f6d77a;font-size:clamp(1rem,2.6vmin,2rem)}
+.tv-sp{display:grid;grid-template-columns:repeat(auto-fit,minmax(18vmin,1fr));gap:2.4vmin}.tv-sp div{background:#fff;color:#111;border-radius:2vmin;padding:2vmin;display:grid;gap:1vmin;place-items:center}.tv-sp img{max-width:100%;max-height:14vmin;object-fit:contain}.tv-sp span{font-size:6vmin;font-weight:900;color:#b8901c}.tv-sp b{font-size:clamp(.8rem,2vmin,1.5rem)}
+.tv-ph{position:absolute;inset:0;background:#000}.tv-ph img{width:100%;height:100%;object-fit:contain;animation:tvKb 14s ease-out both}@keyframes tvKb{from{transform:scale(1)}to{transform:scale(1.06)}}.tv-cap{position:absolute;left:0;right:0;bottom:0;padding:4vmin;font-size:clamp(1.2rem,3.4vmin,2.6rem);font-weight:700;background:linear-gradient(transparent,rgba(0,0,0,.85));text-align:center}
+.tv-msg{font-size:clamp(2rem,7vmin,5.4rem);font-weight:900;line-height:1.12;background:linear-gradient(90deg,#fff3c4,#f6d77a,#fff3c4);-webkit-background-clip:text;background-clip:text;color:transparent}
+.tv-live{position:relative}.tv-tag{display:inline-block;padding:1vmin 3vmin;border-radius:99px;background:#d11;font-weight:900;letter-spacing:.2em;font-size:clamp(1rem,3vmin,2.2rem);animation:tvPulse 1.2s infinite}@keyframes tvPulse{50%{opacity:.55}}
+.tv-board{display:flex;align-items:center;justify-content:center;gap:4vmin;margin-top:4vmin}.tv-board div{min-width:24vmin}.tv-board small{display:block;font-size:clamp(1.2rem,4vmin,3rem);font-weight:800;color:#f6d77a;text-transform:uppercase}.tv-board b{display:block;font-size:clamp(5rem,32vmin,20rem);line-height:1;font-weight:900;text-shadow:0 0 4vmin rgba(246,215,122,.6)}.tv-board i{font-style:normal;font-size:12vmin;color:rgba(255,255,255,.5)}
+.tv-ctl{position:absolute;top:2vmin;right:2vmin;z-index:5;display:flex;gap:8px;transition:opacity .4s}#tvStage.idle .tv-ctl{opacity:0}#tvStage.idle{cursor:none}.tv-ctl button{width:48px;height:48px;border-radius:50%;border:1px solid rgba(246,215,122,.6);background:rgba(0,0,0,.6);color:#fff;font-size:22px;cursor:pointer}
+.tvc-l{display:grid;gap:8px;margin-top:10px}.tvc-i{display:flex;align-items:center;gap:8px;cursor:pointer}.tvc-i input{width:20px;height:20px;accent-color:#d4af37}.tvc-link{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.tvc-link code{padding:8px 10px;border-radius:10px;background:rgba(255,255,255,.06);word-break:break-all}.tvc-qr{width:150px;margin:12px 0;background:#fff;padding:8px;border-radius:12px}
+.tv-ctr{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}.tv-ctr>div{text-align:center;padding:12px;border-radius:14px;background:rgba(255,255,255,.04);border:1px solid rgba(246,215,122,.3)}.tv-ctr small{display:block;color:var(--muted)}.tv-ctr b{display:block;font-size:3rem;color:#f6d77a;line-height:1.1}.tv-ctr span{display:flex;gap:6px;justify-content:center}
+/* passaporte */
+.psp-cv{text-align:center;padding:22px 16px;border-radius:20px;border:1px solid rgba(246,215,122,.6);background:radial-gradient(ellipse at 50% 0,#4a3606,#0b0b12 70%);box-shadow:0 10px 30px rgba(0,0,0,.5),inset 0 0 40px rgba(246,215,122,.1);display:grid;gap:8px;justify-items:center}.psp-cv img{height:64px}.psp-cv small{letter-spacing:.3em;color:#f6d77a;font-weight:800;font-size:.7rem}.psp-cv h3{margin:0;font-size:1.35rem;letter-spacing:.12em;color:#fff3c4}
+.psp-id{display:grid;gap:2px}.psp-id b{font-size:1.2rem}.psp-id span{font-family:monospace;color:#f6d77a;letter-spacing:.08em}.psp-lv{padding:6px 18px;border-radius:99px;border:2px solid var(--c);color:var(--c);display:flex;gap:10px;align-items:baseline;font-weight:800}.psp-lv span{font-size:.75rem;font-weight:600;color:#ddd}.psp-pg{width:min(300px,80%);height:8px;border-radius:9px;background:rgba(255,255,255,.1);overflow:hidden}.psp-pg i{display:block;height:100%;background:linear-gradient(90deg,#b8901c,#f6d77a)}
+.psp-h{margin:20px 0 10px;color:#f6d77a}.psp-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:10px}.psp-s{display:grid;gap:3px;justify-items:center;text-align:center;padding:10px 6px;border-radius:14px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08)}.psp-s b{font-size:.78rem;line-height:1.2}.psp-s small{color:var(--muted);font-size:.68rem}
+.psp-ring{width:64px;height:64px;border-radius:50%;display:grid;place-items:center;font-size:30px;border:3px double #f6d77a;background:radial-gradient(circle,rgba(246,215,122,.2),rgba(246,215,122,.04));transform:rotate(-8deg);box-shadow:0 0 14px rgba(246,215,122,.25)}.psp-s.lock{opacity:.45}.psp-s.lock .psp-ring{border-color:#666;box-shadow:none;background:none;filter:grayscale(1)}.psp-s.new .psp-ring{animation:pspStamp .7s cubic-bezier(.2,1.6,.4,1) both}@keyframes pspStamp{from{transform:scale(2.2) rotate(-30deg);opacity:0}to{transform:rotate(-8deg);opacity:1}}.psp-s.new:after{content:"NOVO";font-size:.6rem;font-weight:900;color:#111;background:#f6d77a;border-radius:6px;padding:1px 6px}
+.psp-ic{display:flex;flex-wrap:wrap;gap:6px}.psp-ic .pe-f{font-size:1.3rem;padding:6px 12px}.psp-pick{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:6px}.psp-p{display:flex;gap:10px;align-items:center;padding:9px 12px;border-radius:12px;border:1px solid rgba(255,255,255,.08);background:rgba(255,255,255,.03);cursor:pointer}.psp-p.on{border-color:#f6d77a;background:rgba(246,215,122,.1)}.psp-p input{width:20px;height:20px;accent-color:#d4af37}.psp-p small{display:block;color:var(--muted)}
 /* eleição */
 .el-t{margin:0 0 10px;font-size:1.25rem}
 .el-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px}
@@ -11066,6 +11090,127 @@ async function backfillMatriculas() {
   if (n) scheduleRender(); return n;
 }
 { const _oa2 = openApp; openApp = function (v) { _oa2(v); if (Auth.isDir()) setTimeout(() => { if (state.athletes.some((a) => !a.matricula)) backfillMatriculas().catch((e) => console.warn("Matrículas", e)); }, 4000); }; }
+/* ===================== TELÃO DE EVENTOS ===================== */
+const TV_SL = [["welcome", "Boas-vindas e relógio"], ["agenda", "Próximos eventos"], ["results", "Últimos resultados"], ["sponsors", "Patrocinadores e apoiadores"], ["photos", "Fotos da galeria"], ["msgs", "Mensagens e avisos"]];
+const tvCfg = () => { const c = S().telaoCfg || {}; return { title: c.title || "", interval: Number(c.interval) || 12, slides: Object.assign({ welcome: 1, agenda: 1, results: 1, sponsors: 1, photos: 1, msgs: 1 }, c.slides || {}), msgs: c.msgs || [], live: Object.assign({ on: false, label: "AO VIVO", home: "Chute de Ouro", away: "", hs: 0, as: 0 }, c.live || {}) }; };
+const tvSave = (patch) => Store.save("settings", { telaoCfg: Object.assign({}, tvCfg(), patch) });
+const tvLink = () => "https://chute-de-ouro.pages.dev/?telao=1";
+ui.tvs = ui.tvs || { i: 0, t: null, p: null, ctl: null };
+function tvSlides() {
+  const c = tvCfg(), on = (k) => c.slides[k], out = [], t0 = todayISO(), nm = esc(c.title || "Chute de Ouro FC");
+  if (on("welcome")) out.push(`<div class="tv-c"><img class="tv-logo" src="${esc(logoDark())}" alt=""><h1>${nm}</h1><p class="tv-sub">${esc(S().slogan || "Escola social de futebol")}</p><div class="tv-clock" id="tvClock"></div></div>`);
+  if (on("agenda")) { const ev = state.events.filter((e) => !e.draft && String(e.date) >= t0).sort((a, b) => String(a.date + (a.time || "")).localeCompare(String(b.date + (b.time || "")))).slice(0, 5); if (ev.length) out.push(`<div class="tv-c"><h2>📅 Próximos eventos</h2><div class="tv-list">${ev.map((e) => { const [y, m, d] = String(e.date).split("-"); return `<div class="tv-row"><div class="tv-day"><b>${d}</b><small>${MONTHS[Number(m) - 1]}</small></div><div><b>${esc(e.title)}</b><span>${e.time ? "🕒 " + esc(e.time) + " " : ""}${e.place ? "📍 " + esc(e.place) : ""}</span></div></div>`; }).join("")}</div></div>`); }
+  if (on("results")) { const ms = state.matches.filter(hasScore).sort((a, b) => String(b.date).localeCompare(String(a.date))).slice(0, 4); if (ms.length) out.push(`<div class="tv-c"><h2>🏆 Últimos resultados</h2><div class="tv-list">${ms.map((m) => { const o = outcome(m); return `<div class="tv-row res ${o[1]}"><div class="tv-sc"><b>${Number(m.goalsFor)}</b> x <b>${Number(m.goalsAgainst)}</b></div><div><b>Chute de Ouro × ${esc(m.opponent)}</b><span>${esc(m.competition || "")} · ${fmtDate(m.date)}</span></div><em>${o[0]}</em></div>`; }).join("")}</div></div>`); }
+  if (on("sponsors") && state.sponsors.length) out.push(`<div class="tv-c"><h2>💛 Quem apoia o Chute de Ouro</h2><div class="tv-sp">${state.sponsors.slice(0, 12).map((x) => `<div>${x.logo ? `<img src="${esc(x.logo)}" alt="">` : `<span>${esc(initials(x.name))}</span>`}<b>${esc(x.name)}</b></div>`).join("")}</div></div>`);
+  if (on("photos")) state.gallery.filter((g) => g.url && (!g.pres || g.site !== false)).sort((a, b) => String(b.date || b.createdAt).localeCompare(String(a.date || a.createdAt))).slice(0, 8).forEach((g) => out.push(`<div class="tv-ph"><img src="${esc(g.url)}" alt=""${g.filter && g.filter !== "none" ? ` class="fx-${esc(g.filter)}"` : ""}>${g.caption || g.title ? `<div class="tv-cap">${esc(g.title || g.caption)}</div>` : ""}</div>`));
+  if (on("msgs")) { c.msgs.forEach((x) => out.push(`<div class="tv-c"><div class="tv-msg">${esc(x)}</div></div>`)); const pin = state.announcements.filter((a) => a.pinned).slice(0, 3); if (pin.length) out.push(`<div class="tv-c"><h2>📢 Avisos</h2><div class="tv-list">${pin.map((a) => `<div class="tv-row"><div><b>${esc(a.title)}</b></div></div>`).join("")}</div></div>`); }
+  if (c.live.on) { const L = c.live, live = `<div class="tv-c tv-live"><span class="tv-tag">🔴 ${esc(L.label || "AO VIVO")}</span><div class="tv-board"><div><small>${esc(L.home || "Casa")}</small><b>${Number(L.hs) || 0}</b></div><i>x</i><div><small>${esc(L.away || "Visitante")}</small><b>${Number(L.as) || 0}</b></div></div></div>`; return out.length ? out.flatMap((s) => [live, s]) : [live]; }
+  return out.length ? out : [`<div class="tv-c"><img class="tv-logo" src="${esc(logoDark())}" alt=""><h1>${nm}</h1></div>`];
+}
+function tvShow(step) {
+  const st = $("#tvStage"); if (!st) return; const l = tvSlides(); ui.tvs.i = ((ui.tvs.i + step) % l.length + l.length) % l.length;
+  const box = $("#tvBody"); box.classList.remove("tv-in"); void box.offsetWidth; box.innerHTML = l[ui.tvs.i]; box.classList.add("tv-in"); tvTick();
+}
+function tvTick() { const e = $("#tvClock"); if (e) { const n = new Date(); e.textContent = String(n.getHours()).padStart(2, "0") + ":" + String(n.getMinutes()).padStart(2, "0"); } }
+Actions.tvOpen = () => {
+  if ($("#tvStage")) return; const st = document.createElement("div"); st.id = "tvStage";
+  st.innerHTML = `<div class="tv-bg"></div><div id="tvBody"></div><div class="tv-bar"><span id="tvDots"></span></div><div class="tv-ctl"><button data-action="tvPrev" aria-label="Anterior">‹</button><button data-action="tvNext" aria-label="Próximo">›</button><button data-action="tvFull" aria-label="Tela cheia">⛶</button><button data-action="tvClose" aria-label="Fechar">✕</button></div>`;
+  document.body.appendChild(st); document.documentElement.classList.add("ps-open"); ui.tvs.i = -1; tvShow(1);
+  const go = () => { clearInterval(ui.tvs.t); ui.tvs.t = setInterval(() => tvShow(1), Math.max(5, tvCfg().interval) * 1000); }; go(); ui.tvs.go = go;
+  ui.tvs.c = setInterval(tvTick, 5000);
+  const poll = async () => { try { if (Cloud.ready) await Cloud.pull(["events", "matches", "sponsors", "gallery", "announcements", "settings"]); } catch (e) { } };
+  ui.tvs.p = setInterval(poll, tvCfg().live.on ? 8000 : 45000);
+  let hid; const wake = () => { st.classList.remove("idle"); clearTimeout(hid); hid = setTimeout(() => st.classList.add("idle"), 3500); }; st.addEventListener("pointermove", wake); wake();
+  ui.tvs.k = (e) => { if (e.key === "Escape") Actions.tvClose(); else if (e.key === "ArrowRight" || e.key === " ") { tvShow(1); ui.tvs.go(); } else if (e.key === "ArrowLeft") { tvShow(-1); ui.tvs.go(); } else if (e.key === "f" || e.key === "F") Actions.tvFull(); }; document.addEventListener("keydown", ui.tvs.k);
+};
+Actions.tvNext = () => { tvShow(1); ui.tvs.go && ui.tvs.go(); }; Actions.tvPrev = () => { tvShow(-1); ui.tvs.go && ui.tvs.go(); };
+Actions.tvFull = () => { const e = document.documentElement; if (document.fullscreenElement) document.exitFullscreen(); else if (e.requestFullscreen) e.requestFullscreen().catch(() => { }); };
+Actions.tvClose = () => { clearInterval(ui.tvs.t); clearInterval(ui.tvs.p); clearInterval(ui.tvs.c); document.removeEventListener("keydown", ui.tvs.k); const s = $("#tvStage"); if (s) s.remove(); document.documentElement.classList.remove("ps-open"); if (document.fullscreenElement) document.exitFullscreen(); if (/[?&]telao=/.test(location.search)) history.replaceState(null, "", location.pathname); };
+VIEWS.telao = {
+  render() {
+    needDir(); const c = tvCfg(), L = c.live;
+    return `<div class="card gold"><div class="pr-hero"><div><h3>📺 Telão de eventos</h3><p class="muted small" style="margin-top:4px">Tela cheia para projetar em festivais, jogos e reuniões. Passa sozinha: agenda, resultados, patrocinadores, fotos e avisos. Atualiza sem apertar nada.</p></div><div class="pr-btns"><button class="btn btn-gold" data-action="tvOpen">▶ Abrir telão agora</button></div></div></div>
+    <div class="two" style="margin-top:14px"><div class="card"><h3>O que passa no telão</h3><div class="tvc-l">${TV_SL.map(([k, l]) => `<label class="tvc-i"><input type="checkbox" data-change="tvSl" data-k="${k}" ${c.slides[k] ? "checked" : ""}> ${l}</label>`).join("")}</div>
+      <div class="field full" style="margin-top:12px"><label>Título (ex.: nome do evento)</label><input type="text" maxlength="60" value="${esc(c.title)}" placeholder="Chute de Ouro FC" data-change="tvTit"></div>
+      <div class="field full"><label>Tempo de cada tela</label><select data-change="tvInt">${[8, 12, 15, 20, 30].map((n) => `<option value="${n}" ${c.interval === n ? "selected" : ""}>${n} segundos</option>`).join("")}</select></div>
+      <div class="field full"><label>Mensagens (uma por linha, cada uma ocupa uma tela)</label><textarea rows="4" maxlength="600" data-change="tvMsg" placeholder="Bem-vindos ao Festival Chute de Ouro!\nLanchonete aberta até as 18h">${esc(c.msgs.join("\n"))}</textarea></div></div>
+    <div class="card"><h3>🔴 Placar ao vivo</h3><p class="muted small" style="margin:4px 0 10px">Quando ligado, o placar aparece entre as telas do telão. Mexa aqui pelo celular, o telão acompanha em segundos.</p>
+      <label class="tvc-i"><input type="checkbox" data-change="tvLive" data-k="on" ${L.on ? "checked" : ""}> <b>Mostrar placar ao vivo no telão</b></label>
+      <div class="grid g2" style="margin-top:10px"><div class="field"><label>Time da casa</label><input type="text" maxlength="30" value="${esc(L.home)}" data-change="tvLive" data-k="home"></div><div class="field"><label>Adversário</label><input type="text" maxlength="30" value="${esc(L.away)}" placeholder="Nome do adversário" data-change="tvLive" data-k="away"></div></div>
+      <div class="tv-ctr"><div><small>${esc(L.home || "Casa")}</small><b>${Number(L.hs) || 0}</b><span><button class="btn" data-action="tvScore" data-t="hs" data-d="-1">−</button><button class="btn btn-gold" data-action="tvScore" data-t="hs" data-d="1">+ Gol</button></span></div><div><small>${esc(L.away || "Visitante")}</small><b>${Number(L.as) || 0}</b><span><button class="btn" data-action="tvScore" data-t="as" data-d="-1">−</button><button class="btn btn-gold" data-action="tvScore" data-t="as" data-d="1">+ Gol</button></span></div></div>
+      <div class="pr-btns" style="margin-top:10px"><button class="btn btn-sm" data-action="tvScoreReset">Zerar placar</button></div></div></div>
+    <div class="card" style="margin-top:14px"><h3>🔗 Abrir em outra tela</h3><p class="muted small" style="margin:4px 0 10px">Na TV, no notebook do evento ou no celular ligado ao projetor, abra este endereço. Não precisa de login.</p><div class="tvc-link"><code>${esc(tvLink())}</code><button class="btn btn-sm" data-action="tvCopy">Copiar</button></div><div class="tvc-qr">${qrSVG(tvLink())}</div><p class="small muted">Dica: aperte <b>F</b> para tela cheia, as setas para passar, <b>Esc</b> para sair.</p></div>`;
+  },
+};
+Changes.tvSl = async (el) => { needDir(); await tvSave({ slides: Object.assign({}, tvCfg().slides, { [el.dataset.k]: el.checked ? 1 : 0 }) }); };
+Changes.tvTit = async (el) => { needDir(); await tvSave({ title: el.value.trim().slice(0, 60) }); toast("Salvo.", "ok"); };
+Changes.tvInt = async (el) => { needDir(); await tvSave({ interval: Number(el.value) }); toast("Salvo.", "ok"); };
+Changes.tvMsg = async (el) => { needDir(); await tvSave({ msgs: el.value.split("\n").map((x) => x.trim().slice(0, 140)).filter(Boolean).slice(0, 12) }); toast("Mensagens salvas.", "ok"); };
+Changes.tvLive = async (el) => { needDir(); const k = el.dataset.k; await tvSave({ live: Object.assign({}, tvCfg().live, { [k]: k === "on" ? el.checked : el.value.trim().slice(0, 30) }) }); renderView(); };
+Actions.tvScore = async (el) => { needDir(); const L = tvCfg().live, k = el.dataset.t; await tvSave({ live: Object.assign({}, L, { [k]: Math.max(0, (Number(L[k]) || 0) + Number(el.dataset.d)) }) }); renderView(); };
+Actions.tvScoreReset = async () => { needDir(); if (await confirmDialog("Zerar o placar ao vivo?", { ok: "Zerar" })) { await tvSave({ live: Object.assign({}, tvCfg().live, { hs: 0, as: 0 }) }); renderView(); } };
+Actions.tvCopy = () => { navigator.clipboard && navigator.clipboard.writeText(tvLink()).then(() => toast("Endereço copiado.", "ok")); };
+{ const m = /[?&]telao=1/.test(location.search); if (m) { const go = () => setTimeout(() => Actions.tvOpen(), 900); document.readyState === "loading" ? document.addEventListener("DOMContentLoaded", go) : go(); } }
+
+/* ===================== PASSAPORTE DO ATLETA ===================== */
+const PSP_ICONS = [["⚽", "Jogo"], ["🏆", "Campeonato"], ["🎉", "Festival"], ["🤝", "Visita / parceria"], ["📚", "Atividade escolar"], ["🏅", "Destaque"], ["🍽️", "Confraternização"], ["🚌", "Viagem"], ["🌟", "Evento especial"]];
+const PSP_LV = [["Iniciante", 0, "#8a8a8a"], ["Bronze", 5, "#cd7f32"], ["Prata", 12, "#c9ced6"], ["Ouro", 25, "#f6d77a"], ["Diamante", 40, "#7bd8ff"]];
+ui.psp = ui.psp || { id: "", tab: "book", q: "", sel: [], title: "", icon: "⚽", date: "" };
+function pspAuto(a) {
+  const f = freq(a.id), pr = f.p, jogos = state.matches.filter((m) => msPlayed(msEntry(m, a.id))).length, gols = state.matches.reduce((s, m) => s + (Number(msEntry(m, a.id).goals) || 0), 0), at = state.matches.reduce((s, m) => s + (Number(msEntry(m, a.id).assists) || 0), 0);
+  const r = [], add = (id, icon, title, ok, cur, goal) => r.push({ id, icon, title, ok, cur: Math.min(cur, goal), goal });
+  [[1, "Primeiro treino"], [10, "10 treinos"], [25, "25 treinos"], [50, "50 treinos"], [100, "100 treinos"]].forEach(([n, t]) => add("t" + n, "👟", t, pr >= n, pr, n));
+  [[1, "Estreia em jogo"], [5, "5 jogos"], [15, "15 jogos"]].forEach(([n, t]) => add("j" + n, "🎽", t, jogos >= n, jogos, n));
+  [[1, "Primeiro gol"], [5, "5 gols"], [10, "10 gols"]].forEach(([n, t]) => add("g" + n, "⚽", t, gols >= n, gols, n));
+  add("as1", "🎯", "Primeira assistência", at >= 1, at, 1); add("freq", "📈", "Assíduo (90%+)", f.total >= 10 && f.pct >= 90, f.pct || 0, 90);
+  return r;
+}
+const pspAll = (a) => { const au = pspAuto(a), man = (a.stamps || []).slice().sort((x, y) => String(y.date).localeCompare(String(x.date))); return { auto: au, man, total: au.filter((x) => x.ok).length + man.length }; };
+const pspLevel = (n) => { let i = 0; PSP_LV.forEach((l, k) => { if (n >= l[1]) i = k; }); return { cur: PSP_LV[i], next: PSP_LV[i + 1] || null }; };
+function pspBook(a) {
+  const d = pspAll(a), lv = pspLevel(d.total), pct = lv.next ? Math.round((d.total - lv.cur[1]) / (lv.next[1] - lv.cur[1]) * 100) : 100, rec = isoAdd(todayISO(), -7);
+  return `<div class="psp"><div class="psp-cv"><img src="${esc(logoDark())}" alt=""><small>CHUTE DE OURO FC</small><h3>PASSAPORTE DO ATLETA</h3><div class="psp-id"><b>${esc(a.name)}</b><span>${esc(a.matricula || "")}</span></div><div class="psp-lv" style="--c:${lv.cur[2]}"><b>${lv.cur[0]}</b><span>${d.total} carimbo(s)</span></div><div class="psp-pg"><i style="width:${pct}%"></i></div><small>${lv.next ? `Faltam ${lv.next[1] - d.total} para o nível ${lv.next[0]}` : "Nível máximo alcançado! 💎"}</small></div>
+  <h4 class="psp-h">🎪 Carimbos de eventos e atividades</h4><div class="psp-g">${d.man.length ? d.man.map((s) => `<div class="psp-s ${s.date >= rec ? "new" : ""}"><div class="psp-ring">${esc(s.icon || "⭐")}</div><b>${esc(s.title)}</b><small>${fmtDate(s.date)}</small></div>`).join("") : '<p class="muted small" style="grid-column:1/-1">Ainda sem carimbos de eventos. Eles aparecem quando a comissão carimba o passaporte em um jogo, festival ou atividade.</p>'}</div>
+  <h4 class="psp-h">🏅 Conquistas do campo</h4><div class="psp-g">${d.auto.map((s) => `<div class="psp-s ${s.ok ? "" : "lock"}"><div class="psp-ring">${s.ok ? s.icon : "🔒"}</div><b>${esc(s.title)}</b><small>${s.ok ? "Conquistado" : s.cur + "/" + s.goal}</small></div>`).join("")}</div></div>`;
+}
+const pspMine = () => visibleAthletes();
+VIEWS.passport = {
+  render() {
+    const staff = Auth.isStaff(), list = pspMine().slice().sort((x, y) => norm(x.name).localeCompare(norm(y.name))), u = ui.psp;
+    if (!list.length) return `<div class="empty">Nenhum atleta vinculado à sua conta ainda.</div>`;
+    if (!u.id || !list.some((a) => a.id === u.id)) u.id = list[0].id; const a = list.find((x) => x.id === u.id);
+    const tabs = staff ? `<div class="pe-fl" style="margin-bottom:12px"><button class="pe-f ${u.tab === "book" ? "on" : ""}" data-action="pspTab" data-v="book">🛂 Passaportes</button><button class="pe-f ${u.tab === "stamp" ? "on" : ""}" data-action="pspTab" data-v="stamp">🖋️ Carimbar</button></div>` : "";
+    if (staff && u.tab === "stamp") {
+      const q = norm(u.q || ""), l = list.filter((x) => !q || norm(x.name).includes(q) || norm(x.matricula || "").includes(q));
+      return tabs + `<div class="card gold"><h3>🖋️ Carimbar passaportes</h3><p class="muted small" style="margin:4px 0 12px">Dê um carimbo a vários atletas de uma vez (jogo, festival, visita…).</p>
+      <div class="grid g2"><div class="field"><label>Nome do carimbo</label><input type="text" maxlength="40" placeholder="Ex.: Festival de Julho" value="${esc(u.title)}" data-input="pspTitle"></div><div class="field"><label>Data</label><input type="date" value="${esc(u.date || todayISO())}" data-change="pspDate"></div></div>
+      <div class="field full"><label>Ícone</label><div class="psp-ic">${PSP_ICONS.map(([i, n]) => `<button type="button" class="pe-f ${u.icon === i ? "on" : ""}" data-action="pspIcon" data-i="${i}" title="${n}">${i}</button>`).join("")}</div></div></div>
+      <div class="toolbar" style="margin:12px 0 8px"><input type="search" class="grow" placeholder="Buscar atleta ou matrícula" value="${esc(u.q || "")}" data-input="pspQ"><button class="btn btn-sm" data-action="pspAll">Marcar todos</button><button class="btn btn-sm" data-action="pspNone">Limpar</button></div>
+      <div class="psp-pick">${l.map((x) => `<label class="psp-p ${u.sel.includes(x.id) ? "on" : ""}"><input type="checkbox" data-change="pspSel" data-id="${x.id}" ${u.sel.includes(x.id) ? "checked" : ""}> <span><b>${esc(x.name)}</b><small>${esc(x.matricula || "")} · ${esc(categoryOf(x.birth))}</small></span></label>`).join("") || '<div class="empty">Ninguém encontrado.</div>'}</div>
+      <div class="pr-btns" style="margin-top:14px;position:sticky;bottom:8px"><button class="btn btn-gold" data-action="pspApply">🖋️ Carimbar ${u.sel.length} atleta(s)</button></div>`;
+    }
+    return tabs + (list.length > 1 ? `<div class="field full" style="margin-bottom:12px"><label>Atleta</label><select data-change="pspPick">${list.map((x) => `<option value="${x.id}" ${x.id === u.id ? "selected" : ""}>${esc(x.name)}${x.matricula ? " · " + esc(x.matricula) : ""}</option>`).join("")}</select></div>` : "") + pspBook(a) + (staff ? `<div class="pr-btns" style="margin-top:12px"><button class="btn btn-sm btn-danger" data-action="pspUndo">Remover um carimbo…</button></div>` : "");
+  },
+};
+Actions.pspTab = (el) => { ui.psp.tab = el.dataset.v; renderView(); };
+Changes.pspPick = (el) => { ui.psp.id = el.value; renderView(); };
+Inputs.pspTitle = (el) => { ui.psp.title = el.value; };
+Changes.pspDate = (el) => { ui.psp.date = el.value; };
+Inputs.pspQ = (el) => { ui.psp.q = el.value; const p = el.selectionStart; renderView(); const n = $('[data-input="pspQ"]'); if (n) { n.focus(); n.setSelectionRange(p, p); } };
+Actions.pspIcon = (el) => { ui.psp.icon = el.dataset.i; renderView(); };
+Changes.pspSel = (el) => { const s = ui.psp.sel, id = el.dataset.id, i = s.indexOf(id); if (el.checked && i < 0) s.push(id); if (!el.checked && i >= 0) s.splice(i, 1); renderView(); };
+Actions.pspAll = () => { const q = norm(ui.psp.q || ""); pspMine().filter((x) => !q || norm(x.name).includes(q) || norm(x.matricula || "").includes(q)).forEach((x) => { if (!ui.psp.sel.includes(x.id)) ui.psp.sel.push(x.id); }); renderView(); };
+Actions.pspNone = () => { ui.psp.sel = []; renderView(); };
+Actions.pspApply = async () => {
+  needStaff(); const u = ui.psp, title = String(u.title || "").trim().slice(0, 40), date = u.date || todayISO(); if (title.length < 2) return toast("Dê um nome ao carimbo.", "err"); if (!u.sel.length) return toast("Marque os atletas.", "err");
+  if (!(await confirmDialog(`Carimbar “${esc(title)}” em ${u.sel.length} atleta(s)?`, { ok: "Carimbar", danger: false }))) return; let n = 0, dup = 0;
+  for (const id of u.sel) { const a = Store.get("athletes", id); if (!a) continue; const st = a.stamps || []; if (st.some((s) => norm(s.title) === norm(title) && s.date === date)) { dup++; continue; } await Store.save("athletes", Object.assign({}, a, { stamps: [...st, { id: uid(), title, icon: u.icon, date, by: (state.me && state.me.name) || "" }] }), { silent: true }); n++; }
+  u.sel = []; u.title = ""; scheduleRender(); toast(`${n} passaporte(s) carimbado(s).${dup ? " " + dup + " já tinham este carimbo." : ""}`, "ok");
+};
+Actions.pspUndo = () => { needStaff(); const a = Store.get("athletes", ui.psp.id); if (!a || !(a.stamps || []).length) return toast("Este atleta não tem carimbos de evento.", "err"); openForm({ title: "Remover carimbo", submit: "Remover", fields: [{ name: "s", label: "Carimbo", type: "select", options: a.stamps.map((s) => [s.id, `${s.title} · ${fmtDate(s.date)}`]), value: a.stamps[0].id, full: true }], onSubmit: async (v) => { await Store.save("athletes", Object.assign({}, a, { stamps: a.stamps.filter((s) => s.id !== v.s) }), { silent: true }); scheduleRender(); toast("Carimbo removido.", "ok"); } }); };
+{ const add = (r, ent, after) => { const mn = MENUS[r]; if (!mn) return; if (!mn.some((x) => x[0] === ent[0])) { const i = mn.findIndex((x) => x[0] === after); mn.splice(i < 0 ? mn.length : i + 1, 0, ent); } const g = (MENU_GROUPS[r] || []).find((x) => x[0] === "atleta"); if (g && !g[2].includes(ent[0])) g[2].push(ent[0]); };
+  ["diretoria", "comissao", "atleta", "responsavel"].forEach((r) => add(r, ["passport", "🛂", "Passaporte do atleta"], "achievements"));
+  { const mn = MENUS.diretoria; if (mn && !mn.some((x) => x[0] === "telao")) mn.push(["telao", "📺", "Telão de eventos"]); const g = (MENU_GROUPS.diretoria || []).find((x) => x[0] === "comunicacao"); if (g && !g[2].includes("telao")) g[2].push("telao"); } }
 /* ===================== GRÁFICOS DO CAIXA ===================== */
 VIEWS.cashCharts = {
   render() {
