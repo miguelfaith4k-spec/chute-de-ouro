@@ -5310,7 +5310,7 @@ Actions.userEdit = (el) => {
     },
   });
 };
-Actions.userApprove = async (el) => { needDir(); const u = state.users.find((x) => x.id === el.dataset.id); if (!u) return; await Store.save("users", Object.assign({}, u, { status: "ativo" })); toast(`${u.name} aprovado(a).`, "ok"); };
+Actions.userApprove = async (el) => { needDir(); const u = state.users.find((x) => x.id === el.dataset.id); if (!u) return; await Store.save("users", Object.assign({}, u, { status: "ativo" })); const mt = await matriculaForUser(u); toast(`${u.name} aprovado(a).${mt ? " Matrícula " + mt + "." : ""}`, "ok"); };
 Actions.userToggle = async (el) => {
   needDir(); const u = state.users.find((x) => x.id === el.dataset.id); if (!u || protectedUser(u)) return toast("Conta protegida.", "err");
   const to = u.status === "bloqueado" ? "ativo" : "bloqueado";
@@ -5357,8 +5357,8 @@ VIEWS.athletes = {
     <div class="table-wrap"><table><thead><tr><th>Atleta</th><th>Base</th><th>Responsável</th><th>Frequência</th><th>Contas</th><th></th></tr></thead><tbody>
     ${list.map((a) => {
       const wa = waNumber(a.guardianPhone); const guards = (a.guardianIds || []).map(userName).filter(Boolean);
-      return `<tr data-search-row="aSearch" data-text="${esc(a.name + " " + (a.guardianName || "") + " " + guards.join(" "))}" ${filt("aSearch") && !norm(a.name + " " + (a.guardianName || "") + guards.join(" ")).includes(norm(filt("aSearch"))) ? "hidden" : ""}>
-        <td>${personCell(a)}${isHealth(a) ? ' <span class="tag warn" title="Condição de saúde informada">⚕️ saúde</span>' : ""}</td>
+      return `<tr data-search-row="aSearch" data-text="${esc(a.name + " " + (a.guardianName || "") + " " + guards.join(" ") + " " + (a.matricula || ""))}" ${filt("aSearch") && !norm(a.name + " " + (a.guardianName || "") + guards.join(" ") + " " + (a.matricula || "")).includes(norm(filt("aSearch"))) ? "hidden" : ""}>
+        <td>${personCell(a)}${a.matricula ? `<small class="muted" style="font-family:monospace">${esc(a.matricula)}</small>` : ""}${isHealth(a) ? ' <span class="tag warn" title="Condição de saúde informada">⚕️ saúde</span>' : ""}</td>
         <td class="small">${a.base ? esc(baseShort(a.base)) : '<span class="tag warn">sem base</span>'}</td>
         <td class="small"><b>${esc(a.guardianName || "—")}</b><br>${wa.ok ? esc(fmtPhone(a.guardianPhone)) : `<span class="tag bad">${esc(wa.reason)}</span>`}</td>
         <td>${pctBar(freq(a.id).pct)}</td>
@@ -5397,7 +5397,7 @@ async function syncAthleteName(a) {
 async function saveAthleteForm(v, existing) {
   needStaff();
   const rec = Object.assign({ points: 100 }, existing || {}, v, { guardianIds: v.guardianIds || [], userId: v.userId || null });
-  rec.guardianEmail = norm(rec.guardianEmail); const saved = await Store.save("athletes", rec, { silent: true });
+  rec.guardianEmail = norm(rec.guardianEmail); if (!rec.matricula) rec.matricula = nextMatricula(); const saved = await Store.save("athletes", rec, { silent: true });
   if (existing && existing.name !== saved.name) await syncAthleteName(saved);
   if (!existing && Auth.isDir() && !saved.userId) {
     try { const o = await provisionLogins(saved); toast(`Atleta cadastrado. Acesso criado: ${o.athlete.login}${o.guardian ? " e " + o.guardian.login : ""} (veja em Credenciais & Acessos).`, "ok"); scheduleRender(); return; }
@@ -5410,7 +5410,7 @@ Actions.athEdit = (el) => { const a = Store.get("athletes", el.dataset.id); if (
 Actions.athView = (el) => {
   const a = Store.get("athletes", el.dataset.id); if (!a) return; const f = freq(a.id); const wa = waNumber(a.guardianPhone);
   const row = (l, v) => v ? `<div class="box" style="padding:10px;border:1px solid var(--line);border-radius:10px"><small class="muted">${l}</small><div>${esc(v)}</div></div>` : "";
-  openModal(`<div class="modal-head">${avatar(a.name, a.photo, 64)}<div><h3>${esc(a.name)}</h3><small class="muted">${categoryOf(a.birth)} · ${esc(baseName(a.base))}</small></div></div>
+  openModal(`<div class="modal-head">${avatar(a.name, a.photo, 64)}<div><h3>${esc(a.name)}</h3><small class="muted">${categoryOf(a.birth)} · ${esc(baseName(a.base))}</small>${a.matricula ? `<br><span class="tag" style="font-family:monospace;letter-spacing:.5px">🪪 ${esc(a.matricula)}</span>` : ""}</div></div>
     <div class="kpis"><div class="kpi"><small>Frequência</small><b>${f.pct === null ? "—" : f.pct + "%"}</b><span>${f.p} presenças · ${f.f} faltas · ${f.j} justificadas</span></div><div class="kpi"><small>Idade</small><b>${ageOf(a.birth) ?? "—"}</b><span>${fmtDate(a.birth)}</span></div></div>
     <div class="grid g3">${row("CPF", maskCPF(a.cpf))}${row("RG", maskRG(a.rg))}${row("Escola", a.school)}${row("Série", a.grade)}${row("Instagram", a.instagram ? "@" + a.instagram : "")}${row("Altura", a.height ? a.height + " cm" : "")}${row("Peso", a.weight ? a.weight + " kg" : "")}${row("Posição no campo", posLabel(POS_CAMPO, a.posField))}${row("Posição na quadra", posLabel(POS_QUADRA, a.posCourt))}${row("Frase", a.bio)}${row("Responsável", a.guardianName)}${row("Telefone", wa.ok ? fmtPhone(a.guardianPhone) : (a.guardianPhone || "") + " ⚠️ " + wa.reason)}${row("Tel. secundário", a.guardianPhone2)}${row("E-mail do responsável", a.guardianEmail)}${row("Mãe", a.motherName)}${row("Pai", a.fatherName)}${row("Endereço", [a.address, a.district, a.city, a.cep].filter(Boolean).join(" · "))}${row("Saúde", a.health)}${row("Obs. de saúde", a.healthNotes)}${row("Plano de saúde", a.healthPlan)}${row("Observações", a.notes)}${row("Login do atleta", a.username)}</div>
     <div class="form-actions"><button class="btn" data-action="closeModal">Fechar</button>${Auth.isStaff() ? `<button class="btn btn-gold" data-action="athEdit" data-id="${a.id}">Editar</button>` : ""}</div>`, "wide");
@@ -5775,7 +5775,7 @@ VIEWS.profile = {
         <div class="field full"><label>Telefone/WhatsApp</label><input type="tel" name="phone" value="${esc((me.data || {}).phone || "")}"></div>
         <div class="form-actions"><button type="button" class="btn" data-action="myPassword">Alterar senha</button><button class="btn btn-gold" type="submit">Salvar</button></div></form></div>
     ${ath ? `<div class="card gold"><h3>Minha ficha</h3><div class="kpis" style="margin-top:12px"><div class="kpi"><small>Categoria</small><b>${categoryOf(ath.birth)}</b></div><div class="kpi"><small>Frequência</small><b>${f.pct === null ? "—" : f.pct + "%"}</b><span>${f.p} presenças · ${f.f} faltas</span></div></div>
-      <p><b>Base:</b> ${esc(baseName(ath.base))}</p><p><b>Escola:</b> ${esc(ath.school || "—")} ${ath.grade ? "· " + esc(ath.grade) : ""}</p><p><b>Responsável:</b> ${esc(ath.guardianName || "—")}</p>
+      ${ath.matricula ? `<p><b>Matrícula:</b> <span style="font-family:monospace">${esc(ath.matricula)}</span></p>` : ""}<p><b>Base:</b> ${esc(baseName(ath.base))}</p><p><b>Escola:</b> ${esc(ath.school || "—")} ${ath.grade ? "· " + esc(ath.grade) : ""}</p><p><b>Responsável:</b> ${esc(ath.guardianName || "—")}</p>
       <p class="small muted" style="margin-top:12px">Dados incorretos? Avise a comissão técnica ou a diretoria.</p></div>`
       : me.role === "atleta" ? `<div class="card"><p class="muted">Sua conta ainda não está vinculada a uma ficha de atleta. Peça à diretoria para vincular.</p></div>` : `<div class="card"><h3>Privacidade</h3><p class="small muted" style="margin-top:8px">Seus dados são usados apenas para gestão esportiva e comunicação com o clube, conforme a LGPD. Para correção ou exclusão, fale com a diretoria.</p></div>`}</div>`;
   },
@@ -6453,7 +6453,7 @@ VIEWS.myathletes.render = () => _myRender() + visibleAthletes().map(qrCard).join
 function idCardHTML(a) {
   return `<div class="idcard"><div class="idc-top"><img src="${esc(logoDark())}" alt=""><div><b>CHUTE DE OURO FC</b><small>${esc(S().slogan)}</small></div></div>
     <div class="idc-body"><div class="idc-photo">${a.photo ? `<img src="${esc(a.photo)}" alt="">` : esc(initials(a.name))}</div>
-      <div class="idc-info"><b>${esc(a.name)}</b><span>${esc(categoryOf(a.birth))} · ${esc(baseShort(a.base))}</span><span>Nasc.: ${fmtDate(a.birth)}</span></div>
+      <div class="idc-info"><b>${esc(a.name)}</b><span>${esc(categoryOf(a.birth))} · ${esc(baseShort(a.base))}</span><span>Nasc.: ${fmtDate(a.birth)}</span>${a.matricula ? `<span><b>Matrícula ${esc(a.matricula)}</b></span>` : ""}</div>
       <div class="idc-qr">${qrSVG(qrText(a))}</div></div><div class="idc-foot">CARTEIRINHA DO ATLETA · PRESENÇA POR QR CODE</div></div>`;
 }
 Actions.idCard = (el) => { const a = Store.get("athletes", el.dataset.id); if (a) openArt(`<div class="idcards single">${idCardHTML(a)}</div>`, "Carteirinha — " + a.name, "A4 portrait"); };
@@ -11000,6 +11000,24 @@ Actions.pjBuild = () => {
 Actions.pjPdf = () => { needStaff(); const l = pjMonthList(); downloadPdfReport(`plano-treinos-${ui.tp.y}-${String(ui.tp.m + 1).padStart(2, "0")}.pdf`, `Plano de treinos — ${MONTHS_FULL[ui.tp.m]} ${ui.tp.y}`, "Chute de Ouro FC · comissão técnica", ["Data", "Hora", "Base", "Categoria", "Técnico", "Foco / objetivo", "Plano"], l.map((t) => [WD[dAt(t.date).getDay()] + " " + fmtDate(t.date).slice(0, 5), t.time, baseShort(t.base), t.category || "Todas", t.coach, t.goal || t.focus, t.plan || ""]), { footer: "Documento interno da comissão técnica do Chute de Ouro FC." }); };
 Actions.pjPdfYear = () => { needStaff(); const u = ui.tp; downloadPdfReport(`plano-anual-${u.y}.pdf`, `Planejamento anual — ${u.y}`, "Chute de Ouro FC · comissão técnica", ["Mês", "Treinos", "Horas", "Técnicos", "Focos"], Array.from({ length: 12 }, (_, i) => { const l = state.trainings.filter((t) => String(t.date).startsWith(u.y + "-") && Number(t.date.slice(5, 7)) === i + 1 && (!u.base || t.base === u.base) && (!u.cat || t.category === u.cat)); return [MONTHS_FULL[i], l.length, Math.round(l.reduce((s, t) => s + (Number(t.duration) || 60), 0) / 6) / 10, [...new Set(l.map((t) => t.coach).filter(Boolean))].join(", "), [...new Set(l.map((t) => t.focus).filter(Boolean))].slice(0, 4).join(" · ")]; }), { footer: "Documento interno da comissão técnica do Chute de Ouro FC." }); };
 { const add = (k) => { const mn = MENUS[k]; if (mn && !mn.some((x) => x[0] === "trplan")) mn.push(["trplan", "🗓️", "Planejamento de treinos"]); }; add("diretoria"); add("comissao"); MENU_GROUPS.diretoria.forEach((g) => { if (g[2].includes("schedule") && !g[2].includes("trplan")) g[2].push("trplan"); }); }
+/* ===================== MATRÍCULA DO ATLETA ===================== */
+const MT_RE = /^CDO-(\d{4})-(\d{4,})$/;
+function nextMatricula() {
+  const n = Math.max(0, ...state.athletes.map((a) => { const m = MT_RE.exec(a.matricula || ""); return m ? Number(m[2]) : 0; }));
+  return `CDO-${new Date().getFullYear()}-${String(n + 1).padStart(4, "0")}`;
+}
+async function giveMatricula(a) { if (!a || a.matricula) return a && a.matricula; const r = await Store.save("athletes", Object.assign({}, a, { matricula: nextMatricula() }), { silent: true }); return r.matricula; }
+/** conta aprovada → matrícula da ficha vinculada (como atleta ou como responsável) */
+async function matriculaForUser(u) {
+  try { if (!Auth.isStaff()) return ""; const l = state.athletes.filter((a) => a.userId === u.id || (a.guardianIds || []).includes(u.id)); let m = ""; for (const a of l) m = (await giveMatricula(a)) || m; scheduleRender(); return m; } catch (e) { console.warn("Matrícula", e); return ""; }
+}
+/** numera quem ainda não tem, na ordem em que foi cadastrado */
+async function backfillMatriculas() {
+  const l = state.athletes.filter((a) => !a.matricula).sort((x, y) => String(x.createdAt || "9").localeCompare(String(y.createdAt || "9")) || norm(x.name).localeCompare(norm(y.name))); let n = 0;
+  for (const a of l) { const yr = a.createdAt ? new Date(a.createdAt).getFullYear() : new Date().getFullYear(), max = Math.max(0, ...state.athletes.map((x) => { const m = MT_RE.exec(x.matricula || ""); return m ? Number(m[2]) : 0; })); await Store.save("athletes", Object.assign({}, a, { matricula: `CDO-${yr}-${String(max + 1).padStart(4, "0")}` }), { silent: true }); n++; }
+  if (n) scheduleRender(); return n;
+}
+{ const _oa2 = openApp; openApp = function (v) { _oa2(v); if (Auth.isDir()) setTimeout(() => { if (state.athletes.some((a) => !a.matricula)) backfillMatriculas().catch((e) => console.warn("Matrículas", e)); }, 4000); }; }
 /* ===================== GRÁFICOS DO CAIXA ===================== */
 VIEWS.cashCharts = {
   render() {
