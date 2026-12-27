@@ -1412,6 +1412,9 @@ body:has(#app:not([hidden])) #mascot,html.ps-open #mascot{display:none!important
 .cd-fl{position:fixed;inset:0;background:#fff;pointer-events:none;animation:cdFl 1.1s ease-out forwards;z-index:5}@keyframes cdFl{from{opacity:.95}to{opacity:0}}
 .cd-l1{font-size:clamp(1.6rem,7vmin,6rem);font-weight:800;color:#fff;animation:cdUp .9s .5s ease-out both}@keyframes cdUp{from{opacity:0;transform:translateY(4vmin)}to{opacity:1;transform:none}}
 .cd-l2{display:flex;flex-wrap:wrap;justify-content:center;font-size:clamp(2.4rem,13vmin,11rem);font-weight:900;line-height:1.05}.cd-l2 span{display:inline-block;background:linear-gradient(180deg,#fff7d0,#f6d77a 55%,#b8860b);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 2vmin rgba(246,215,122,.6));opacity:0;animation:cdLet .6s ease-out forwards}@keyframes cdLet{0%{opacity:0;transform:translateY(8vmin) scale(.3) rotate(-12deg)}70%{transform:translateY(-1.2vmin) scale(1.15)}100%{opacity:1;transform:none}}
+/* bairros compacto */
+.im-c{max-width:760px;margin:0 auto;padding:18px!important}.im-seg{display:flex;gap:3px;height:14px;border-radius:9px;overflow:hidden;margin-bottom:16px}.im-seg i{background:hsl(45,75%,calc(64% - var(--c)*7%));min-width:6px}.im-seg i.o,.im-lg .o u{background:rgba(255,255,255,.28)}
+.im-lg{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:8px 18px}.im-lg div{display:flex;align-items:center;gap:9px;padding:8px 2px;border-bottom:1px solid rgba(255,255,255,.07)}.im-lg u{width:10px;height:10px;border-radius:3px;flex:none;background:hsl(45,75%,calc(64% - var(--c)*7%))}.im-lg b{flex:1;font-size:.92rem;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.im-lg span{font-weight:800;color:var(--gold)}.im-lg em{font-style:normal;color:var(--muted);font-size:.8rem;min-width:34px;text-align:right}.im-n{margin:12px 0 0;text-align:center}.im-top{display:flex;justify-content:center;gap:26px;margin-bottom:12px;color:var(--muted);font-size:.9rem}.im-top b{color:var(--gold);font-size:1.5rem;font-weight:800;margin-right:4px}
 /* eleição */
 .el-t{margin:0 0 10px;font-size:1.25rem}
 .el-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px}
@@ -1884,9 +1887,9 @@ setInterval(function(){if(document.hidden)return;var n=Date.now();if(n>=TG&&n-TG
   </section>
 
   <!-- MAPA DE IMPACTO -->
-  <section class="block alt" id="impacto" hidden>
+  <section class="block alt" id="impacto" hidden style="padding-block:44px">
     <div class="container">
-      <div class="sec-head"><span class="eyebrow">Onde atuamos</span><h2>Mapa de impacto</h2><p>De onde vêm os atletas do Chute de Ouro: a participação de cada bairro no nosso time. Toque para ver os detalhes.</p></div>
+      <div class="sec-head" style="margin-bottom:18px"><span class="eyebrow">Onde atuamos</span><h2>Nossos bairros</h2><p>De onde vêm os atletas do Chute de Ouro.</p></div>
       <div id="pubImp"></div>
     </div>
   </section>
@@ -9095,8 +9098,8 @@ Actions.igNew = () => {
 function renderPubImpact() {
   const sec = $("#impacto"), box = $("#pubImp"); if (!sec || !box) return; const d = S().impact;
   sec.hidden = !(d && d.t >= 3 && ((d.l && d.l.length) || d.o)); if (sec.hidden) return;
-  const l = d.l || [], max = Math.max(1, ...l.map((x) => x.n), d.o || 0), sz = (n) => Math.round(70 + 90 * Math.sqrt(n / max)), items = [...l, ...(d.o ? [{ b: "Outros bairros", n: d.o, o: 1 }] : [])];
-  box.innerHTML = `<div class="im-map">${items.map((x, i) => `<div class="im-b ${x.o ? "o" : ""}" style="width:${sz(x.n)}px;height:${sz(x.n)}px;animation-delay:${i * 60}ms"><b>${x.n}</b><span>${esc(x.b)}</span></div>`).join("")}</div><p class="muted small" style="text-align:center;margin-top:14px">${d.t} atletas de ${d.k} bairros. Bairros com poucos atletas ficam agrupados em “Outros bairros” para proteger a privacidade das crianças.</p>`;
+  const l = d.l || [], tot = d.t || l.reduce((t, x) => t + x.n, 0) + (d.o || 0), items = [...l, ...(d.o ? [{ b: "Outros bairros", n: d.o, o: 1 }] : [])];
+  box.innerHTML = `<div class="card im-c"><div class="im-seg">${items.map((x, i) => `<i class="${x.o ? "o" : ""}" style="flex:${x.n};--c:${i}" title="${esc(x.b)}: ${x.n}"></i>`).join("")}</div><div class="im-lg">${items.map((x, i) => `<div class="${x.o ? "o" : ""}"><u style="--c:${i}"></u><b>${esc(x.b)}</b><span>${x.n}</span><em>${Math.round(100 * x.n / tot)}%</em></div>`).join("")}</div><p class="muted small im-n">${tot} atletas de ${d.k} bairros. Bairros com poucos atletas ficam agrupados para proteger a privacidade das crianças.</p></div>`;
 }
 { const _rp9 = renderPublic; renderPublic = function () { _rp9(); renderPubImpact(); }; }
 /* ===================== PARABÉNS NO DIA DO ANIVERSÁRIO ===================== */
@@ -9980,6 +9983,12 @@ function imxSel(i) {
 }
 Actions.imxPick = (el) => { const i = Number(el.dataset.i); if (ui.imSel === i) { ui.imSel = null; const m = ui.imModel; $("#pubImp").querySelectorAll(".imx-r,.imx-seg").forEach((e) => e.classList.remove("on", "dim")); const c = $("#imxC"); if (c && m) c.innerHTML = `<b>${m.d.t}</b><span>atletas</span>`; } else imxSel(i); };
 
+/* ===================== BAIRROS: resumo compacto (substitui mapa/rosca) ===================== */
+renderPubImpact = function () {
+  const sec = $("#impacto"), box = $("#pubImp"); if (!sec || !box) return; const d = S().impact; sec.hidden = !(d && d.t >= 3 && ((d.l && d.l.length) || d.o)); if (sec.hidden) return;
+  const l = (d.l || []).slice().sort((a, b) => b.n - a.n), tot = d.t || l.reduce((t, x) => t + x.n, 0) + (d.o || 0), items = [...l, ...(d.o ? [{ b: "Outros bairros", n: d.o, o: 1 }] : [])];
+  box.innerHTML = `<div class="card im-c"><div class="im-top"><span><b>${tot}</b> atletas</span><span><b>${d.k || l.length}</b> bairros</span></div><div class="im-seg">${items.map((x, i) => `<i class="${x.o ? "o" : ""}" style="flex:${x.n};--c:${i}" title="${esc(x.b)}: ${x.n}"></i>`).join("")}</div><div class="im-lg">${items.map((x, i) => `<div class="${x.o ? "o" : ""}"><u style="--c:${i}"></u><b>${esc(x.b)}</b><span>${x.n}</span><em>${Math.round(100 * x.n / tot)}%</em></div>`).join("")}</div><p class="muted small im-n">Bairros com poucos atletas ficam agrupados para proteger a privacidade das crianças.</p></div>`;
+};
 /* ===================== ANO NOVO: brinde e pedido ===================== */
 const nyYear = () => (new Date().getMonth() === 11 ? new Date().getFullYear() + 1 : new Date().getFullYear());
 Actions.nyWish = () => openForm({ title: "✨ Faça um pedido para " + nyYear(), intro: '<p class="small muted" style="margin-bottom:10px">Escreva o seu desejo para o novo ano. Ele sobe aos céus numa estrela e não fica salvo em lugar nenhum.</p>', submit: "Lançar aos céus ✨",
@@ -11561,6 +11570,7 @@ function gmSel(b) {
 }
 Actions.gmPick = (el) => { gmSel(ui.gmSel === el.dataset.b ? "" : el.dataset.b); };
 function renderPubMap() {
+  { const old = $("#gmBox"); if (old) old.remove(); return; } /* mapa removido do site público; resumo compacto em renderPubImpact */
   const d = S().impact, sec = $("#impacto"), box = $("#pubImp"); if (!sec || !box || sec.hidden || !d || !(d.l || []).length) return; let m = $("#gmBox");
   const r = gmSvg(d.l, { pub: 1 }); if (!r.placed.length) { if (m) m.remove(); return; }
   if (!m) { m = document.createElement("div"); m.id = "gmBox"; box.parentNode.insertBefore(m, box); }
@@ -11596,7 +11606,7 @@ Actions.gmAuto = async () => {
   for (const x of miss) { try { const r = await fetch("https://nominatim.openstreetmap.org/search?format=jsonv2&limit=3&countrycodes=br&viewbox=-38.613,-3.859,-38.502,-4.123&bounded=1&q=" + encodeURIComponent(x.b + ", Itaitinga, Ceará")), j = await r.json(), f = j.find((y) => y.category === "place") || null; if (f) { g[gmKey(x.b)] = { n: x.b, lat: Math.round(Number(f.lat) * 1e4) / 1e4, lon: Math.round(Number(f.lon) * 1e4) / 1e4 }; n++; } } catch (e) { } await new Promise((ok) => setTimeout(ok, 1100)); }
   if (n) { await Store.save("settings", { geoBairros: g }); toast(n + " bairro(s) posicionado(s).", "ok"); } else toast("Não achei esses bairros no mapa. Use Posicionar e toque no mapa.", "err"); renderView();
 };
-{ const mn = MENUS.diretoria; if (mn && !mn.some((x) => x[0] === "geomap")) mn.push(["geomap", "🗺️", "Mapa dos atletas"]); const g = (MENU_GROUPS.diretoria || []).find((x) => x[0] === "site"); if (g && !g[2].includes("geomap")) g[2].push("geomap"); }
+/* menu "Mapa dos atletas" desativado a pedido (código mantido) */
 /* ===================== CARTELAS DE RIFA DOS ATLETAS ===================== */
 const rcAll = (rid) => (state.raffle_cards || []).filter((c) => c.raffleId === rid);
 const rcAlloc = (rid) => new Set(rcAll(rid).flatMap((c) => c.numbers || []));
