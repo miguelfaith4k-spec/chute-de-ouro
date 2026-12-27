@@ -1415,6 +1415,20 @@ body:has(#app:not([hidden])) #mascot,html.ps-open #mascot{display:none!important
 /* bairros compacto */
 .im-c{max-width:760px;margin:0 auto;padding:18px!important}.im-seg{display:flex;gap:3px;height:14px;border-radius:9px;overflow:hidden;margin-bottom:16px}.im-seg i{background:hsl(45,75%,calc(64% - var(--c)*7%));min-width:6px}.im-seg i.o,.im-lg .o u{background:rgba(255,255,255,.28)}
 .im-lg{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:8px 18px}.im-lg div{display:flex;align-items:center;gap:9px;padding:8px 2px;border-bottom:1px solid rgba(255,255,255,.07)}.im-lg u{width:10px;height:10px;border-radius:3px;flex:none;background:hsl(45,75%,calc(64% - var(--c)*7%))}.im-lg b{flex:1;font-size:.92rem;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.im-lg span{font-weight:800;color:var(--gold)}.im-lg em{font-style:normal;color:var(--muted);font-size:.8rem;min-width:34px;text-align:right}.im-n{margin:12px 0 0;text-align:center}.im-top{display:flex;justify-content:center;gap:26px;margin-bottom:12px;color:var(--muted);font-size:.9rem}.im-top b{color:var(--gold);font-size:1.5rem;font-weight:800;margin-right:4px}
+/* troféu */
+#trofeu{scroll-margin-top:70px}.tr-login{max-width:680px;margin:0 auto 16px;padding:12px 16px;border-radius:14px;border:1px solid rgba(246,215,122,.4);background:rgba(246,215,122,.08);text-align:center;font-size:.9rem}.tr-login .btn{margin-left:8px}
+.tr-g{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:14px}.tr-c{padding:16px;border-radius:18px;border:1px solid rgba(255,255,255,.08);background:linear-gradient(160deg,#15151b,#0e0e12);box-shadow:0 10px 28px rgba(0,0,0,.35)}.tr-h{display:grid;gap:2px;margin-bottom:10px}.tr-h b{font-size:1.05rem}.tr-h small{color:var(--muted)}
+.tr-cd{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;margin-top:7px;padding:11px 12px;border-radius:12px;border:1px solid rgba(246,215,122,.3);background:rgba(255,255,255,.04);color:#fff;font:inherit;text-align:left;cursor:pointer;transition:.2s}.tr-cd span{display:grid;font-weight:600}.tr-cd small{color:var(--muted);font-weight:400;font-size:.75rem}.tr-cd i{font-style:normal;font-size:.75rem;font-weight:800;color:var(--gold);white-space:nowrap}.tr-cd:hover{border-color:var(--gold);background:rgba(246,215,122,.1)}.tr-cd.on{background:linear-gradient(135deg,rgba(246,215,122,.25),rgba(184,134,11,.18));border-color:var(--gold)}
+.tr-c.win{text-align:center;border-color:rgba(246,215,122,.6);background:radial-gradient(ellipse at 50% 0,rgba(246,215,122,.2),#0e0e12 70%)}.tr-ic{font-size:2.4rem}.tr-c.win small{display:block;color:var(--gold);font-weight:800;letter-spacing:.06em;text-transform:uppercase;font-size:.72rem;margin:4px 0}.tr-c.win b{display:block;font-size:1.4rem}.tr-c.win span{display:block;color:var(--muted);font-size:.85rem;margin-top:4px}
+#tvTr{position:absolute;inset:0;z-index:4;display:grid;place-items:center;text-align:center;padding:3vmin;overflow:hidden;background:radial-gradient(ellipse at 50% 115%,#6b4b08,#05050a 66%)}#tvTr canvas{position:absolute;inset:0;width:100%;height:100%;z-index:3;pointer-events:none}.tr-in{position:relative;z-index:2;display:grid;gap:2.4vmin;justify-items:center;width:min(96vw,1500px)}
+.trv-ic{font-size:clamp(3rem,16vmin,10rem);animation:nyLogo 3s ease-in-out infinite alternate}.trv-ic.big{font-size:clamp(4rem,24vmin,16rem);animation:cdLogoIn 1s ease-out both}.trv-cat{font-size:clamp(1.8rem,8vmin,6.5rem);font-weight:900;background:linear-gradient(90deg,#fff3c4,#f6d77a,#fff3c4);-webkit-background-clip:text;background-clip:text;color:transparent;line-height:1.05}.trv-sub{font-size:clamp(1.1rem,4vmin,3rem);color:rgba(255,255,255,.88);font-weight:600}
+.trv-chips{display:flex;flex-wrap:wrap;gap:1.6vmin;justify-content:center;margin-top:1vmin}.trv-chips span{padding:1.4vmin 3vmin;border-radius:99px;border:2px solid rgba(246,215,122,.4);background:rgba(255,255,255,.05);font-size:clamp(1rem,3.6vmin,2.8rem);font-weight:700;transition:.1s}.trv-chips span.on{background:#f6d77a;color:#161208;border-color:#fff;transform:scale(1.14);box-shadow:0 0 5vmin rgba(246,215,122,.7)}
+.trv-w{display:flex;flex-wrap:wrap;justify-content:center;font-size:clamp(2.4rem,12vmin,10rem);font-weight:900;line-height:1.05}.trv-w span{display:inline-block;background:linear-gradient(180deg,#fff7d0,#f6d77a 55%,#b8860b);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 2vmin rgba(246,215,122,.6));opacity:0;animation:cdLet .6s ease-out forwards}.trv-n{font-size:clamp(1rem,3.6vmin,2.8rem);color:rgba(255,255,255,.85)}
+/* caça ao ouro */
+.gt-i{position:absolute;z-index:6;width:34px;height:34px;border-radius:50%;border:0;padding:0;background:radial-gradient(circle at 35% 30%,#fff3c4,#f6c945 60%,#b8860b);font-size:18px;line-height:34px;cursor:pointer;opacity:.5;box-shadow:0 0 14px rgba(246,215,122,.55);animation:gtPulse 2.6s ease-in-out infinite;transition:opacity .2s,transform .2s}.gt-i:hover,.gt-i:focus-visible{opacity:1;transform:scale(1.25)}@keyframes gtPulse{50%{box-shadow:0 0 22px rgba(246,215,122,.9);transform:scale(1.08)}}
+.gt-sp{position:fixed;z-index:100001;pointer-events:none;font-size:22px;animation:gtSp .85s ease-out forwards}@keyframes gtSp{to{transform:translate(var(--dx),var(--dy)) scale(.4);opacity:0}}
+#gtChip{position:absolute;left:62px;bottom:44px;padding:6px 10px;border-radius:99px;border:1px solid rgba(246,215,122,.6);background:rgba(12,12,18,.9);color:#f6d77a;font:700 .75rem var(--font,system-ui);white-space:nowrap;cursor:pointer}
+@media (prefers-reduced-motion:reduce){.gt-i{animation:none}}
 /* eleição */
 .el-t{margin:0 0 10px;font-size:1.25rem}
 .el-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px}
@@ -11299,7 +11313,7 @@ function mcTips() {
   const bub = () => document.getElementById("mcBub"), txt = () => document.getElementById("mcTxt");
   function say(s, hold) { if (document.getElementById("app") && !document.getElementById("app").hidden) return; const b = bub(); b.hidden = false; b.classList.remove("in"); void b.offsetWidth; b.classList.add("in"); clearInterval(ty); const el = txt(); if (red) el.textContent = s; else { el.textContent = ""; let i = 0; ty = setInterval(() => { el.textContent = s.slice(0, ++i); if (i >= s.length) clearInterval(ty); }, 18); } clearTimeout(tm); tm = setTimeout(() => { b.hidden = true; }, hold || 9000 + s.length * 40); }
   const next = () => { const l = mcTips(); idx = (idx + 1) % l.length; return l[idx % l.length]; };
-  Actions.mcNext = () => say(next(), 14000); Actions.mcAsk = () => { bub().hidden = true; Actions.botOpen(); };
+  window.__mcSay = say; Actions.mcNext = () => say(next(), 14000); Actions.mcAsk = () => { bub().hidden = true; Actions.botOpen(); };
   Actions.mcHide = () => { bub().hidden = true; clearTimeout(tm); w.hidden = true; try { localStorage.setItem("cdo_mc_off", new Date().toDateString()); } catch (e) { } toast("Mascote escondido por hoje.", "ok"); };
   Actions.mcTap = () => { const n = Date.now(); taps = n - lastTap < 700 ? taps + 1 : 1; lastTap = n; const av = document.getElementById("mcAv"); av.classList.remove("jump"); void av.offsetWidth; av.classList.add("jump"); if (taps >= 5) { taps = 0; say("ROOOOAAAR! 🦁⚽ Você me achou no modo gol!", 6000); const e = ["⚽", "🏆", "⭐", "💛"]; for (let i = 0; i < 18; i++) { const s = document.createElement("span"); s.className = "mc-fx"; s.textContent = e[i % 4]; s.style.left = (10 + Math.random() * 80) + "vw"; s.style.animationDelay = Math.random() * .6 + "s"; document.body.appendChild(s); setTimeout(() => s.remove(), 2600); } return; } const b = bub(); if (b.hidden) say(next(), 12000); else b.hidden = true; };
   const cfg = () => mcCfg().on !== false && !off;
@@ -11809,6 +11823,132 @@ Actions.cdStart = async () => {
 };
 Actions.cdStop = async () => { needDir(); await tvSave({ cd: Object.assign({}, tvCfg().cd, { running: false, target: 0 }) }); renderView(); toast("Contagem parada.", "ok"); };
 Actions.cdTest = () => { needDir(); const c = tvCfg().cd; ui.cdTest = Object.assign({}, c, { running: true, target: Date.now() + 12000, start: Date.now() }); if ($("#tvStage")) cdTick(); else Actions.tvOpen(); };
+/* ===================== TROFÉU CHUTE DE OURO ===================== */
+const trCfg = () => Object.assign({ year: new Date().getFullYear(), title: "Troféu Chute de Ouro", open: false, cats: [], winners: {}, show: null }, S().trofeu || {});
+const trSave = (patch) => Store.save("settings", { trofeu: Object.assign({}, trCfg(), patch) });
+const TR_DEF = [["⭐", "Atleta do ano", "O destaque dentro e fora de campo."], ["🤝", "Fair play", "Quem mais respeitou colegas, árbitros e adversários."], ["📈", "Evolução do ano", "Quem mais cresceu em 12 meses."], ["✅", "Assiduidade", "Presença e compromisso o ano inteiro."], ["💛", "Apoiador do ano", "Quem mais ajudou o clube a crescer."], ["🙌", "Voluntário do ano", "Quem doou tempo e carinho ao projeto."]];
+ui.trMy = ui.trMy || {};
+VIEWS.trofeu = {
+  render() {
+    needDir(); const c = trCfg(), T = ui.trT || {}, st = c.open ? '<span class="tag ok">Votação aberta</span>' : '<span class="tag">Votação fechada</span>';
+    return `<div class="card gold"><div class="pr-hero"><div><h3>🏆 ${esc(c.title)} ${esc(String(c.year))}</h3><p class="muted small" style="margin-top:4px">Premiação anual do clube: você cria as categorias e os indicados, a comunidade vota no site (logada, 1 voto por categoria) e a cerimônia revela cada vencedor no telão, com suspense, fogos e som. ${st}</p></div>
+      <div class="pr-btns"><button class="btn ${c.open ? "" : "btn-gold"}" data-action="trToggle">${c.open ? "⏹ Encerrar votação" : "▶ Abrir votação"}</button><button class="btn" data-action="trTotals">📊 Atualizar apuração</button><button class="btn btn-gold" data-action="tvOpen">🎬 Abrir telão da cerimônia</button></div></div></div>
+    <div class="toolbar" style="margin-top:12px"><button class="btn btn-sm btn-gold" data-action="trCatNew">+ Categoria</button>${c.cats.length ? "" : '<button class="btn btn-sm" data-action="trDefaults">Criar categorias sugeridas</button>'}<button class="btn btn-sm" data-action="trCfgEdit">⚙️ Título e ano</button></div>
+    ${c.cats.map((cat) => { const t = T[cat.id] || {}, w = c.winners[cat.id], sum = Object.values(t).reduce((a, b) => a + Number(b), 0);
+      return `<div class="card" style="margin-top:12px"><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><b style="font-size:1.05rem">${esc(cat.icon || "🏆")} ${esc(cat.name)}</b>${w ? '<span class="tag ok">🏆 vencedor revelado</span>' : ""}<span class="muted small grow">${esc(cat.desc || "")}${ui.trT ? ` · ${sum} voto(s)` : ""}</span></div>
+      <div class="od-l" style="margin-top:8px">${cat.cands.map((x) => `<div class="mat-x"><span><b>${w === x.id ? "🏆 " : ""}${esc(x.name)}</b>${x.note ? ` <small class="muted">${esc(x.note)}</small>` : ""}${ui.trT ? `<br><small>${Number(t[x.id] || 0)} voto(s)${sum ? " · " + Math.round(100 * Number(t[x.id] || 0) / sum) + "%" : ""}</small>` : ""}</span><button class="btn btn-xs btn-danger" data-action="trCandDel" data-c="${cat.id}" data-d="${x.id}">✕</button></div>`).join("") || '<div class="muted small">Nenhum indicado ainda.</div>'}</div>
+      <div class="pill-row" style="margin-top:10px"><button class="btn btn-xs btn-gold" data-action="trCandNew" data-c="${cat.id}">+ Indicado</button><button class="btn btn-xs" data-action="trReveal" data-c="${cat.id}">🏆 Revelar vencedor no telão</button><button class="btn btn-xs" data-action="trTest" data-c="${cat.id}">👁 Testar no telão</button><button class="btn btn-xs" data-action="trCatEdit" data-c="${cat.id}">✏️</button><button class="btn btn-xs btn-danger" data-action="trCatDel" data-c="${cat.id}">Excluir</button></div></div>`; }).join("") || '<div class="empty" style="margin-top:12px">Nenhuma categoria ainda. Toque em “Criar categorias sugeridas”.</div>'}
+    <p class="muted small" style="margin-top:12px">Dica: indicados que são atletas aparecem com o nome protegido (ex.: “Davi R.”) quando não há autorização de imagem. Só quem está logado vota, e só a diretoria vê a apuração.</p>`;
+  },
+};
+Actions.trToggle = async () => { needDir(); const c = trCfg(); if (!c.open && !c.cats.some((x) => x.cands.length)) return toast("Cadastre indicados antes de abrir a votação.", "err"); await trSave({ open: !c.open }); renderView(); toast(c.open ? "Votação encerrada." : "Votação aberta no site.", "ok"); };
+Actions.trTotals = async () => { needDir(); try { const { data, error } = await Cloud.sb.rpc("trofeu_totais"); if (error) throw error; ui.trT = data || {}; renderView(); toast("Apuração atualizada.", "ok"); } catch (e) { toast("Não foi possível apurar (sem conexão ou banco).", "err"); } };
+Actions.trDefaults = async () => { needDir(); await trSave({ cats: TR_DEF.map(([icon, name, desc]) => ({ id: uid(), icon, name, desc, cands: [] })) }); renderView(); };
+Actions.trCfgEdit = () => { needDir(); const c = trCfg(); openForm({ title: "Título e ano", fields: [{ name: "title", label: "Título", required: true, full: true, value: c.title }, { name: "year", label: "Ano", required: true, value: String(c.year) }], async onSubmit(v) { const y = parseInt(v.year, 10); if (!(y >= 2023 && y <= 2100)) throw new Error("Ano inválido."); if (c.open && y !== c.year) throw new Error("Encerre a votação antes de mudar o ano."); await trSave({ title: v.title.trim().slice(0, 50), year: y }); closeModal(); renderView(); } }); };
+function trCatForm(cat) { openForm({ title: cat ? "Editar categoria" : "Nova categoria", fields: [{ name: "name", label: "Nome da categoria", required: true, full: true, value: cat ? cat.name : "" }, { name: "icon", label: "Ícone (emoji)", value: cat ? cat.icon || "🏆" : "🏆" }, { name: "desc", label: "Descrição curta", full: true, value: cat ? cat.desc || "" : "" }], async onSubmit(v) { const c = trCfg(), n = { name: v.name.trim().slice(0, 40), icon: (v.icon || "🏆").trim().slice(0, 4), desc: (v.desc || "").trim().slice(0, 90) }; await trSave({ cats: cat ? c.cats.map((x) => (x.id === cat.id ? Object.assign({}, x, n) : x)) : [...c.cats, Object.assign({ id: uid(), cands: [] }, n)] }); closeModal(); renderView(); } }); }
+Actions.trCatNew = () => { needDir(); trCatForm(null); };
+Actions.trCatEdit = (el) => { needDir(); trCatForm(trCfg().cats.find((x) => x.id === el.dataset.c)); };
+Actions.trCatDel = async (el) => { needDir(); const c = trCfg(); if (c.open) return toast("Encerre a votação antes de excluir categorias.", "err"); if (!(await confirmDialog("Excluir esta categoria e seus indicados?", { ok: "Excluir", danger: true }))) return; await trSave({ cats: c.cats.filter((x) => x.id !== el.dataset.c) }); renderView(); };
+Actions.trCandNew = (el) => {
+  needDir(); const cid = el.dataset.c, ath = state.athletes.slice().sort((a, b) => norm(a.name).localeCompare(norm(b.name)));
+  openForm({ title: "Novo indicado", fields: [{ name: "aid", label: "Atleta (opcional)", type: "select", options: [["", "— não é atleta / digitar nome —"], ...ath.map((a) => [a.id, a.name])] }, { name: "name", label: "Nome (se não for atleta)", full: true, placeholder: "Ex.: Mercadinho do Zé" }, { name: "note", label: "Destaque (opcional)", full: true, placeholder: "Ex.: 18 gols e 100% de presença" }],
+    async onSubmit(v) { const a = v.aid ? Store.get("athletes", v.aid) : null, nm = a ? pubName(a) : (v.name || "").trim(); if (!nm) throw new Error("Escolha um atleta ou digite o nome."); const c = trCfg(); if (c.open) throw new Error("Encerre a votação para mudar os indicados."); await trSave({ cats: c.cats.map((x) => (x.id === cid ? Object.assign({}, x, { cands: [...x.cands, { id: uid(), name: nm.slice(0, 40), note: (v.note || "").trim().slice(0, 70) }] }) : x)) }); closeModal(); renderView(); } });
+};
+Actions.trCandDel = async (el) => { needDir(); const c = trCfg(); if (c.open) return toast("Encerre a votação antes de remover indicados.", "err"); await trSave({ cats: c.cats.map((x) => (x.id === el.dataset.c ? Object.assign({}, x, { cands: x.cands.filter((y) => y.id !== el.dataset.d) }) : x)) }); renderView(); };
+Actions.trReveal = async (el) => {
+  needDir(); const c = trCfg(), cat = c.cats.find((x) => x.id === el.dataset.c); if (!cat || !cat.cands.length) return toast("Sem indicados nesta categoria.", "err"); let tot = {}, ok = false;
+  try { const { data, error } = await Cloud.sb.rpc("trofeu_totais"); if (!error && data) { tot = data[cat.id] || {}; ok = true; } } catch (e) { }
+  const sorted = cat.cands.slice().sort((a, b) => (tot[b.id] || 0) - (tot[a.id] || 0)), top = sorted[0], tie = sorted.length > 1 && (tot[sorted[1].id] || 0) === (tot[top.id] || 0) || !(tot[top.id] > 0);
+  openForm({ title: "Revelar: " + cat.name, intro: !ok ? "Não consegui ler a apuração. Escolha o vencedor." : tie ? "Empate ou sem votos. Escolha o vencedor." : "O mais votado já vem marcado. Confirme.", submit: "🏆 Revelar no telão", fields: [{ name: "w", label: "Vencedor", type: "select", value: top.id, options: cat.cands.map((x) => [x.id, `${x.name} — ${tot[x.id] || 0} voto(s)`]) }],
+    async onSubmit(v) { const cur = trCfg(); await trSave({ winners: Object.assign({}, cur.winners, { [cat.id]: v.w }), show: { seq: ((cur.show || {}).seq || 0) + 1, cat: cat.id, cand: v.w, t: Date.now() } }); closeModal(); renderView(); toast("Revelando no telão…", "ok"); } });
+};
+Actions.trTest = (el) => { needDir(); const cat = trCfg().cats.find((x) => x.id === el.dataset.c); if (!cat || !cat.cands.length) return toast("Cadastre indicados para testar.", "err"); ui.trTest = { seq: Date.now(), cat: cat.id, cand: cat.cands[Math.floor(Math.random() * cat.cands.length)].id, t: Date.now() }; if ($("#tvStage")) trTick(); else Actions.tvOpen(); };
+{ const mn = MENUS.diretoria; if (mn && !mn.some((x) => x[0] === "trofeu")) mn.push(["trofeu", "🏆", "Troféu Chute de Ouro"]); const g = (MENU_GROUPS.diretoria || []).find((x) => x[0] === "site"); if (g && !g[2].includes("trofeu")) g[2].push("trofeu"); }
+/* --- site público: votação e vencedores --- */
+async function trLoadMy() { try { if (!Auth.me() || !Cloud.ready || !Cloud.sb || Date.now() - (ui.trMyAt || 0) < 60000) return; ui.trMyAt = Date.now(); const { data } = await Cloud.sb.rpc("trofeu_meus"); if (data) { ui.trMy = data; renderPubTrofeu(); } } catch (e) { } }
+function renderPubTrofeu() {
+  const c = trCfg(), W = c.winners || {}, any = c.cats.some((x) => W[x.id]), show = c.cats.length && (c.open || any); let sec = $("#trofeu");
+  if (!sec) { const ref = $("#historia"); if (!ref) return; sec = document.createElement("section"); sec.className = "block alt"; sec.id = "trofeu"; sec.hidden = true; sec.innerHTML = '<div class="container"><div class="sec-head"><span class="eyebrow">🏆 Premiação do ano</span><h2 id="trT"></h2><p id="trP"></p></div><div id="pubTr"></div></div>'; ref.parentNode.insertBefore(sec, ref); }
+  sec.hidden = !show; if (!show) return; $("#trT").textContent = `${c.title} ${c.year}`; $("#trP").textContent = c.open ? "Vote nos seus favoritos. É um voto por categoria e dá para trocar enquanto a votação estiver aberta." : "Os grandes nomes do ano no Chute de Ouro. Parabéns a todos os indicados!";
+  const me = Auth.me(); if (c.open) trLoadMy();
+  $("#pubTr").innerHTML = (c.open && !me ? '<div class="tr-login">🔐 Para votar, entre na sua conta (atleta, responsável ou comissão). <button class="btn btn-sm btn-gold" data-action="loginChoose">Entrar</button></div>' : "") + `<div class="tr-g">${c.cats.filter((cat) => c.open || W[cat.id]).map((cat) => {
+    const w = cat.cands.find((x) => x.id === W[cat.id]);
+    if (w) return `<div class="tr-c win"><div class="tr-ic">🏆</div><small>${esc(cat.icon || "")} ${esc(cat.name)}</small><b>${esc(w.name)}</b>${w.note ? `<span>${esc(w.note)}</span>` : ""}</div>`;
+    return `<div class="tr-c"><div class="tr-h"><b>${esc(cat.icon || "🏆")} ${esc(cat.name)}</b><small>${esc(cat.desc || "")}</small></div>${cat.cands.map((x) => `<button type="button" class="tr-cd ${ui.trMy[cat.id] === x.id ? "on" : ""}" data-action="trVote" data-c="${cat.id}" data-d="${x.id}"><span>${esc(x.name)}${x.note ? `<small>${esc(x.note)}</small>` : ""}</span><i>${ui.trMy[cat.id] === x.id ? "✔ Seu voto" : "Votar"}</i></button>`).join("")}</div>`; }).join("")}</div>`;
+}
+{ const _rpT = renderPublic; renderPublic = function () { _rpT(); renderPubTrofeu(); }; }
+Actions.trVote = async (el) => {
+  if (!Auth.me()) return Actions.loginChoose(); const c = trCfg(); if (!c.open) return toast("A votação está encerrada.", "err");
+  try { const { error } = await Cloud.sb.rpc("trofeu_votar", { p_cat: el.dataset.c, p_cand: el.dataset.d }); if (error) throw error; ui.trMy[el.dataset.c] = el.dataset.d; renderPubTrofeu(); toast("Voto registrado. Obrigado!", "ok"); } catch (e) { toast((e && e.message) || "Não foi possível votar agora.", "err"); }
+};
+/* --- telão: cerimônia de revelação --- */
+function trTick() {
+  const st = $("#tvStage"); if (!st || ui.trBusy) return; const c = trCfg(), sh = ui.trTest || c.show; if (!sh) return;
+  if (ui.tvs.trSeq === undefined) ui.tvs.trSeq = Date.now() - sh.t < 20000 ? 0 : sh.seq; if (sh.seq === ui.tvs.trSeq) return; ui.tvs.trSeq = sh.seq; if (!ui.trTest && Date.now() - sh.t > 180000) return; trPlay(sh, c);
+}
+function trPlay(sh, c) {
+  const st = $("#tvStage"), cat = c.cats.find((x) => x.id === sh.cat), win = cat && cat.cands.find((x) => x.id === sh.cand); if (!st || !win) { ui.trTest = null; return; } ui.trBusy = true; cdClear();
+  const L = document.createElement("div"); L.id = "tvTr"; L.innerHTML = '<canvas></canvas><div class="tr-in"></div>'; st.appendChild(L); const fx = cdFx(L.querySelector("canvas")), inn = L.querySelector(".tr-in"), cands = cat.cands, wi = cands.findIndex((x) => x.id === win.id);
+  inn.innerHTML = `<div class="trv-ic">${esc(cat.icon || "🏆")}</div><div class="trv-cat">${esc(cat.name)}</div><div class="trv-sub">E o troféu vai para…</div><div class="trv-chips">${cands.map((x, i) => `<span data-i="${i}">${esc(x.name)}</span>`).join("")}</div>`;
+  const chips = [...inn.querySelectorAll(".trv-chips span")], n = Math.max(18, cands.length * 4), start = ((wi - (n - 1)) % cands.length + cands.length) % cands.length; let i = 0;
+  const step = () => { if (!document.body.contains(L)) return; chips.forEach((e) => e.classList.remove("on")); chips[(start + i) % cands.length].classList.add("on"); cdBeep(300 + i * 18, 0.07, "square", 0.07); i++; if (i < n) setTimeout(step, 90 + i * i * 0.85); else setTimeout(reveal, 900); };
+  const reveal = () => {
+    if (!document.body.contains(L)) return; const letters = [...win.name].map((ch, k) => `<span style="animation-delay:${(0.5 + k * 0.06).toFixed(2)}s">${ch === " " ? "&nbsp;" : esc(ch)}</span>`).join("");
+    inn.innerHTML = `<div class="cd-fl"></div><div class="trv-ic big">🏆</div><div class="trv-cat">${esc(cat.icon || "")} ${esc(cat.name)}</div><div class="trv-w">${letters}</div>${win.note ? `<div class="trv-n">${esc(win.note)}</div>` : ""}<div class="trv-sub">Parabéns! 👏</div>`;
+    fx.auto = true; const [w, h] = fx.size(); [[.2, .3], [.8, .3], [.5, .2], [.3, .6], [.7, .6]].forEach(([a, b], k) => setTimeout(() => fx.burst(w * a, h * b, 70, 1.2), k * 220)); [523, 659, 784, 1047].forEach((f, k) => setTimeout(() => cdBeep(f, 0.5, "triangle", 0.2), k * 140)); setTimeout(() => { cdBeep(1047, 1.4, "triangle", 0.22); cdBeep(659, 1.4, "sine", 0.15); }, 700);
+    setTimeout(() => { fx.stop(); L.remove(); ui.trBusy = false; ui.trTest = null; }, 16000);
+  };
+  cdBeep(220, 0.4, "sawtooth", 0.1); setTimeout(step, 1800);
+}
+{ const o = Actions.tvOpen; Actions.tvOpen = function () { const had = !!$("#tvStage"); o(); if (had || !$("#tvStage")) return; ui.tvs.trSeq = undefined; ui.trBusy = false; ui.tvs.tr = setInterval(trTick, 500); };
+  const c0 = Actions.tvClose; Actions.tvClose = function () { clearInterval(ui.tvs.tr); const L = $("#tvTr"); if (L) L.remove(); ui.trBusy = false; ui.trTest = null; c0(); }; }
+/* ===================== CAÇA AO OURO (mascote) ===================== */
+const GT_N = 5, GT_POS = [[14, 30], [82, 22], [9, 72], [88, 64], [48, 86]];
+const gtGet = () => { try { return JSON.parse(localStorage.getItem("cdo_hunt") || "{}"); } catch (e) { return {}; } };
+const gtSet = (o) => { try { localStorage.setItem("cdo_hunt", JSON.stringify(o)); } catch (e) { } };
+const gtOn = () => mcCfg().hunt !== false;
+function gtChip() {
+  const w = document.getElementById("mascot"); if (!w) return; let b = document.getElementById("gtChip"), st = gtGet(), n = (st.f || []).length;
+  if (!gtOn() || (!n && !st.done)) { if (b) b.remove(); return; } if (!b) { b = document.createElement("button"); b.type = "button"; b.id = "gtChip"; b.dataset.action = "gtHint"; w.appendChild(b); } b.textContent = st.done ? "🏆 Caçador de Ouro" : `🔎 ${n}/${GT_N}`;
+}
+function gtInject() {
+  document.querySelectorAll(".gt-i").forEach((e) => e.remove()); const app = $("#app"); if (!gtOn() || (app && !app.hidden)) return gtChip(); const st = gtGet(); if (st.done) return gtChip();
+  const secs = [...document.querySelectorAll("section.block")].filter((s) => !s.hidden && s.offsetHeight > 260 && s.id && s.id !== "comunicados"); if (secs.length < 3) return gtChip();
+  for (let k = 0; k < GT_N; k++) { if ((st.f || []).includes(k)) continue; const s = secs[Math.min(secs.length - 1, Math.floor((k + 0.5) * secs.length / GT_N))], b = document.createElement("button"); b.type = "button"; b.className = "gt-i"; b.dataset.k = k; b.dataset.action = "gtFind"; b.setAttribute("aria-label", "Bola de ouro escondida"); b.textContent = "⚽"; b.style.left = GT_POS[k][0] + "%"; b.style.top = GT_POS[k][1] + "%"; s.appendChild(b); }
+  gtChip();
+}
+Actions.gtFind = (el) => {
+  const k = Number(el.dataset.k), st = gtGet(); st.f = [...new Set([...(st.f || []), k])]; const r = el.getBoundingClientRect();
+  for (let i = 0; i < 10; i++) { const s = document.createElement("span"); s.className = "gt-sp"; s.textContent = ["⭐", "✨", "⚽", "💛"][i % 4]; s.style.left = r.left + r.width / 2 + "px"; s.style.top = r.top + r.height / 2 + "px"; s.style.setProperty("--dx", Math.round(Math.cos(i * 0.63) * 70) + "px"); s.style.setProperty("--dy", Math.round(Math.sin(i * 0.63) * 70 - 20) + "px"); document.body.appendChild(s); setTimeout(() => s.remove(), 900); }
+  el.remove(); const n = st.f.length, msgs = ["Achou a primeira! 🎉 Faltam 4. Continue procurando!", "Duas! Você tem olho de artilheiro. 👀", "Três! Já passou da metade. 🔥", "Quatro! Falta só uma, e ela está bem escondida… 🤫"];
+  if (n >= GT_N) { st.done = true; st.code = "CDO-" + Math.random().toString(36).slice(2, 8).toUpperCase(); st.at = todayISO(); gtSet(st); gtChip(); window.__mcSay && window.__mcSay("ROOOAAR! Você achou todas! 🏆", 7000); setTimeout(() => Actions.gtReward(), 900); return; }
+  gtSet(st); gtChip(); window.__mcSay && window.__mcSay(msgs[n - 1], 6000);
+};
+Actions.gtHint = () => { const st = gtGet(); if (st.done) return Actions.gtReward(); window.__mcSay && window.__mcSay(`Já achou ${(st.f || []).length} de ${GT_N}. As bolas de ouro estão escondidas nas seções do site. Procure um brilho! ✨`, 8000); };
+async function gtCard(name) {
+  const st = gtGet(); let c, x;
+  const draw = async (withLogo) => {
+    c = document.createElement("canvas"); c.width = 1080; c.height = 1350; x = c.getContext("2d");
+    const g = x.createLinearGradient(0, 0, 0, 1350); g.addColorStop(0, "#2b2108"); g.addColorStop(1, "#07070b"); x.fillStyle = g; x.fillRect(0, 0, 1080, 1350); x.strokeStyle = "#f6d77a"; x.lineWidth = 8; x.strokeRect(36, 36, 1008, 1278); x.strokeStyle = "rgba(246,215,122,.4)"; x.lineWidth = 2; x.strokeRect(58, 58, 964, 1234);
+    if (withLogo) { await new Promise((ok) => { const im = new Image(); im.onload = () => { x.drawImage(im, 390, 110, 300, 300 * im.height / im.width); ok(); }; im.onerror = ok; im.src = logoDark(); }); }
+    x.textAlign = "center"; x.fillStyle = "#f6d77a"; x.font = "800 40px system-ui,sans-serif"; x.fillText("CERTIFICADO", 540, 520); x.fillStyle = "#fff"; x.font = "900 86px system-ui,sans-serif"; x.fillText("CAÇADOR", 540, 630); x.fillStyle = "#f6d77a"; x.fillText("DE OURO", 540, 725);
+    x.font = "120px system-ui"; x.fillText("🏆", 540, 880); x.fillStyle = "#fff"; x.font = "700 44px system-ui,sans-serif"; if (name) x.fillText(name.slice(0, 28), 540, 985); x.fillStyle = "rgba(255,255,255,.85)"; x.font = "500 34px system-ui,sans-serif"; x.fillText("encontrou as 5 bolas de ouro escondidas", 540, name ? 1050 : 1000); x.fillText("no site do Chute de Ouro FC", 540, name ? 1098 : 1048);
+    x.fillStyle = "#f6d77a"; x.font = "700 30px system-ui,sans-serif"; x.fillText((st.code || "") + " · " + fmtDate(st.at || todayISO()), 540, 1200); x.fillStyle = "rgba(255,255,255,.5)"; x.font = "500 26px system-ui,sans-serif"; x.fillText("chute-de-ouro.pages.dev", 540, 1250);
+  };
+  await draw(true); try { return c.toDataURL("image/png"); } catch (e) { await draw(false); return c.toDataURL("image/png"); }
+}
+Actions.gtReward = async () => {
+  const name = (gtGet().name || ""), url = await gtCard(name); ui.gtUrl = url;
+  openModal(`<div class="modal-head"><h3>🏆 Caçador de Ouro!</h3></div><div style="text-align:center"><img id="gtImg" src="${url}" alt="Certificado Caçador de Ouro" style="max-width:100%;max-height:52vh;border-radius:14px"><div class="field full" style="margin-top:10px"><label>Seu nome no certificado (opcional)</label><input type="text" id="gtName" maxlength="28" value="${esc(name)}" placeholder="Ex.: Pedro" data-input="gtName"></div><div class="pill-row" style="justify-content:center;margin-top:10px"><button class="btn btn-gold" data-action="gtSave">⬇️ Baixar</button><button class="btn" data-action="gtShare">📲 Compartilhar</button></div><p class="muted small" style="margin-top:8px">Seu brinde virtual! Poste e marque o Chute de Ouro. 💛</p></div>`);
+};
+Inputs.gtName = async (el) => { const st = gtGet(); st.name = el.value.trim().slice(0, 28); gtSet(st); clearTimeout(ui.gtT); ui.gtT = setTimeout(async () => { ui.gtUrl = await gtCard(st.name); const im = $("#gtImg"); if (im) im.src = ui.gtUrl; }, 350); };
+Actions.gtSave = () => { const a = document.createElement("a"); a.href = ui.gtUrl; a.download = "cacador-de-ouro.png"; document.body.appendChild(a); a.click(); a.remove(); };
+Actions.gtShare = async () => { try { const b = await (await fetch(ui.gtUrl)).blob(), f = new File([b], "cacador-de-ouro.png", { type: "image/png" }); if (navigator.canShare && navigator.canShare({ files: [f] })) await navigator.share({ files: [f], text: "Achei as 5 bolas de ouro do Chute de Ouro FC! ⚽🏆" }); else Actions.gtSave(); } catch (e) { } };
+{ const _t = mcTips; mcTips = function () { const out = _t(); if (gtOn() && !gtGet().done) for (let i = 0; i < 3; i++) out.push(`Psiu! Escondi ${GT_N} bolas de ouro pelo site. Ache todas e ganhe um certificado! ⚽✨`); return out; }; }
+{ const _rpG = renderPublic; renderPublic = function () { _rpG(); setTimeout(gtInject, 300); }; }
+setTimeout(gtInject, 4500); setInterval(() => { if (!document.hidden && gtOn() && !gtGet().done && !document.querySelector(".gt-i") && (gtGet().f || []).length < GT_N) gtInject(); }, 20000);
+{ const o = VIEWS.mascot.render; VIEWS.mascot.render = function () { return o.call(this) + `<div class="card" style="margin-top:14px"><label class="tvc-i"><input type="checkbox" data-change="gtOn" ${gtOn() ? "checked" : ""}> <b>🔎 Caça ao Ouro</b></label><p class="small muted" style="margin-top:6px">${GT_N} bolas de ouro escondidas nas seções do site. Quem acha todas ganha um certificado virtual para compartilhar, e o mascote dá dicas pelo caminho.</p></div>`; }; }
+Changes.gtOn = async (el) => { needDir(); await Store.save("settings", { mascotCfg: Object.assign({}, mcCfg(), { hunt: el.checked }) }); toast("Salvo.", "ok"); };
 /* ===================== GRÁFICOS DO CAIXA ===================== */
 VIEWS.cashCharts = {
   render() {
