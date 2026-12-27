@@ -1400,6 +1400,18 @@ body:has(#app:not([hidden])) #mascot,html.ps-open #mascot{display:none!important
 .rc-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(62px,1fr));gap:8px;margin-top:10px}.rc-n{position:relative;display:grid;gap:1px;place-items:center;padding:8px 2px;border-radius:12px;border:1.5px solid rgba(246,215,122,.55);background:rgba(246,215,122,.06);color:#fff;font:inherit;cursor:pointer;min-height:54px}.rc-n b{font-size:1.1rem;color:#f6d77a}.rc-n small{font-size:.6rem;color:var(--muted);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rc-n.sold{background:rgba(246,168,0,.22);border-color:#f6a800}.rc-n.sold small{color:#fff}.rc-n.paid{background:rgba(34,197,94,.22);border-color:#22c55e}.rc-n.paid b{color:#86efac}.rc-n.paid small{color:#fff}.rc-n i{position:absolute;top:2px;right:5px;font-style:normal;font-size:.7rem;color:#86efac}
 .rc-lg{display:inline-block;width:10px;height:10px;border-radius:3px;margin:0 3px 0 8px;vertical-align:middle;border:1.5px solid #f6d77a}.rc-lg.s{background:#f6a800;border-color:#f6a800}.rc-lg.p{background:#22c55e;border-color:#22c55e}
 .rc-sl{display:grid;gap:6px;margin-top:8px}.rc-s{display:flex;gap:8px;justify-content:space-between;align-items:center;padding:8px 10px;border-radius:12px;background:rgba(255,255,255,.04);font-size:.85rem}
+/* telão: contagem regressiva */
+#tvCd{position:absolute;inset:0;z-index:4;display:grid;place-items:center;overflow:hidden;text-align:center;padding:3vmin;background:radial-gradient(ellipse at 50% 115%,#6b4b08,#05050a 66%)}#tvCd:before{content:"";position:absolute;inset:-50%;background:conic-gradient(from 0deg,transparent,rgba(246,215,122,.13),transparent 25%,rgba(246,215,122,.1),transparent 55%);animation:cdSpin 18s linear infinite}@keyframes cdSpin{to{transform:rotate(360deg)}}
+#tvCd canvas{position:absolute;inset:0;width:100%;height:100%;z-index:3;pointer-events:none}.cd-in{position:relative;z-index:2;display:grid;gap:3vmin;justify-items:center;width:min(96vw,1500px)}
+.cd-logo{height:17vmin;max-height:200px;filter:drop-shadow(0 0 3vmin rgba(246,215,122,.55));animation:nyLogo 3s ease-in-out infinite alternate}.cd-logo.big{height:30vmin;max-height:340px;animation:cdLogoIn 1s ease-out both,nyLogo 3s 1s ease-in-out infinite alternate}@keyframes cdLogoIn{from{transform:scale(.2) rotate(-25deg);opacity:0}to{transform:none;opacity:1}}
+.cd-t{font-size:clamp(1.8rem,8vmin,7rem);font-weight:900;line-height:1.05;background:linear-gradient(90deg,#fff3c4,#f6d77a,#fff3c4);-webkit-background-clip:text;background-clip:text;color:transparent}.cd-c{font-size:clamp(1rem,3.4vmin,2.6rem);color:rgba(255,255,255,.88);font-weight:600}
+.cd-u{display:flex;gap:2.4vmin;justify-content:center;margin-top:1vmin}.cd-b{min-width:17vmin;padding:2.4vmin 1.4vmin;border-radius:2.4vmin;background:linear-gradient(180deg,rgba(255,255,255,.12),rgba(255,255,255,.03));border:1px solid rgba(246,215,122,.55);box-shadow:0 0 5vmin rgba(246,215,122,.2),inset 0 0 3vmin rgba(246,215,122,.08)}.cd-b b{display:block;font-size:clamp(2.6rem,15vmin,12rem);line-height:1;font-variant-numeric:tabular-nums;color:#f6d77a;text-shadow:0 0 4vmin rgba(246,215,122,.55)}.cd-b small{display:block;margin-top:.8vmin;text-transform:uppercase;letter-spacing:.2em;font-weight:800;font-size:clamp(.6rem,2vmin,1.5rem);color:rgba(255,255,255,.75)}.cd-b.pop b{animation:cdPop .5s ease-out}@keyframes cdPop{0%{transform:scale(1.22);color:#fff}100%{transform:none}}
+.cd-big{font-size:clamp(8rem,50vmin,40rem);font-weight:900;line-height:1;color:#f6d77a;text-shadow:0 0 6vmin rgba(246,215,122,.7),0 0 14vmin rgba(255,140,0,.45)}.cd-big.beat{animation:cdBeat 1s ease-out}@keyframes cdBeat{0%{transform:scale(1.5);opacity:.2}25%{transform:scale(1);opacity:1}100%{transform:scale(.92)}}
+.cd-last .cd-logo,.cd-last .cd-c{display:none}.cd-last .cd-in{gap:1vmin}
+.cd-bar{position:absolute;left:0;bottom:0;height:1.3vmin;z-index:4;background:linear-gradient(90deg,#b8860b,#f6d77a,#fff3c4);box-shadow:0 0 3vmin rgba(246,215,122,.7);transition:width .3s linear}.cd-hint{position:absolute;left:0;right:0;bottom:3vmin;z-index:4;font-size:clamp(.7rem,1.8vmin,1.2rem);color:rgba(255,255,255,.5)}
+.cd-fl{position:fixed;inset:0;background:#fff;pointer-events:none;animation:cdFl 1.1s ease-out forwards;z-index:5}@keyframes cdFl{from{opacity:.95}to{opacity:0}}
+.cd-l1{font-size:clamp(1.6rem,7vmin,6rem);font-weight:800;color:#fff;animation:cdUp .9s .5s ease-out both}@keyframes cdUp{from{opacity:0;transform:translateY(4vmin)}to{opacity:1;transform:none}}
+.cd-l2{display:flex;flex-wrap:wrap;justify-content:center;font-size:clamp(2.4rem,13vmin,11rem);font-weight:900;line-height:1.05}.cd-l2 span{display:inline-block;background:linear-gradient(180deg,#fff7d0,#f6d77a 55%,#b8860b);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 2vmin rgba(246,215,122,.6));opacity:0;animation:cdLet .6s ease-out forwards}@keyframes cdLet{0%{opacity:0;transform:translateY(8vmin) scale(.3) rotate(-12deg)}70%{transform:translateY(-1.2vmin) scale(1.15)}100%{opacity:1;transform:none}}
 /* eleição */
 .el-t{margin:0 0 10px;font-size:1.25rem}
 .el-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px}
@@ -11136,7 +11148,7 @@ async function backfillMatriculas() {
 { const _oa2 = openApp; openApp = function (v) { _oa2(v); if (Auth.isDir()) setTimeout(() => { if (state.athletes.some((a) => !a.matricula)) backfillMatriculas().catch((e) => console.warn("Matrículas", e)); }, 4000); }; }
 /* ===================== TELÃO DE EVENTOS ===================== */
 const TV_SL = [["welcome", "Boas-vindas e relógio"], ["agenda", "Próximos eventos"], ["results", "Últimos resultados"], ["sponsors", "Patrocinadores e apoiadores"], ["photos", "Fotos da galeria"], ["msgs", "Mensagens e avisos"]];
-const tvCfg = () => { const c = S().telaoCfg || {}; return { title: c.title || "", interval: Number(c.interval) || 12, slides: Object.assign({ welcome: 1, agenda: 1, results: 1, sponsors: 1, photos: 1, msgs: 1 }, c.slides || {}), msgs: c.msgs || [], live: Object.assign({ on: false, label: "AO VIVO", home: "Chute de Ouro", away: "", hs: 0, as: 0 }, c.live || {}) }; };
+const tvCfg = () => { const c = S().telaoCfg || {}; return { title: c.title || "", interval: Number(c.interval) || 12, slides: Object.assign({ welcome: 1, agenda: 1, results: 1, sponsors: 1, photos: 1, msgs: 1 }, c.slides || {}), msgs: c.msgs || [], live: Object.assign({ on: false, label: "AO VIVO", home: "Chute de Ouro", away: "", hs: 0, as: 0 }, c.live || {}), cd: Object.assign({ title: "", caption: "", mode: "min", minutes: 10, at: "", l1: "Com vocês...", l2: "CHUTE DE OURO!", running: false, target: 0, start: 0 }, c.cd || {}) }; };
 const tvSave = (patch) => Store.save("settings", { telaoCfg: Object.assign({}, tvCfg(), patch) });
 const tvLink = () => "https://chute-de-ouro.pages.dev/?telao=1";
 ui.tvs = ui.tvs || { i: 0, t: null, p: null, ctl: null };
@@ -11715,6 +11727,78 @@ function rcStaffBox(r) {
 /* mantém a cartela em sincronia quando a diretoria mexe nos pagamentos da lista de participantes */
 { const p0 = Actions.rfPaid; Actions.rfPaid = async function (el) { await p0(el); try { const e = rfEntry(el.dataset.id); if (e && e.cardId) { const c = rcCard(e.cardId), n = e.numbers[0]; if (c && (c.sales || {})[n]) await rcSave(Object.assign({}, c, { sales: Object.assign({}, c.sales, { [n]: Object.assign({}, c.sales[n], { paid: !!e.paid, paidAt: e.paidAt || "", entryId: e.id }) }) })); } } catch (x) { } };
   const d0 = Actions.rfDelEntry; Actions.rfDelEntry = async function (el) { const e0 = rfEntry(el.dataset.id); await d0(el); try { if (e0 && e0.cardId && !rfEntry(e0.id)) { const c = rcCard(e0.cardId), n = e0.numbers[0], s = c && (c.sales || {})[n]; if (s) { const s2 = Object.assign({}, s, { paid: false, paidAt: "" }); delete s2.entryId; await rcSave(Object.assign({}, c, { sales: Object.assign({}, c.sales, { [n]: s2 }) })); } } } catch (x) { } }; }
+/* ===================== TELÃO: CONTAGEM REGRESSIVA ===================== */
+const cdNow = () => { const c = tvCfg().cd, t = ui.cdTest || c; return { t, T: t.running ? Number(t.target) || 0 : 0 }; };
+function cdBeep(f, d, type, v) {
+  if (!ui.tvs.snd) return; try { const A = ui.tvs.ac || (ui.tvs.ac = new (window.AudioContext || window.webkitAudioContext)()); if (A.state === "suspended") A.resume(); const o = A.createOscillator(), g = A.createGain(); o.type = type || "sine"; o.frequency.value = f; g.gain.setValueAtTime(v || 0.2, A.currentTime); g.gain.exponentialRampToValueAtTime(0.001, A.currentTime + d); o.connect(g); g.connect(A.destination); o.start(); o.stop(A.currentTime + d);
+  } catch (e) { }
+}
+function cdFx(cv) {
+  const x = cv.getContext("2d"); let P = [], raf = 0, W = 0, H = 0; const fit = () => { if (cv.clientWidth && (cv.width !== cv.clientWidth || cv.height !== cv.clientHeight)) { cv.width = cv.clientWidth; cv.height = cv.clientHeight; } W = cv.width; H = cv.height; };
+  const api = { auto: false, burst(px, py, n = 40, sp = 1) { fit(); const col = ["#f6d77a", "#fff3c4", "#ffb300", "#ffffff", "#ff7a00"], k = (W / 900 + 0.6) * sp; for (let i = 0; i < n; i++) { const a = Math.random() * 6.283, s = (1.5 + Math.random() * 5) * k; P.push({ x: px, y: py, vx: Math.cos(a) * s, vy: Math.sin(a) * s, l: 1, c: col[i % 5], r: (1.5 + Math.random() * 2) * k }); } }, stop() { cancelAnimationFrame(raf); }, size() { fit(); return [W, H]; } };
+  (function f() { raf = requestAnimationFrame(f); fit(); x.clearRect(0, 0, W, H); P.forEach((p) => { p.x += p.vx; p.y += p.vy; p.vy += 0.07; p.vx *= 0.99; p.l -= 0.011; x.globalAlpha = Math.max(0, p.l); x.fillStyle = p.c; x.beginPath(); x.arc(p.x, p.y, p.r, 0, 6.283); x.fill(); }); P = P.filter((p) => p.l > 0); x.globalAlpha = 1; if (api.auto && Math.random() < 0.07) api.burst(W * (0.1 + Math.random() * 0.8), H * (0.1 + Math.random() * 0.5), 55); })();
+  return api;
+}
+function cdClear() { const L = $("#tvCd"); if (L) L.remove(); if (ui.tvs.cdfx) { ui.tvs.cdfx.stop(); ui.tvs.cdfx = null; } ui.tvs.cdPh = ""; ui.tvs.cdSig = ""; }
+function cdTick() {
+  const st = $("#tvStage"); if (!st) return; const { t, T } = cdNow(), rem = T - Date.now(), ph = !T ? "off" : rem > 0 ? "count" : (-rem < 24000 ? "final" : "off");
+  if (ph === "off") { cdClear(); if (ui.cdTest) ui.cdTest = null; return; }
+  let L = $("#tvCd");
+  if (!L) {
+    L = document.createElement("div"); L.id = "tvCd"; L.innerHTML = '<canvas></canvas><div class="cd-in"></div><div class="cd-bar"></div><div class="cd-hint">👆 Toque na tela para liberar o som e soltar faíscas</div>'; st.appendChild(L); ui.tvs.cdfx = cdFx(L.querySelector("canvas")); ui.tvs.cdPh = ""; ui.tvs.cdSig = "";
+    L.addEventListener("pointerdown", (e) => { const r = L.getBoundingClientRect(); ui.tvs.cdfx && ui.tvs.cdfx.burst(e.clientX - r.left, e.clientY - r.top, 34); cdBeep(988, 0.1, "triangle", 0.1); const h = L.querySelector(".cd-hint"); if (h) h.remove(); });
+  }
+  const fx = ui.tvs.cdfx, inn = L.querySelector(".cd-in"), logo = esc(logoDark());
+  if (ph === "count") {
+    if (ui.tvs.cdPh !== "count") { ui.tvs.cdPh = "count"; L.classList.remove("cd-last", "cd-fin"); inn.innerHTML = `<img class="cd-logo" src="${logo}" alt=""><div class="cd-t">${esc(t.title || "Já vai começar!")}</div><div class="cd-c">${esc(t.caption || "")}</div><div class="cd-u" id="cdU"></div>`; ui.tvs.cdSig = ""; }
+    const secs = Math.ceil(rem / 1000), U = L.querySelector("#cdU"), tot = Math.max(1000, T - (Number(t.start) || T - 60000)); L.querySelector(".cd-bar").style.width = Math.max(0, Math.min(100, 100 * (1 - rem / tot))) + "%";
+    if (secs <= 10) {
+      if (!L.classList.contains("cd-last")) { L.classList.add("cd-last"); U.innerHTML = '<div class="cd-big"></div>'; ui.tvs.cdSig = ""; }
+      const big = U.querySelector(".cd-big"); if (big.dataset.v !== String(secs)) { big.dataset.v = secs; big.textContent = secs; big.classList.remove("beat"); void big.offsetWidth; big.classList.add("beat"); cdBeep(secs <= 3 ? 1175 : 880, 0.2, "square", 0.1); const [w, h] = fx.size(); fx.burst(w / 2, h / 2, secs <= 3 ? 40 : 16, secs <= 3 ? 1.1 : 0.6); }
+    } else {
+      if (L.classList.contains("cd-last")) { L.classList.remove("cd-last"); ui.tvs.cdSig = ""; }
+      const d = Math.floor(secs / 86400), h = Math.floor(secs % 86400 / 3600), m = Math.floor(secs % 3600 / 60), s = secs % 60, arr = []; if (d) arr.push(["dias", d]); if (d || h) arr.push(["horas", h]); arr.push(["min", m]); arr.push(["seg", s]); const sig = arr.map((x) => x[0]).join();
+      if (sig !== ui.tvs.cdSig) { ui.tvs.cdSig = sig; U.innerHTML = arr.map((x) => `<div class="cd-b" data-u="${x[0]}"><b>00</b><small>${x[0]}</small></div>`).join(""); }
+      arr.forEach(([u, v]) => { const el = U.querySelector(`[data-u="${u}"]`), b = el.firstChild, val = String(v).padStart(2, "0"); if (b.textContent !== val) { b.textContent = val; el.classList.remove("pop"); void el.offsetWidth; el.classList.add("pop"); } });
+    }
+  } else if (ui.tvs.cdPh !== "final") {
+    ui.tvs.cdPh = "final"; L.classList.remove("cd-last"); L.classList.add("cd-fin"); L.querySelector(".cd-bar").style.width = "100%"; const hint = L.querySelector(".cd-hint"); if (hint) hint.remove();
+    const l2 = [...String(t.l2 || "CHUTE DE OURO!")].map((ch, i) => `<span style="animation-delay:${(1.1 + i * 0.07).toFixed(2)}s">${ch === " " ? "&nbsp;" : esc(ch)}</span>`).join("");
+    inn.innerHTML = `<div class="cd-fl"></div><img class="cd-logo big" src="${logo}" alt=""><div class="cd-l1">${esc(t.l1 || "Com vocês...")}</div><div class="cd-l2">${l2}</div>${t.title ? `<div class="cd-c">${esc(t.title)}</div>` : ""}`;
+    fx.auto = true; const [w, h] = fx.size(); [[.2, .3], [.8, .3], [.5, .2], [.3, .55], [.7, .55]].forEach(([a, b], i) => setTimeout(() => fx.burst(w * a, h * b, 70, 1.2), i * 220));
+    [523, 659, 784, 1047].forEach((f, i) => setTimeout(() => cdBeep(f, 0.5, "triangle", 0.2), i * 140)); setTimeout(() => { cdBeep(1047, 1.4, "triangle", 0.22); cdBeep(784, 1.4, "sine", 0.15); cdBeep(523, 1.4, "sine", 0.15); }, 700);
+  }
+}
+{
+  const o = Actions.tvOpen; Actions.tvOpen = function () {
+    const had = !!$("#tvStage"); o(); const st = $("#tvStage"); if (had || !st) return; ui.tvs.snd = true;
+    const ctl = st.querySelector(".tv-ctl"); if (ctl) { const b = document.createElement("button"); b.dataset.action = "cdSnd"; b.id = "cdSndB"; b.setAttribute("aria-label", "Som"); b.textContent = "🔊"; ctl.insertBefore(b, ctl.firstChild); }
+    ui.tvs.cd = setInterval(cdTick, 100); ui.tvs.cp = setInterval(async () => { try { if (Cloud.ready && !ui.cdTest) await Cloud.pull(["settings"]); } catch (e) { } }, 8000); cdTick();
+  };
+  const c0 = Actions.tvClose; Actions.tvClose = function () { clearInterval(ui.tvs.cd); clearInterval(ui.tvs.cp); cdClear(); ui.cdTest = null; c0(); };
+}
+Actions.cdSnd = () => { ui.tvs.snd = !ui.tvs.snd; const b = $("#cdSndB"); if (b) b.textContent = ui.tvs.snd ? "🔊" : "🔇"; if (ui.tvs.snd) cdBeep(880, 0.1, "sine", 0.1); };
+/* painel da diretoria */
+function cdCard() {
+  const c = tvCfg().cd, left = c.running ? Number(c.target) - Date.now() : 0, act = c.running && left > -24000;
+  const stat = act ? `<div class="alert info small" style="margin:10px 0">⏱️ ${left > 0 ? "Contagem ativa — termina em" : "Contagem finalizada em"} <b>${new Date(Number(c.target)).toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "medium" })}</b>. Abra o telão para ver.</div>` : "";
+  return `<div class="card gold" style="margin-top:14px"><div class="pr-hero"><div><h3>⏱️ Contagem regressiva</h3><p class="muted small" style="margin-top:4px">Antes de um evento, jogo ou premiação: a tela do telão vira uma contagem gigante e, no zero, entra a vinheta “Com vocês… CHUTE DE OURO!” com fogos e som.</p></div></div>${stat}
+    <div class="grid g2" style="margin-top:8px"><div class="field full"><label>Título</label><input type="text" maxlength="60" value="${esc(c.title)}" placeholder="Ex.: Festival Chute de Ouro 2027" data-change="cdF" data-k="title"></div>
+    <div class="field full"><label>Legenda</label><input type="text" maxlength="120" value="${esc(c.caption)}" placeholder="Ex.: A festa começa em instantes!" data-change="cdF" data-k="caption"></div>
+    <div class="field"><label>Tempo</label><select data-change="cdF" data-k="mode"><option value="min" ${c.mode === "min" ? "selected" : ""}>Em quantos minutos (a partir de agora)</option><option value="at" ${c.mode === "at" ? "selected" : ""}>Em data e hora marcadas</option></select></div>
+    ${c.mode === "at" ? `<div class="field"><label>Data e hora do início</label><input type="datetime-local" value="${esc(c.at)}" data-change="cdF" data-k="at"></div>` : `<div class="field"><label>Minutos</label><input type="number" min="1" max="1440" value="${Number(c.minutes) || 10}" data-change="cdF" data-k="minutes"></div>`}
+    <div class="field"><label>Frase 1 (aparece no zero)</label><input type="text" maxlength="60" value="${esc(c.l1)}" data-change="cdF" data-k="l1"></div><div class="field"><label>Frase 2 (grande, letra por letra)</label><input type="text" maxlength="40" value="${esc(c.l2)}" data-change="cdF" data-k="l2"></div></div>
+    <div class="pr-btns" style="margin-top:12px"><button class="btn btn-gold" data-action="cdStart">▶ Iniciar contagem</button><button class="btn" data-action="cdTest">👁 Testar (12 s)</button>${act ? '<button class="btn btn-danger" data-action="cdStop">⏹ Parar</button>' : ""}</div>
+    <p class="muted small" style="margin-top:8px">O telão (qualquer tela aberta com o endereço do telão) acompanha em até 8 segundos. Nas últimas 10 segundos vira número gigante com beep. Toque na tela do telão uma vez para liberar o som.</p></div>`;
+}
+{ const o = VIEWS.telao.render; VIEWS.telao.render = function () { const h = o.call(this); return h.replace('<div class="two" style="margin-top:14px">', cdCard() + '<div class="two" style="margin-top:14px">'); }; }
+Changes.cdF = async (el) => { needDir(); const k = el.dataset.k; let v = el.value; if (k === "minutes") v = Math.min(1440, Math.max(1, parseInt(v, 10) || 10)); else v = String(v).trim().slice(0, k === "caption" ? 120 : 60); await tvSave({ cd: Object.assign({}, tvCfg().cd, { [k]: v }) }); if (k === "mode") renderView(); else toast("Salvo.", "ok"); };
+Actions.cdStart = async () => {
+  needDir(); const c = tvCfg().cd; let T; if (c.mode === "at") { T = c.at ? new Date(c.at).getTime() : 0; if (!(T > Date.now() + 2000)) return toast("Escolha uma data e hora no futuro.", "err"); } else T = Date.now() + (Number(c.minutes) || 10) * 60000;
+  await tvSave({ cd: Object.assign({}, c, { running: true, target: T, start: Date.now() }) }); renderView(); toast("Contagem iniciada. Abra o telão.", "ok");
+};
+Actions.cdStop = async () => { needDir(); await tvSave({ cd: Object.assign({}, tvCfg().cd, { running: false, target: 0 }) }); renderView(); toast("Contagem parada.", "ok"); };
+Actions.cdTest = () => { needDir(); const c = tvCfg().cd; ui.cdTest = Object.assign({}, c, { running: true, target: Date.now() + 12000, start: Date.now() }); if ($("#tvStage")) cdTick(); else Actions.tvOpen(); };
 /* ===================== GRÁFICOS DO CAIXA ===================== */
 VIEWS.cashCharts = {
   render() {
