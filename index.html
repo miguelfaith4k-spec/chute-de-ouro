@@ -1393,6 +1393,13 @@ body:has(#app:not([hidden])) #mascot,html.ps-open #mascot{display:none!important
 .gm-leg{display:grid;gap:4px;margin-top:10px;text-align:center}.gm-leg span{display:flex;gap:8px;align-items:center;justify-content:center;font-size:.78rem;font-weight:600}.gm-leg i{width:80px;height:10px;border-radius:9px;background:linear-gradient(90deg,rgba(212,175,55,.15),#e08a1e,#fff3c4)}.gm-leg small{color:var(--muted);font-size:.68rem}.gm-un{margin-top:8px;text-align:center;font-size:.8rem;color:var(--muted)}.gm-un b{color:#f6d77a}
 .gm-rank{display:grid;gap:6px;padding:14px;border-radius:20px;border:1px solid rgba(246,215,122,.25);background:rgba(255,255,255,.03)}.gm-rank h4{margin:0 0 4px;font-size:.95rem}.gm-row{display:grid;grid-template-columns:30px minmax(70px,1.1fr) 2fr 34px;gap:8px;align-items:center;padding:8px 10px;border-radius:12px;border:1px solid transparent;background:rgba(255,255,255,.04);color:#fff;text-align:left;font:inherit;cursor:pointer;transition:.2s}.gm-row.o{cursor:default;opacity:.75}.gm-row i{font-style:normal;text-align:center;font-weight:800;color:#f6d77a}.gm-row b{font-size:.88rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.gm-row em{font-style:normal;font-weight:800;color:#f6d77a;text-align:right}.gm-bar{height:8px;border-radius:9px;background:rgba(255,255,255,.08);overflow:hidden}.gm-bar u{display:block;height:100%;border-radius:9px;background:linear-gradient(90deg,#b8860b,#f6d77a);text-decoration:none}.gm-row.sel,.gm-row:hover{border-color:rgba(246,215,122,.6);background:rgba(246,215,122,.12)}
 @media (prefers-reduced-motion:reduce){.gm-bl,.gm-rg{animation:none}.gm-edge{animation:none;stroke-dashoffset:0}}
+/* cartelas de rifa */
+.rc-card{margin:14px 0;padding:16px;border-radius:20px;border:2px dashed rgba(246,215,122,.55);background:linear-gradient(160deg,#1d1808,#0c0c12 60%)}.rc-hd{display:flex;gap:12px;align-items:center}.rc-hd img{width:56px;height:56px;object-fit:contain}.rc-hd small{color:#f6d77a;letter-spacing:.08em;font-size:.68rem;font-weight:800}.rc-hd h3{margin:2px 0;font-size:1.15rem}.rc-hd p{margin:0;font-size:.85rem}
+.rc-info{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}.rc-info div{text-align:center;padding:8px 4px;border-radius:12px;background:rgba(255,255,255,.05)}.rc-info small{display:block;font-size:.62rem;text-transform:uppercase;color:var(--muted);letter-spacing:.06em}.rc-info b{color:#f6d77a;font-size:.95rem}
+.rc-pg{margin:8px 0}.rc-pg span{font-size:.78rem;color:var(--muted)}.rc-bar{height:10px;border-radius:9px;background:rgba(255,255,255,.1);overflow:hidden;margin-bottom:4px}.rc-bar u{display:block;height:100%;background:linear-gradient(90deg,#b8860b,#f6d77a);text-decoration:none}
+.rc-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(62px,1fr));gap:8px;margin-top:10px}.rc-n{position:relative;display:grid;gap:1px;place-items:center;padding:8px 2px;border-radius:12px;border:1.5px solid rgba(246,215,122,.55);background:rgba(246,215,122,.06);color:#fff;font:inherit;cursor:pointer;min-height:54px}.rc-n b{font-size:1.1rem;color:#f6d77a}.rc-n small{font-size:.6rem;color:var(--muted);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rc-n.sold{background:rgba(246,168,0,.22);border-color:#f6a800}.rc-n.sold small{color:#fff}.rc-n.paid{background:rgba(34,197,94,.22);border-color:#22c55e}.rc-n.paid b{color:#86efac}.rc-n.paid small{color:#fff}.rc-n i{position:absolute;top:2px;right:5px;font-style:normal;font-size:.7rem;color:#86efac}
+.rc-lg{display:inline-block;width:10px;height:10px;border-radius:3px;margin:0 3px 0 8px;vertical-align:middle;border:1.5px solid #f6d77a}.rc-lg.s{background:#f6a800;border-color:#f6a800}.rc-lg.p{background:#22c55e;border-color:#22c55e}
+.rc-sl{display:grid;gap:6px;margin-top:8px}.rc-s{display:flex;gap:8px;justify-content:space-between;align-items:center;padding:8px 10px;border-radius:12px;background:rgba(255,255,255,.04);font-size:.85rem}
 /* eleição */
 .el-t{margin:0 0 10px;font-size:1.25rem}
 .el-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px}
@@ -4397,7 +4404,7 @@ const SUPABASE_CDN = "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm"
 const ROLE_LABEL = { diretoria: "Diretoria", comissao: "Comissão Técnica", responsavel: "Responsável", atleta: "Atleta" };
 const STATUS_LABEL = { ativo: "Ativo", pendente: "Pendente", bloqueado: "Bloqueado" };
 const PUBLIC_COLS = ["bases", "announcements", "gallery", "sponsors", "events", "matches", "treasury", "team"];
-const PRIVATE_COLS = ["athletes", "trainings", "attendance", "evaluations", "lineups", "reports", "contacts", "punishments", "rsvps", "credentials", "notices", "consents", "raffles", "achievements", "uniforms", "bulletins", "breads", "contributions", "signups", "schoolcards", "materials", "minutes", "exams", "exam_subs", "pn_aval", "official_docs", "users"];
+const PRIVATE_COLS = ["athletes", "trainings", "attendance", "evaluations", "lineups", "reports", "contacts", "punishments", "rsvps", "credentials", "notices", "consents", "raffles", "achievements", "uniforms", "bulletins", "breads", "contributions", "signups", "schoolcards", "materials", "minutes", "exams", "exam_subs", "pn_aval", "official_docs", "raffle_cards", "users"];
 const ALL_COLS = [...PUBLIC_COLS, ...PRIVATE_COLS];
 const FALLBACK_LOGO = "logo-dark.png";
 
@@ -4523,7 +4530,7 @@ function defaultState() {
     v: 1, settings: clone(DEFAULT_SETTINGS), bases: clone(DEFAULT_BASES),
     announcements: [{ id: "boas-vindas", title: "Inscrições recebidas!", body: "Obrigado às famílias que inscreveram seus atletas. Em breve divulgaremos o cronograma de treinos de cada base.", date: todayISO(), pinned: true }],
     gallery: [], sponsors: [], events: [], athletes: [], trainings: [], attendance: [], evaluations: [],
-    lineups: [], reports: [], contacts: [], punishments: [], rsvps: [], credentials: [], notices: [], consents: [], raffles: [], achievements: [], uniforms: [], treasury: [], team: [], bulletins: [], breads: [], contributions: [], signups: [], schoolcards: [], materials: [], minutes: [], exams: [], exam_subs: [], pn_aval: [], official_docs: [], matches: [], users: [],
+    lineups: [], reports: [], contacts: [], punishments: [], rsvps: [], credentials: [], notices: [], consents: [], raffles: [], achievements: [], uniforms: [], treasury: [], team: [], bulletins: [], breads: [], contributions: [], signups: [], schoolcards: [], materials: [], minutes: [], exams: [], exam_subs: [], pn_aval: [], official_docs: [], raffle_cards: [], matches: [], users: [],
     pendingVerifications: {}, outbox: [], session: null, me: null,
   };
 }
@@ -6702,7 +6709,7 @@ VIEWS.raffles = {
   },
 };
 const rfCur = () => Store.get("raffles", ui.rf.id);
-const rfSave = (r) => Store.save("raffles", r, { silent: true });
+let rfSave = (r) => Store.save("raffles", r, { silent: true });
 Actions.rfOpen = (el) => { ui.rf.id = el.dataset.id; ui.sub.raffles = "todos"; renderView(); };
 Actions.rfBack = () => { ui.rf.id = ""; renderView(); };
 Actions.rfCopy = async (el) => { await copyText(el.dataset.v); toast("Copiado. Cole no app do banco (Pix copia e cola).", "ok"); };
@@ -6735,8 +6742,8 @@ Actions.rfAdd = () => {
     { name: "qty", label: "Quantidade de números", required: true, value: "1" }, { name: "pick", label: "Números escolhidos (opcional)", hint: "Ex.: 7, 12, 45. Vazio = o portal escolhe os primeiros livres." },
     { name: "paid", label: "Já pagou", type: "checkbox", full: true }],
     async onSubmit(v) {
-      const cur = rfCur(); if (cur.status !== "aberta") throw new Error("As vendas estão encerradas."); const taken = rfTaken(cur), total = Number(cur.total) || 0; let nums = [];
-      if ((v.pick || "").trim()) { nums = [...new Set(v.pick.split(/[,;\s]+/).filter(Boolean).map(Number))]; if (nums.some((n) => !Number.isInteger(n) || n < 1 || (total && n > total))) throw new Error(total ? `Use números de 1 a ${total}.` : "Números inválidos."); const bad = nums.filter((n) => taken.has(n)); if (bad.length) throw new Error(`Já vendido(s): ${bad.join(", ")}.`); }
+      const cur = rfCur(); if (cur.status !== "aberta") throw new Error("As vendas estão encerradas."); const taken = new Set([...rfTaken(cur), ...rcAlloc(cur.id)]), total = Number(cur.total) || 0; let nums = [];
+      if ((v.pick || "").trim()) { nums = [...new Set(v.pick.split(/[,;\s]+/).filter(Boolean).map(Number))]; if (nums.some((n) => !Number.isInteger(n) || n < 1 || (total && n > total))) throw new Error(total ? `Use números de 1 a ${total}.` : "Números inválidos."); const bad = nums.filter((n) => taken.has(n)); if (bad.length) throw new Error(`Já vendido(s) ou com um atleta: ${bad.join(", ")}.`); }
       else { const qty = parseInt(v.qty, 10); if (!(qty >= 1 && qty <= 500)) throw new Error("Quantidade inválida."); if (total) { for (let n = 1; n <= total && nums.length < qty; n++) if (!taken.has(n)) nums.push(n); if (nums.length < qty) throw new Error(`Só restam ${nums.length} número(s) livre(s).`); } else { const start = cur.nextNum || 1; nums = Array.from({ length: qty }, (_, i) => start + i); } }
       const s = v.sellerId ? Store.get("athletes", v.sellerId) : null;
       const e = { id: uid(), seq: cur.nextSeq || 1, name: v.name.trim(), phone: (v.phone || "").trim(), sellerId: s ? s.id : "", sellerName: s ? s.name : "", qty: nums.length, numbers: nums.sort((a, b) => a - b), paid: !!v.paid, paidAt: v.paid ? nowISO() : "", createdAt: nowISO() };
@@ -7230,7 +7237,7 @@ Changes.impDays = (el) => { ui.imp.days = Number(el.value); renderView(); };
 Actions.impPrint = () => openArt(impactHTML(impactData(ui.imp.days), ui.imp.days), "Relatório de impacto — Chute de Ouro FC", "A4 portrait");
 
 /* ---------------- 6) BACKUP ---------------- */
-const BACKUP_COLS = ["settings", "bases", "announcements", "gallery", "sponsors", "events", "athletes", "trainings", "attendance", "evaluations", "lineups", "reports", "contacts", "punishments", "rsvps", "notices", "consents", "matches", "raffles", "achievements", "uniforms", "treasury", "team", "bulletins", "breads"];
+const BACKUP_COLS = ["settings", "raffle_cards", "bases", "announcements", "gallery", "sponsors", "events", "athletes", "trainings", "attendance", "evaluations", "lineups", "reports", "contacts", "punishments", "rsvps", "notices", "consents", "matches", "raffles", "achievements", "uniforms", "treasury", "team", "bulletins", "breads"];
 function download(name, text, type) { const url = URL.createObjectURL(new Blob([text], { type })); const a = document.createElement("a"); a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 2000); }
 VIEWS.backup = {
   render() { needDir(); return `<div class="card"><h3>💾 Backup dos dados</h3><p class="small muted" style="margin:8px 0 14px">Baixa uma cópia de tudo o que está no portal para o seu computador. Faça isso de vez em quando e guarde em um lugar seguro (pen drive ou nuvem pessoal).</p>
@@ -11578,6 +11585,136 @@ Actions.gmAuto = async () => {
   if (n) { await Store.save("settings", { geoBairros: g }); toast(n + " bairro(s) posicionado(s).", "ok"); } else toast("Não achei esses bairros no mapa. Use Posicionar e toque no mapa.", "err"); renderView();
 };
 { const mn = MENUS.diretoria; if (mn && !mn.some((x) => x[0] === "geomap")) mn.push(["geomap", "🗺️", "Mapa dos atletas"]); const g = (MENU_GROUPS.diretoria || []).find((x) => x[0] === "site"); if (g && !g[2].includes("geomap")) g[2].push("geomap"); }
+/* ===================== CARTELAS DE RIFA DOS ATLETAS ===================== */
+const rcAll = (rid) => (state.raffle_cards || []).filter((c) => c.raffleId === rid);
+const rcAlloc = (rid) => new Set(rcAll(rid).flatMap((c) => c.numbers || []));
+const rcSold = (c) => Object.keys(c.sales || {}).length, rcPaidN = (c) => Object.values(c.sales || {}).filter((s) => s.paid).length;
+const rcRange = (nums) => { const a = [...(nums || [])].sort((x, y) => x - y), out = []; for (let i = 0; i < a.length;) { let j = i; while (j + 1 < a.length && a[j + 1] === a[j] + 1) j++; out.push(j > i ? a[i] + "–" + a[j] : String(a[i])); i = j + 1; } return out.join(", "); };
+const rcSnap = (r) => ({ raffleId: r.id, code: r.code, title: r.title, prize: r.prize, price: r.price, drawDate: r.drawDate || "", pixKey: r.pixKey || PIX_DEFAULT.key, closed: r.status !== "aberta" });
+const rcFresh = async () => { try { if (Cloud.ready) await Cloud.pull(["raffle_cards"]); } catch (e) { } };
+async function rcPush(r) {
+  try { if (!Auth.isStaff() || !r) return; const snap = rcSnap(r); for (const c of rcAll(r.id)) if (Object.keys(snap).some((k) => c[k] !== snap[k])) await Store.save("raffle_cards", Object.assign({}, c, snap), { silent: true }); } catch (e) { }
+}
+{ const old = rfSave; rfSave = async (r) => { const x = await old(r); rcPush(r); return x; }; }
+const rcPayload = (c) => pixPayload({ key: c.pixKey || PIX_DEFAULT.key, amount: c.price, txid: rfTx({ code: c.code }, { seq: c.seq }) });
+const rcMine = () => { const k = curKid(); return k ? (state.raffle_cards || []).filter((c) => c.athleteId === k.id) : []; };
+async function rcSave(c) { return Store.save("raffle_cards", c, { silent: true }); }
+function rcHtml(c, staff) {
+  const sales = c.sales || {}, nums = (c.numbers || []).slice().sort((a, b) => a - b), sold = rcSold(c), paid = rcPaidN(c), pct = nums.length ? Math.round(100 * sold / nums.length) : 0;
+  const tiles = nums.map((n) => { const s = sales[n]; return `<button type="button" class="rc-n ${s ? (s.paid ? "paid" : "sold") : ""}" data-action="rcNum" data-c="${c.id}" data-n="${n}"><b>${pad2(n)}</b><small>${s ? esc(String(s.name).split(" ")[0]) : "livre"}</small>${s && s.paid ? "<i>✔</i>" : ""}</button>`; }).join("");
+  const rows = nums.filter((n) => sales[n]).map((n) => { const s = sales[n]; return `<div class="rc-s"><span><b>Nº ${pad2(n)}</b> · ${esc(s.name)}${s.phone ? ` <small class="muted">${esc(s.phone)}</small>` : ""}<br><small class="muted">${s.paid ? "✔ pago e confirmado" : "⏳ aguardando pagamento"}</small></span>${staff ? `<span class="rc-b">${s.paid ? `<button class="btn btn-xs" data-action="rcUnpay" data-c="${c.id}" data-n="${n}">Desfazer</button>` : `<button class="btn btn-xs btn-gold" data-action="rcPay" data-c="${c.id}" data-n="${n}">✅ Confirmar pago</button>`}</span>` : ""}</div>`; }).join("");
+  return `<div class="rc-card"><div class="rc-hd"><img src="${esc(logoDark())}" alt=""><div><small>CARTELA DE RIFA · ${esc(c.athleteName || "")}</small><h3>${esc(c.title)}</h3><p>🎁 ${esc(c.prize)}</p></div></div>
+    <div class="rc-info"><div><small>Valor do número</small><b>${brl(c.price)}</b></div><div><small>Sorteio</small><b>${c.drawDate ? fmtDate(c.drawDate) : "a definir"}</b></div><div><small>Meus números</small><b>${nums.length}</b></div></div>
+    ${c.closed ? '<div class="alert small" style="margin:10px 0">🔒 Vendas encerradas.</div>' : ""}
+    <div class="rc-pg"><div class="rc-bar"><u style="width:${pct}%"></u></div><span>${sold} de ${nums.length} vendidos · ${paid} pagos · a receber ${brl((sold - paid) * c.price)}</span></div>
+    <div class="rc-grid">${tiles}</div><p class="muted small" style="margin:6px 0">Toque em um número para anotar o comprador. <span class="rc-lg l"></span> livre <span class="rc-lg s"></span> vendido <span class="rc-lg p"></span> pago</p>
+    <div class="pill-row" style="margin:10px 0"><button class="btn btn-sm btn-gold" data-action="rcPix" data-c="${c.id}">📲 QR do Pix</button><button class="btn btn-sm" data-action="rcPrint" data-c="${c.id}">🖨️ Imprimir cartela</button></div>
+    ${rows ? `<div class="rc-sl">${rows}</div>` : ""}</div>`;
+}
+VIEWS.rfcards = {
+  render() {
+    const me = Auth.me(); if (!me || !["atleta", "responsavel"].includes(me.role)) return '<div class="empty">Disponível para atletas e responsáveis.</div>';
+    if (!ui.rcAt || Date.now() - ui.rcAt > 30000) { ui.rcAt = Date.now(); rcFresh().then(() => { if (ui.view === "rfcards") renderView(); }); }
+    const k = curKid(), list = rcMine();
+    return `${kidChips()}<div class="card gold"><h3>🎟️ Minhas rifas</h3><p class="muted small" style="margin-top:4px">${k ? `Cartelas de <b>${esc(k.name.split(" ")[0])}</b>. ` : ""}Quando vender um número, toque nele e anote o nome e o telefone de quem comprou. A diretoria confirma o pagamento pelo Pix do clube.</p></div>
+    ${list.map((c) => rcHtml(c, false)).join("") || '<div class="empty" style="margin-top:12px">Ainda não há cartela para você. Quando a diretoria dividir os números da rifa, ela aparece aqui.</div>'}`;
+  },
+};
+{ ["atleta", "responsavel"].forEach((r) => { const mn = MENUS[r]; if (mn && !mn.some((x) => x[0] === "rfcards")) mn.splice(Math.min(2, mn.length), 0, ["rfcards", "🎟️", "Minhas rifas"]); }); const g = (MENU_GROUPS.responsavel || []).find((x) => x[0] === "loja"); if (g && !g[2].includes("rfcards")) g[2].unshift("rfcards"); }
+const rcCard = (id) => Store.get("raffle_cards", id);
+async function rcSetSale(c, n, name, phone) {
+  if (Auth.isStaff()) { await rcFresh(); const cur = rcCard(c.id), old = (cur.sales || {})[n]; if (old && old.paid) throw new Error("Número já pago."); await rcSave(Object.assign({}, cur, { sales: Object.assign({}, cur.sales || {}, { [n]: Object.assign({}, old || {}, { name, phone, at: nowISO(), paid: false }) }) })); }
+  else { await igRpc("rifa_vender", { p_card: c.id, p_num: n, p_name: name, p_phone: phone || "" }); await rcFresh(); }
+}
+async function rcFreeSale(c, n) {
+  if (Auth.isStaff()) { await rcFresh(); const cur = rcCard(c.id), s = Object.assign({}, cur.sales || {}); delete s[n]; await rcSave(Object.assign({}, cur, { sales: s })); }
+  else { await igRpc("rifa_liberar", { p_card: c.id, p_num: n }); await rcFresh(); }
+}
+function rcSaleForm(c, n, s) {
+  openForm({ title: `Número ${pad2(n)} — ${c.title}`, intro: `Valor: ${brl(c.price)}`, submit: "Salvar venda", fields: [{ name: "name", label: "Nome do comprador", required: true, full: true, value: s ? s.name : "" }, { name: "phone", label: "Telefone do comprador (WhatsApp)", value: s ? s.phone || "" : "", placeholder: "(85) 99999-9999" }],
+    async onSubmit(v) { try { await rcSetSale(c, n, v.name.trim(), (v.phone || "").trim()); } catch (e) { throw new Error(e.message || "Não foi possível salvar."); } closeModal(); renderView(); toast("Venda anotada.", "ok"); } });
+}
+Actions.rcNum = (el) => {
+  const c = rcCard(el.dataset.c), n = Number(el.dataset.n); if (!c) return; const s = (c.sales || {})[n];
+  if (c.closed && !Auth.isStaff()) return toast("Vendas encerradas.", "err");
+  if (!s) return rcSaleForm(c, n, null);
+  const wa = waNumber(s.phone), txt = `Olá, ${String(s.name).split(" ")[0]}! Obrigado por apoiar o Chute de Ouro FC na rifa *${c.title}* (${c.prize}).\nSeu número: *${pad2(n)}* · Valor: *${brl(c.price)}*\n\nPix copia e cola:\n${rcPayload(c)}`;
+  openModal(`<div class="modal-head"><h3>Número ${pad2(n)}</h3></div><div class="grid" style="gap:10px"><div class="card"><b>${esc(s.name)}</b><br><span class="muted small">${esc(s.phone || "sem telefone")} · ${s.paid ? "✔ pago e confirmado" : "⏳ aguardando pagamento"}</span></div>
+    <div class="pill-row"><button class="btn btn-gold" data-action="rcPix" data-c="${c.id}">📲 QR do Pix</button>${wa.ok ? `<a class="btn" target="_blank" rel="noopener" href="https://wa.me/${wa.number}?text=${encodeURIComponent(txt)}">💬 Enviar Pix ao comprador</a>` : ""}</div>
+    ${s.paid ? '<p class="muted small">Número já pago. Para alterar, fale com a diretoria.</p>' : `<div class="pill-row"><button class="btn" data-action="rcEdit" data-c="${c.id}" data-n="${n}">✏️ Editar comprador</button><button class="btn btn-danger" data-action="rcFree" data-c="${c.id}" data-n="${n}">Liberar número</button></div>`}</div>`);
+};
+Actions.rcEdit = (el) => { const c = rcCard(el.dataset.c), n = Number(el.dataset.n); closeModal(); setTimeout(() => rcSaleForm(c, n, (c.sales || {})[n]), 50); };
+Actions.rcFree = async (el) => { const c = rcCard(el.dataset.c), n = Number(el.dataset.n); if (!(await confirmDialog(`Liberar o número ${pad2(n)}? O nome do comprador será apagado.`, { ok: "Liberar", danger: true }))) return; try { await rcFreeSale(c, n); closeModal(); renderView(); toast("Número liberado.", "ok"); } catch (e) { toast(e.message || "Erro.", "err"); } };
+Actions.rcPix = (el) => { const c = rcCard(el.dataset.c); if (!c) return; const p = rcPayload(c); openModal(`<div class="modal-head"><h3>Pix — ${brl(c.price)} por número</h3></div><div style="text-align:center">${pixBox(p, 240)}<p class="small muted" style="margin-top:8px">${esc(c.title)} · quem comprar escaneia e paga ${brl(c.price)} por número. Se levar mais de um, altere o valor no app do banco.</p><textarea readonly rows="4" style="width:100%;margin-top:8px;font-size:11px" onclick="this.select()">${esc(p)}</textarea><div class="pill-row" style="justify-content:center;margin-top:10px"><button class="btn btn-gold" data-action="rfCopy" data-v="${esc(p)}">📋 Copiar</button></div></div>`); };
+Actions.rcPrint = (el) => {
+  const c = rcCard(el.dataset.c); if (!c) return; const nums = (c.numbers || []).slice().sort((a, b) => a - b), s = c.sales || {};
+  const rows = nums.map((n) => `<tr><td style="font-weight:900;font-size:16px;text-align:center">${pad2(n)}</td><td>${s[n] ? esc(s[n].name) : ""}</td><td>${s[n] ? esc(s[n].phone || "") : ""}</td><td style="text-align:center">${s[n] && s[n].paid ? "✔" : ""}</td></tr>`).join("");
+  openArt(`<div style="background:#fff;color:#111;padding:18px;max-width:760px;margin:auto;font-family:system-ui"><div style="display:flex;gap:14px;align-items:center;border-bottom:3px solid #d4af37;padding-bottom:10px"><img src="${esc(logoLight())}" style="width:70px" alt=""><div style="flex:1"><div style="font-size:12px;letter-spacing:.1em">CHUTE DE OURO FC · CARTELA DE RIFA</div><h1 style="margin:2px 0;font-size:22px">${esc(c.title)}</h1><div>🎁 ${esc(c.prize)} · <b>${brl(c.price)}</b> por número${c.drawDate ? " · sorteio em " + fmtDate(c.drawDate) : ""}</div><div style="font-size:13px">Atleta: <b>${esc(c.athleteName || "")}</b></div></div><div style="width:120px">${pixBox(rcPayload(c), 120)}<div style="font-size:9px;text-align:center">Pix</div></div></div>
+    <table style="width:100%;border-collapse:collapse;margin-top:12px;font-size:13px"><thead><tr style="background:#f3e2a0"><th style="width:60px;border:1px solid #999;padding:5px">Nº</th><th style="border:1px solid #999">Comprador</th><th style="width:160px;border:1px solid #999">Telefone</th><th style="width:50px;border:1px solid #999">Pago</th></tr></thead><tbody>${rows.replace(/<td/g, '<td style="border:1px solid #999;padding:9px 6px;height:20px"').replace(/style="border:1px solid #999;padding:9px 6px;height:20px" style="/g, 'style="border:1px solid #999;padding:9px 6px;height:20px;')}</tbody></table><p style="font-size:11px;margin-top:8px">Pague pelo Pix e envie o comprovante ao WhatsApp da escola. Chute de Ouro FC — ${esc(S().slogan)}</p></div>`, "Cartela — " + c.title, "A4 portrait");
+};
+/* --- diretoria: dividir e acompanhar --- */
+function rcFreeNums(r) { const total = Number(r.total) || 0, used = new Set([...rcAlloc(r.id), ...rfTaken(r)]); const out = []; for (let n = 1; n <= total; n++) if (!used.has(n)) out.push(n); return out; }
+async function rcGive(r, athleteId, nums) {
+  const a = Store.get("athletes", athleteId); if (!a || !nums.length) return; const id = "rc_" + r.id + "_" + a.id, cur = rcCard(id), seq = cur ? cur.seq : rcAll(r.id).reduce((m, x) => Math.max(m, x.seq || 0), 0) + 1;
+  const base = cur || { id, athleteId: a.id, seq, sales: {}, numbers: [] }; await rcSave(Object.assign({}, base, rcSnap(r), { athleteName: a.name, numbers: [...new Set([...(base.numbers || []), ...nums])].sort((x, y) => x - y) }));
+}
+Actions.rcAuto = () => {
+  needStaff(); const r = rfCur(), free = rcFreeNums(r); if (!(Number(r.total) > 0)) return toast("Defina o “Total de números” da rifa (Editar) para poder dividir.", "err"); if (!free.length) return toast("Não há números livres para dividir.", "err");
+  const ath = state.athletes.slice().sort((a, b) => norm(a.name).localeCompare(norm(b.name)));
+  openForm({ title: "Dividir números automaticamente", size: "wide", intro: `Números livres agora: ${free.length}. A divisão é igual entre os atletas marcados.`, submit: "Dividir e criar cartelas", fields: [
+    { name: "ids", label: "Atletas que vão vender", type: "checks", value: ath.map((a) => a.id), options: ath.map((a) => [a.id, a.name]) },
+    { name: "qty", label: "Números por atleta (vazio = dividir tudo igualmente)", value: r.perAthlete ? String(r.perAthlete) : "", placeholder: "Ex.: 15" },
+    { name: "mode", label: "Como distribuir", type: "select", value: "seq", options: [["seq", "Em blocos seguidos (1–15, 16–30…)"], ["rnd", "Sorteados (embaralhados)"]] }],
+    async onSubmit(v) {
+      const ids = [].concat(v.ids || []).filter(Boolean); if (!ids.length) throw new Error("Marque ao menos um atleta."); let pool = free.slice(); if (v.mode === "rnd") for (let i = pool.length - 1; i > 0; i--) { const b = new Uint32Array(1); crypto.getRandomValues(b); const j = b[0] % (i + 1); [pool[i], pool[j]] = [pool[j], pool[i]]; }
+      const q = v.qty ? parseInt(v.qty, 10) : 0; if (v.qty && !(q >= 1)) throw new Error("Quantidade inválida."); if (q && q * ids.length > pool.length) throw new Error(`Faltam números: ${ids.length} atletas × ${q} = ${q * ids.length}, mas só há ${pool.length} livres.`);
+      const base = q ? q : Math.floor(pool.length / ids.length), extra = q ? 0 : pool.length % ids.length; let p = 0;
+      for (let i = 0; i < ids.length; i++) { const k = base + (i < extra ? 1 : 0); await rcGive(r, ids[i], pool.slice(p, p + k)); p += k; }
+      closeModal(); renderView(); toast(`${ids.length} cartela(s) criada(s).`, "ok"); } });
+};
+Actions.rcManual = () => {
+  needStaff(); const r = rfCur(), free = rcFreeNums(r); if (!(Number(r.total) > 0)) return toast("Defina o “Total de números” da rifa (Editar) primeiro.", "err");
+  const ath = state.athletes.slice().sort((a, b) => norm(a.name).localeCompare(norm(b.name)));
+  openForm({ title: "Dar números a um atleta", intro: `Livres: ${free.length} (de 1 a ${r.total}).`, submit: "Entregar", fields: [
+    { name: "aid", label: "Atleta", type: "select", required: true, options: [["", "— escolha —"], ...ath.map((a) => [a.id, a.name])] },
+    { name: "pick", label: "Números específicos (opcional)", placeholder: "Ex.: 1-10, 25, 40", hint: "Aceita intervalos com traço." }, { name: "qty", label: "Ou quantidade (pega os primeiros livres)", placeholder: "Ex.: 10" }],
+    async onSubmit(v) {
+      if (!v.aid) throw new Error("Escolha o atleta."); const fs = new Set(rcFreeNums(rfCur())); let nums = [];
+      if ((v.pick || "").trim()) { v.pick.split(/[,;\s]+/).filter(Boolean).forEach((t) => { const m = t.match(/^(\d+)\s*[-–]\s*(\d+)$/); if (m) { for (let n = +m[1]; n <= +m[2] && n - m[1] < 5001; n++) nums.push(n); } else nums.push(Number(t)); }); nums = [...new Set(nums)]; const bad = nums.filter((n) => !fs.has(n)); if (bad.length) throw new Error("Não disponíveis: " + bad.slice(0, 12).join(", ") + (bad.length > 12 ? "…" : "")); }
+      else { const q = parseInt(v.qty, 10); if (!(q >= 1)) throw new Error("Informe os números ou a quantidade."); nums = [...fs].sort((a, b) => a - b).slice(0, q); if (nums.length < q) throw new Error(`Só há ${nums.length} número(s) livre(s).`); }
+      await rcGive(rfCur(), v.aid, nums); closeModal(); renderView(); toast(`${nums.length} número(s) entregue(s).`, "ok"); } });
+};
+Actions.rcOpen = async (el) => { await rcFresh(); const c = rcCard(el.dataset.c); if (!c) return; openModal(`<div class="modal-head"><h3>Cartela de ${esc(c.athleteName || "")}</h3></div>${rcHtml(c, true)}`, "xwide"); };
+Actions.rcPay = async (el) => {
+  needStaff(); await rcFresh(); const c = rcCard(el.dataset.c), n = Number(el.dataset.n), r = Store.get("raffles", c.raffleId), s = (c.sales || {})[n]; if (!c || !r || !s) return;
+  let e = s.entryId ? (r.entries || []).find((x) => x.id === s.entryId) : null, next;
+  if (e) { e = Object.assign({}, e, { paid: true, paidAt: nowISO() }); next = Object.assign({}, r, { entries: r.entries.map((x) => (x.id === e.id ? e : x)) }); }
+  else { e = { id: uid(), seq: r.nextSeq || 1, name: s.name, phone: s.phone || "", sellerId: c.athleteId, sellerName: c.athleteName || "", qty: 1, numbers: [n], paid: true, paidAt: nowISO(), createdAt: nowISO(), cardId: c.id }; next = Object.assign({}, r, { entries: [...(r.entries || []), e], nextSeq: e.seq + 1, nextNum: Math.max(r.nextNum || 1, n + 1) }); }
+  await rfSave(next); await rfCash(next, e); const c2 = rcCard(c.id); await rcSave(Object.assign({}, c2, { sales: Object.assign({}, c2.sales, { [n]: Object.assign({}, c2.sales[n], { paid: true, paidAt: e.paidAt, entryId: e.id }) }) }));
+  renderView(); Actions.rcOpenAgain(c.id); toast("Pagamento confirmado e lançado no caixa.", "ok");
+};
+Actions.rcUnpay = async (el) => {
+  needStaff(); await rcFresh(); const c = rcCard(el.dataset.c), n = Number(el.dataset.n), r = Store.get("raffles", c.raffleId), s = (c.sales || {})[n]; if (!c || !r || !s) return;
+  const e = (r.entries || []).find((x) => x.id === s.entryId); if (e) { const e2 = Object.assign({}, e, { paid: false, paidAt: "" }); const next = Object.assign({}, r, { entries: r.entries.map((x) => (x.id === e.id ? e2 : x)) }); await rfSave(next); await rfCash(next, e2); }
+  const c2 = rcCard(c.id); await rcSave(Object.assign({}, c2, { sales: Object.assign({}, c2.sales, { [n]: Object.assign({}, c2.sales[n], { paid: false, paidAt: "" }) }) })); renderView(); Actions.rcOpenAgain(c.id); toast("Pagamento desfeito.", "ok");
+};
+Actions.rcOpenAgain = (id) => { if (!document.querySelector(".rc-card")) return; const c = rcCard(id); if (!c) return; const b = document.querySelector(".modal .rc-card"); if (b) { const w = document.createElement("div"); w.innerHTML = rcHtml(c, true); b.replaceWith(w.firstElementChild); } };
+Actions.rcDel = async (el) => {
+  needStaff(); await rcFresh(); const c = rcCard(el.dataset.c); if (!c) return; const sold = Object.keys(c.sales || {}).map(Number);
+  if (!(await confirmDialog(sold.length ? `Recolher os números <b>não vendidos</b> de ${esc(c.athleteName)}? Os ${sold.length} vendidos continuam com ele.` : `Remover a cartela de ${esc(c.athleteName)}? Os números voltam a ficar livres.`, { ok: "Recolher", danger: true }))) return;
+  if (sold.length) await rcSave(Object.assign({}, c, { numbers: sold.sort((a, b) => a - b) })); else await Store.remove("raffle_cards", c.id); renderView(); toast("Feito.", "ok");
+};
+Actions.rcWa = (el) => { const c = rcCard(el.dataset.c), a = Store.get("athletes", c.athleteId), wa = waNumber(a && a.guardianPhone); if (!wa.ok) return toast("WhatsApp indisponível: " + (wa.reason || "sem telefone") + ".", "err");
+  const txt = `Olá, ${a ? guardianOf(a) : "família"}! 🎟️ A cartela da rifa *${c.title}* (${c.prize}) de ${String(c.athleteName).split(" ")[0]} já está no site.\nNúmeros: ${rcRange(c.numbers)} (${(c.numbers || []).length} números de ${brl(c.price)}).\nEntre no portal, vá em *Minhas rifas* e anote o comprador de cada número vendido. O pagamento cai direto no Pix do clube.\nhttps://chute-de-ouro.pages.dev`; const href = `https://wa.me/${wa.number}?text=${encodeURIComponent(txt)}`; const w = window.open(href, "_blank"); if (!w) location.href = href; };
+function rcStaffBox(r) {
+  const cs = rcAll(r.id).sort((a, b) => String(a.athleteName).localeCompare(String(b.athleteName), "pt-BR")), tot = cs.reduce((t, c) => t + (c.numbers || []).length, 0), sold = cs.reduce((t, c) => t + rcSold(c), 0), paid = cs.reduce((t, c) => t + rcPaidN(c), 0);
+  return `<details open style="margin:10px 0"><summary class="small" style="cursor:pointer;color:var(--gold)">🎟️ Cartelas dos atletas${cs.length ? ` — ${cs.length} cartela(s), ${sold}/${tot} vendidos, ${paid} pagos` : ""}</summary><div style="margin-top:8px"><div class="pill-row"><button class="btn btn-sm btn-gold" data-action="rcAuto">⚡ Dividir automático</button><button class="btn btn-sm" data-action="rcManual">✍️ Dar números (manual)</button></div>
+    <div class="list" style="margin-top:8px">${cs.map((c) => `<div class="item" style="align-items:flex-start"><div style="flex:1;min-width:180px"><b>${esc(c.athleteName)}</b> <span class="tag">${(c.numbers || []).length} números</span><div class="small muted">Nº ${esc(rcRange(c.numbers))}<br>vendidos <b>${rcSold(c)}</b> · pagos <b>${rcPaidN(c)}</b> · a confirmar <b>${rcSold(c) - rcPaidN(c)}</b></div></div><div class="row-actions"><button class="btn btn-xs btn-gold" data-action="rcOpen" data-c="${c.id}">Abrir</button><button class="btn btn-xs" data-action="rcPrint" data-c="${c.id}">🖨️</button><button class="btn btn-xs" data-action="rcWa" data-c="${c.id}">💬 Avisar</button><button class="btn btn-xs btn-danger" data-action="rcDel" data-c="${c.id}">✕</button></div></div>`).join("") || '<div class="muted small">Nenhuma cartela ainda. Use “Dividir automático” para repartir os números entre os atletas.</div>'}</div></div></details>`;
+}
+{ const _e = rfExtra; rfExtra = function (r) { return _e(r) + rcStaffBox(r); }; }
+/* mantém a cartela em sincronia quando a diretoria mexe nos pagamentos da lista de participantes */
+{ const p0 = Actions.rfPaid; Actions.rfPaid = async function (el) { await p0(el); try { const e = rfEntry(el.dataset.id); if (e && e.cardId) { const c = rcCard(e.cardId), n = e.numbers[0]; if (c && (c.sales || {})[n]) await rcSave(Object.assign({}, c, { sales: Object.assign({}, c.sales, { [n]: Object.assign({}, c.sales[n], { paid: !!e.paid, paidAt: e.paidAt || "", entryId: e.id }) }) })); } } catch (x) { } };
+  const d0 = Actions.rfDelEntry; Actions.rfDelEntry = async function (el) { const e0 = rfEntry(el.dataset.id); await d0(el); try { if (e0 && e0.cardId && !rfEntry(e0.id)) { const c = rcCard(e0.cardId), n = e0.numbers[0], s = c && (c.sales || {})[n]; if (s) { const s2 = Object.assign({}, s, { paid: false, paidAt: "" }); delete s2.entryId; await rcSave(Object.assign({}, c, { sales: Object.assign({}, c.sales, { [n]: s2 }) })); } } } catch (x) { } }; }
 /* ===================== GRÁFICOS DO CAIXA ===================== */
 VIEWS.cashCharts = {
   render() {
