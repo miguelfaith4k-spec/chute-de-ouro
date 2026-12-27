@@ -12085,6 +12085,94 @@ Actions.ppOpen = (el) => {
 };
 Actions.ppAg = (el) => { const p = ppAll().find((x) => x.id === el.dataset.id); closeModal(); ui.view = "pagenda"; renderApp(); setTimeout(() => { paForm(null, p && p.nextDate && p.nextDate >= todayISO() ? p.nextDate : todayISO()); const s = document.querySelector('form[data-form=generic] [name=pid]'); if (s) s.value = p.id; const t = document.querySelector('form[data-form=generic] [name=title]'); if (t && p) t.value = "Reunião com " + p.name; }, 80); };
 { const mn = MENUS.diretoria; if (mn && !mn.some((x) => x[0] === "partners")) mn.push(["partners", "🤝", "Carteira de parceiros"]); const g = (MENU_GROUPS.diretoria || []).find((x) => x[0] === "pessoas"); if (g && !g[2].includes("partners")) g[2].push("partners"); }
+/* ===================== REUNIÃO DE DIRETORIA ===================== */
+const rdAll = () => (state.minutes || []).filter((m) => m.kind === "rd");
+const rdDirs = () => state.users.filter((u) => u.role === "diretoria" && u.status === "ativo");
+const rdTally = (it) => { const v = Object.values(it.votes || {}), c = (k) => v.filter((x) => x.v === k).length; return { s: c("sim"), n: c("nao"), a: c("abs"), t: v.length }; };
+const rdRes = (it) => { const t = rdTally(it); return `${t.s > t.n ? "Aprovado" : t.n > t.s ? "Rejeitado" : "Empate"} (${t.s} sim, ${t.n} não, ${t.a} abstenção)`; };
+const RD_ST = { pauta: ["Pauta aberta", "warn"], aberta: ["Em andamento", "ok"], encerrada: ["Encerrada", ""] };
+const rdGet = (id) => rdAll().find((x) => x.id === id);
+const rdPut = async (m, reopen) => { await Store.save("minutes", m); renderView(); if (reopen !== false) Actions.rdOpen({ dataset: { id: m.id } }); };
+const rdLines = (t) => String(t || "").split(/\n+/).map((x) => x.replace(/^\s*(?:[-•*]|\d+[.)])\s*/, "").trim()).filter(Boolean).slice(0, 20);
+VIEWS.rdir = {
+  render() {
+    needDir(); const l = rdAll().sort((a, b) => String(b.date).localeCompare(String(a.date)));
+    return `<div class="card gold"><div class="pr-hero"><div><h3>🏛️ Reunião de diretoria</h3><p class="muted small" style="margin-top:4px">Monte a pauta antes, deixe os diretores votarem no sistema, registre as decisões e, ao encerrar, os encaminhamentos viram tarefas em <b>Delegações</b> e a ata sai em PDF para assinar.</p></div><div class="pr-btns"><button class="btn btn-gold" data-action="rdNew">+ Nova reunião</button></div></div></div>
+    <div class="pt-l" style="margin-top:14px">${l.map((m) => { const st = RD_ST[m.status] || RD_ST.pauta, v = (m.items || []).filter((i) => i.type === "voto").length; return `<div class="pt-c" style="cursor:pointer" data-action="rdOpen" data-id="${m.id}"><div class="pt-h"><b>${esc(m.title)}</b><span class="tag ${st[1]}">${st[0]}</span></div><div class="small muted">${fmtDate(m.date)}${m.time ? " · 🕒 " + esc(m.time) : ""}${m.place ? " · 📍 " + esc(m.place) : ""}</div><div class="small" style="margin-top:4px">${(m.items || []).length} ponto(s) · ${v} votação(ões) · ${(m.enc || []).length} encaminhamento(s)</div></div>`; }).join("") || '<div class="empty">Nenhuma reunião ainda. Toque em “+ Nova reunião”.</div>'}</div>`;
+  },
+};
+Actions.rdNew = () => {
+  needDir(); openForm({ title: "Nova reunião de diretoria", size: "wide", submit: "Criar pauta", fields: [{ name: "title", label: "Título", required: true, full: true, value: "Reunião ordinária da diretoria" }, { name: "date", label: "Data", type: "date", required: true, value: todayISO() }, { name: "time", label: "Horário", type: "time" }, { name: "place", label: "Local", full: true },
+    { name: "disc", label: "Pontos para discussão (um por linha)", type: "textarea", rows: 4, full: true, placeholder: "Calendário de eventos\nSituação do caixa" }, { name: "vote", label: "Pontos para votação (um por linha)", type: "textarea", rows: 3, full: true, placeholder: "Aprovar compra de 30 camisas?\nAprovar mensalidade simbólica?" }],
+    async onSubmit(v) { const mk = (t, type) => ({ id: uid(), title: t.slice(0, 140), type, desc: "", votes: {}, closed: false, decision: "" }), items = [...rdLines(v.disc).map((t) => mk(t, "info")), ...rdLines(v.vote).map((t) => mk(t, "voto"))]; if (!items.length) throw new Error("Coloque pelo menos um ponto na pauta."); const m = { id: uid(), kind: "rd", title: v.title.trim(), date: v.date, time: v.time || "", place: (v.place || "").trim(), status: "pauta", items, enc: [], attendeeIds: [], attendees: "", topics: "", decisions: "", tasks: [], by: (Auth.me() || {}).name || "" }; await Store.save("minutes", m); closeModal(); renderView(); toast("Pauta criada.", "ok"); setTimeout(() => Actions.rdOpen({ dataset: { id: m.id } }), 150); } });
+};
+Actions.rdOpen = (el) => {
+  needDir(); const m = rdGet(el.dataset.id); if (!m) return; const me = Auth.me() || {}, dirs = rdDirs(), st = RD_ST[m.status] || RD_ST.pauta, live = m.status === "aberta", done = m.status === "encerrada", pres = m.attendeeIds || [];
+  openModal(`<div class="modal-head"><h3>🏛️ ${esc(m.title)}</h3></div><div class="grid" style="gap:12px">
+  <div class="small muted"><span class="tag ${st[1]}">${st[0]}</span> ${fmtDate(m.date)}${m.time ? " · 🕒 " + esc(m.time) : ""}${m.place ? " · 📍 " + esc(m.place) : ""}</div>
+  ${live || done ? `<div class="card"><b>👥 Presentes</b><div class="pill-row" style="margin-top:8px">${dirs.map((u) => `<button class="btn btn-xs ${pres.includes(u.id) ? "btn-gold" : ""}" ${done ? "disabled" : ""} data-action="rdPres" data-id="${m.id}" data-u="${u.id}">${pres.includes(u.id) ? "✔ " : ""}${esc(u.name)}</button>`).join("") || '<span class="muted small">Nenhum diretor cadastrado.</span>'}</div></div>` : ""}
+  <div class="card"><b>📋 Pauta</b><div class="grid" style="gap:10px;margin-top:8px">${(m.items || []).map((it, i) => { const t = rdTally(it), mine = (it.votes || {})[me.id], can = live && !it.closed;
+    return `<div class="pt-c" style="border-left-color:${it.closed ? "#22c55e" : "rgba(246,215,122,.5)"}"><div class="pt-h"><b>${i + 1}. ${esc(it.title)}</b><span class="tag">${it.type === "voto" ? "🗳️ Votação" : "💬 Discussão"}</span>${it.closed ? '<span class="tag ok">Decidido</span>' : ""}</div>
+    ${it.type === "voto" ? `<div class="small">👍 ${t.s} · 👎 ${t.n} · ⚪ ${t.a} <span class="muted">· votaram ${t.t} de ${dirs.length}</span></div>${can ? `<div class="pill-row" style="margin-top:8px">${[["sim", "👍 Sim"], ["nao", "👎 Não"], ["abs", "⚪ Abstenção"]].map(([k, lb]) => `<button class="btn btn-xs ${mine && mine.v === k ? "btn-gold" : ""}" data-action="rdVote" data-id="${m.id}" data-i="${it.id}" data-v="${k}">${lb}</button>`).join("")}</div>` : ""}${it.closed && done ? `<div class="small muted" style="margin-top:4px">${Object.values(it.votes || {}).map((x) => esc(x.name) + ": " + ({ sim: "sim", nao: "não", abs: "abst." }[x.v])).join(" · ")}</div>` : ""}` : ""}
+    ${it.decision ? `<div class="small" style="margin-top:6px">✅ <b>${esc(it.decision)}</b></div>` : ""}
+    <div class="pill-row" style="margin-top:8px">${live && !it.closed ? (it.type === "voto" ? `<button class="btn btn-xs btn-gold" data-action="rdItemClose" data-id="${m.id}" data-i="${it.id}">🔒 Encerrar votação</button>` : `<button class="btn btn-xs btn-gold" data-action="rdItemClose" data-id="${m.id}" data-i="${it.id}">✍️ Registrar decisão</button>`) : ""}${live && it.closed ? `<button class="btn btn-xs" data-action="rdItemOpen" data-id="${m.id}" data-i="${it.id}">↩ Reabrir</button>` : ""}${!done ? `<button class="btn btn-xs btn-danger" data-action="rdItemDel" data-id="${m.id}" data-i="${it.id}">✕</button>` : ""}</div></div>`; }).join("")}</div>${!done ? `<div class="pill-row" style="margin-top:10px"><button class="btn btn-xs" data-action="rdItemAdd" data-id="${m.id}">+ Ponto</button></div>` : ""}</div>
+  <div class="card"><b>📌 Encaminhamentos</b> <span class="muted small">(viram tarefas ao encerrar)</span><div class="grid" style="gap:8px;margin-top:8px">${(m.enc || []).map((e) => `<div class="pa-r"><div class="pa-t"><span>${e.taskId ? "✅" : "📌"}</span><div><b>${esc(e.what)}</b><small>👤 ${esc(e.assigneeName || "—")}${e.due ? " · 📅 " + fmtDate(e.due) : ""}${e.taskId ? " · virou tarefa" : ""}</small></div></div>${e.taskId ? "" : `<button class="btn btn-xs btn-danger" data-action="rdEncDel" data-id="${m.id}" data-e="${e.id}">✕</button>`}</div>`).join("") || '<span class="muted small">Nenhum ainda.</span>'}</div><div class="pill-row" style="margin-top:10px"><button class="btn btn-xs" data-action="rdEncAdd" data-id="${m.id}">+ Encaminhamento</button></div></div>
+  <div class="pill-row">${m.status === "pauta" ? `<button class="btn btn-gold" data-action="rdStart" data-id="${m.id}">▶ Abrir reunião</button>` : ""}${live ? `<button class="btn btn-gold" data-action="rdEnd" data-id="${m.id}">🔒 Encerrar e gerar tarefas</button>` : ""}${done ? `<button class="btn btn-gold" data-action="rdPdf" data-id="${m.id}">📄 Ata em PDF</button>` : ""}<button class="btn" data-action="rdWa" data-id="${m.id}">💬 Enviar pauta</button>${!done ? `<button class="btn btn-danger" data-action="rdDel" data-id="${m.id}">Excluir</button>` : ""}</div></div>`, "wide");
+};
+Actions.rdStart = async (el) => { const m = rdGet(el.dataset.id); if (m) await rdPut(Object.assign({}, m, { status: "aberta", attendeeIds: rdDirs().map((u) => u.id) })); };
+Actions.rdPres = async (el) => { const m = rdGet(el.dataset.id); if (!m || m.status === "encerrada") return; const p = m.attendeeIds || [], u = el.dataset.u; await rdPut(Object.assign({}, m, { attendeeIds: p.includes(u) ? p.filter((x) => x !== u) : [...p, u] })); };
+Actions.rdVote = async (el) => {
+  needDir(); try { if (Cloud.live()) await Cloud.pull(["minutes"]); } catch (e) { }
+  const m = rdGet(el.dataset.id), me = Auth.me() || {}; if (!m || m.status !== "aberta") return toast("A votação não está aberta.", "err");
+  const items = m.items.map((it) => (it.id !== el.dataset.i ? it : it.closed ? it : Object.assign({}, it, { votes: Object.assign({}, it.votes || {}, { [me.id]: { v: el.dataset.v, name: me.name || "", at: nowISO() } }) })));
+  const p = m.attendeeIds || []; await rdPut(Object.assign({}, m, { items, attendeeIds: p.includes(me.id) ? p : [...p, me.id] })); toast("Voto registrado.", "ok");
+};
+Actions.rdItemClose = (el) => {
+  const m = rdGet(el.dataset.id), it = m && m.items.find((x) => x.id === el.dataset.i); if (!it) return;
+  const fin = async (txt) => { await rdPut(Object.assign({}, m, { items: m.items.map((x) => (x.id === it.id ? Object.assign({}, x, { closed: true, decision: txt }) : x)) })); };
+  if (it.type === "voto") { if (!rdTally(it).t) return toast("Ninguém votou ainda.", "err"); fin(rdRes(it)); }
+  else { closeModal(); setTimeout(() => openForm({ title: "Decisão — " + it.title, fields: [{ name: "d", label: "O que ficou decidido", type: "textarea", rows: 3, required: true, full: true, value: it.decision || "" }], async onSubmit(v) { closeModal(); await fin(v.d.trim().slice(0, 400)); } }), 60); }
+};
+Actions.rdItemOpen = async (el) => { const m = rdGet(el.dataset.id); if (m) await rdPut(Object.assign({}, m, { items: m.items.map((x) => (x.id === el.dataset.i ? Object.assign({}, x, { closed: false, decision: "" }) : x)) })); };
+Actions.rdItemDel = async (el) => { const m = rdGet(el.dataset.id); if (m && (await confirmDialog("Remover este ponto da pauta?", { ok: "Remover" }))) await rdPut(Object.assign({}, m, { items: m.items.filter((x) => x.id !== el.dataset.i) })); };
+Actions.rdItemAdd = (el) => { const m = rdGet(el.dataset.id); if (!m) return; closeModal(); setTimeout(() => openForm({ title: "Novo ponto", fields: [{ name: "t", label: "Ponto", required: true, full: true }, { name: "k", label: "Tipo", type: "select", value: "info", options: [["info", "Discussão"], ["voto", "Votação"]] }], async onSubmit(v) { const c = rdGet(m.id); closeModal(); await rdPut(Object.assign({}, c, { items: [...c.items, { id: uid(), title: v.t.trim().slice(0, 140), type: v.k, desc: "", votes: {}, closed: false, decision: "" }] })); } }), 60); };
+Actions.rdEncAdd = (el) => { const m = rdGet(el.dataset.id); if (!m) return; closeModal(); setTimeout(() => openForm({ title: "Novo encaminhamento", fields: [{ name: "w", label: "O que precisa ser feito", required: true, full: true }, { name: "a", label: "Responsável", type: "select", required: true, value: "", options: [["", "— escolha —"], ...ptPeople().map((u) => [u.id, u.name])] }, { name: "d", label: "Prazo", type: "date" }], async onSubmit(v) { if (!v.a) throw new Error("Escolha o responsável."); const c = rdGet(m.id), u = state.users.find((x) => x.id === v.a); closeModal(); await rdPut(Object.assign({}, c, { enc: [...(c.enc || []), { id: uid(), what: v.w.trim().slice(0, 140), assigneeId: v.a, assigneeName: u ? u.name : "", due: v.d || "" }] })); } }), 60); };
+Actions.rdEncDel = async (el) => { const m = rdGet(el.dataset.id); if (m) await rdPut(Object.assign({}, m, { enc: (m.enc || []).filter((e) => e.id !== el.dataset.e) })); };
+Actions.rdEnd = async (el) => {
+  const m = rdGet(el.dataset.id); if (!m) return; const open = m.items.filter((i) => !i.closed).length;
+  if (!(await confirmDialog(`Encerrar a reunião?${open ? ` Há ${open} ponto(s) sem decisão.` : ""} Os encaminhamentos viram tarefas em Delegações.`, { ok: "Encerrar" }))) return;
+  const names = rdDirs().filter((u) => (m.attendeeIds || []).includes(u.id)).map((u) => u.name), enc = [];
+  for (const e of m.enc || []) { if (e.taskId) { enc.push(e); continue; } const t = { id: uid(), title: e.what, desc: "Da reunião de diretoria de " + fmtDate(m.date) + ".", assigneeId: e.assigneeId, assigneeName: e.assigneeName, due: e.due || "", priority: "media", status: "aberta", notes: [], createdBy: (Auth.me() || {}).name || "", source: m.id }; await Store.save("pres_tasks", t); enc.push(Object.assign({}, e, { taskId: t.id })); }
+  await rdPut(Object.assign({}, m, { status: "encerrada", enc, attendees: names.join("\n"), topics: m.items.map((i, n) => `${n + 1}. ${i.title}`).join("\n"), decisions: m.items.filter((i) => i.decision).map((i) => `${i.title}: ${i.decision}`).join("\n") }));
+  toast(enc.length ? `Reunião encerrada. ${enc.length} tarefa(s) criada(s).` : "Reunião encerrada.", "ok");
+};
+Actions.rdDel = async (el) => { const m = rdGet(el.dataset.id); if (m && (await confirmDialog("Excluir esta reunião?", { ok: "Excluir", danger: true }))) { await Store.remove("minutes", m.id); closeModal(); renderView(); } };
+Actions.rdWa = (el) => { const m = rdGet(el.dataset.id); if (m) waShare(`🏛️ *PAUTA — ${m.title}*\n📅 ${fmtDate(m.date)}${m.time ? " às " + m.time : ""}${m.place ? "\n📍 " + m.place : ""}\n\n${m.items.map((i, n) => `${n + 1}. ${i.title}${i.type === "voto" ? " 🗳️" : ""}`).join("\n")}\n\nOs pontos com 🗳️ serão votados no sistema.\n*Chute de Ouro FC* — Presidência`); };
+Actions.rdPdf = async (el) => {
+  const m = rdGet(el.dataset.id); if (!m) return;
+  try {
+    toast("Gerando PDF…", "ok"); await loadScript("jspdf.umd.min.js"); await loadScript("jspdf.plugin.autotable.min.js");
+    const { jsPDF } = window.jspdf, doc = new jsPDF({ unit: "pt", format: "a4" }), W = doc.internal.pageSize.getWidth(), Hh = doc.internal.pageSize.getHeight(), logo = await imgDataURL(logoLight());
+    let x = 40; if (logo) { const h = 54, w = logo.w / logo.h * h; doc.addImage(logo.url, "PNG", 40, 28, w, h); x = 40 + w + 14; }
+    doc.setFont("helvetica", "bold"); doc.setFontSize(17); doc.setTextColor(17); doc.text("ATA DE REUNIÃO DE DIRETORIA", x, 50); doc.setFontSize(11); doc.setFont("helvetica", "normal"); doc.setTextColor(60); doc.text(doc.splitTextToSize(m.title, W - x - 40), x, 68);
+    doc.setDrawColor(212, 175, 55); doc.setLineWidth(2); doc.line(40, 92, W - 40, 92);
+    let y = 112; const need = (n) => { if (y + n > Hh - 50) { doc.addPage(); y = 50; } };
+    const head = (t) => { need(40); doc.setFont("helvetica", "bold"); doc.setFontSize(11); doc.setTextColor(138, 109, 10); doc.text(t.toUpperCase(), 40, y); y += 16; doc.setFont("helvetica", "normal"); doc.setFontSize(10.5); doc.setTextColor(30); };
+    const para = (t) => { doc.splitTextToSize(String(t), W - 80).forEach((ln) => { need(16); doc.text(ln, 40, y); y += 14; }); y += 8; };
+    const names = (m.attendees || "").split("\n").filter(Boolean);
+    head("Dados"); para(`Data: ${fmtDate(m.date)}${m.time ? " às " + m.time : ""}${m.place ? "\nLocal: " + m.place : ""}`);
+    head("Presentes"); para(names.join(", ") || "—");
+    head("Pauta"); m.items.forEach((i, n) => para(`${n + 1}. ${i.title}${i.type === "voto" ? " (votação)" : ""}`));
+    const vi = m.items.filter((i) => i.type === "voto" && Object.keys(i.votes || {}).length);
+    if (vi.length) { head("Votações"); need(60); doc.autoTable({ startY: y, margin: { left: 40, right: 40 }, head: [["Ponto", "Sim", "Não", "Abst.", "Resultado"]], body: vi.map((i) => { const t = rdTally(i); return [i.title, t.s, t.n, t.a, t.s > t.n ? "Aprovado" : t.n > t.s ? "Rejeitado" : "Empate"]; }), styles: { fontSize: 9.5, cellPadding: 5 }, headStyles: { fillColor: [28, 28, 34], textColor: [245, 211, 107] } }); y = doc.lastAutoTable.finalY + 20; }
+    const dc = m.items.filter((i) => i.decision && i.type !== "voto"); if (dc.length) { head("Decisões"); dc.forEach((i) => para(`${i.title}: ${i.decision}`)); }
+    if ((m.enc || []).length) { head("Encaminhamentos"); need(60); doc.autoTable({ startY: y, margin: { left: 40, right: 40 }, head: [["Tarefa", "Responsável", "Prazo"]], body: m.enc.map((e) => [e.what, e.assigneeName || "—", e.due ? fmtDate(e.due) : "—"]), styles: { fontSize: 9.5, cellPadding: 5 }, headStyles: { fillColor: [28, 28, 34], textColor: [245, 211, 107] } }); y = doc.lastAutoTable.finalY + 24; }
+    head("Assinaturas"); const sig = [...names, "Secretário(a) da reunião"]; sig.forEach((n, i) => { const col = i % 2, X = col ? W / 2 + 20 : 50; if (!col) need(56); const yy = y + 34; doc.setDrawColor(120); doc.setLineWidth(.5); doc.line(X, yy, X + W / 2 - 80, yy); doc.setFontSize(9); doc.setTextColor(90); doc.text(n, X, yy + 13); if (col || i === sig.length - 1) y += 56; });
+    doc.setFontSize(8); doc.setTextColor(130); doc.text("Chute de Ouro FC · ata gerada pelo sistema" + (m.by ? " · registrada por " + m.by : ""), 40, Hh - 28);
+    doc.save("ata-diretoria-" + m.date + ".pdf"); toast("PDF baixado.", "ok");
+  } catch (e) { console.error(e); toast("Não foi possível gerar o PDF.", "err"); }
+};
+{ const mn = MENUS.diretoria; if (mn && !mn.some((x) => x[0] === "rdir")) mn.push(["rdir", "🏛️", "Reunião de diretoria"]); const g = (MENU_GROUPS.diretoria || []).find((x) => x[0] === "comunicacao"); if (g && !g[2].includes("rdir")) g[2].push("rdir"); }
 /* ===================== GRÁFICOS DO CAIXA ===================== */
 VIEWS.cashCharts = {
   render() {
