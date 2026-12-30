@@ -12217,7 +12217,7 @@ function cmStages(a) {
     { id: "as1", icon: "🅰️", t: "Primeira assistência", d: "Pensou no time.", ok: s.assists >= 1, hint: "dar a 1ª assistência" },
     { id: "gol5", icon: "🎯", t: "5 gols", d: "Faro de artilheiro.", ok: s.goals >= 5, hint: left(s.goals, 5, "gols") },
     { id: "ach", icon: "🏅", t: "Primeira conquista", d: "Ganhou um selo ou medalha.", ok: s.ach.length + s.badges >= 1, hint: "ganhar o 1º selo" },
-    { id: "cap", icon: "©️", t: "Capitão do time", d: "Liderança dentro de campo.", ok: !!c.captain, hint: "ser capitão em um jogo" },
+    { id: "cap", icon: "©️", t: "Capitão do time", d: "Liderança dentro de campo.", ok: !!c.captain || (a.capMonths || []).length > 0, hint: "ser capitão em um jogo ou do mês" },
     { id: "ref", icon: "🤝", t: "Trouxe um amigo", d: "Espalhou o Chute de Ouro.", ok: s.refs >= 1, hint: "indicar um amigo" },
     { id: "t50", icon: "🌟", t: "50 treinos", d: "Já é exemplo para os novatos.", ok: s.p >= 50, hint: left(s.p, 50, "treino") },
   ];
@@ -12226,12 +12226,12 @@ function cmStages(a) {
 }
 const CM_LV = [[0, "Peladeiro"], [3, "Promessa"], [6, "Titular"], [9, "Craque"], [12, "Camisa 10"], [14, "Seleção do Chute de Ouro"]];
 const cmLevel = (n) => CM_LV.filter((x) => n >= x[0]).pop()[1];
-function cmHTML(a, staff) {
+let cmHTML = function (a, staff) {
   const st = cmStages(a), n = st.filter((x) => x.ok).length, next = st.find((x) => !x.ok), pct = Math.round(100 * n / st.length), pr = a.pair, first = cmShort(a.name).split(" ")[0];
   return `<div class="card gold cm-h"><div class="small muted">${esc(first)} está no nível</div><h3 style="font-size:1.5rem;margin:2px 0">${esc(cmLevel(n))}</h3><div class="cm-bar"><i style="width:${pct}%"></i></div><div class="small"><b>${n}</b> de ${st.length} etapas · ${pct}%</div>${next ? `<div class="small" style="margin-top:8px">➡️ Próxima: <b>${esc(next.t)}</b>${next.hint ? ` <span class="muted">(${esc(next.hint)})</span>` : ""}</div>` : '<div class="small" style="margin-top:8px">🎉 Caminho completo! Parabéns!</div>'}<div class="pill-row" style="margin-top:10px"><button class="btn btn-xs btn-gold" data-action="cmShare" data-id="${a.id}">📲 Compartilhar</button></div></div>
   ${pr ? `<div class="card" style="margin-top:12px"><b>🤝 Dupla de treino</b><p class="small" style="margin-top:6px">${esc(first)} faz dupla com <b>${esc(pr.withName)}</b> (${pr.role === "veterano" ? "você ajuda a receber o novato" : "seu veterano de apoio"}). Desde ${fmtDate(pr.since)}.</p></div>` : ""}
   <div class="cm-path">${st.map((x, i) => `<div class="cm-s ${x.ok ? "ok" : x === next ? "now" : ""}"><span class="cm-n">${x.ok ? "✔" : x.icon}</span><div><b>${esc(x.t)}</b><small>${esc(x.d)}${x.ok && x.at ? " · " + fmtDate(x.at) : ""}</small></div></div>`).join("")}</div>`;
-}
+};
 ui.cm = ui.cm || { aid: "" };
 VIEWS.path = {
   render() {
@@ -12287,6 +12287,76 @@ Actions.pdEnd = async (el) => { const v = Store.get("athletes", el.dataset.id); 
   ["atleta", "responsavel", "diretoria", "comissao"].forEach((r) => add(r, "path", "🛤️", "Meu caminho até a seleção", "atleta"));
   ["diretoria", "comissao"].forEach((r) => add(r, "duplas", "🤝", "Duplas de treino", "atleta"));
   ["path", "duplas"].forEach((k) => DIR_AREAS.tecnico[1].push(k));
+}
+/* ===================== ESTAÇÕES DA TEMPORADA + CAPITÃES DO MÊS ===================== */
+const ssDefaults = (y) => [["pre", "Pré-temporada", "🌱", `${y}-01-01`, `${y}-03-31`, 10, "Rodada de boas-vindas e teste físico."], ["copa", "Copa interna", "🏆", `${y}-04-01`, `${y}-06-30`, 10, "Campeonato entre os times do clube."], ["fest", "Festival", "🎪", `${y}-07-01`, `${y}-09-30`, 10, "Festival com famílias e convidados."], ["enc", "Encerramento", "🎓", `${y}-10-01`, `${y}-12-31`, 10, "Festa de premiação e retrospectiva."]].map(([id, name, icon, start, end, goal, party]) => ({ id, name, icon, start, end, goal, party }));
+const ssCfg = () => { const c = S().season || {}, y = Number(c.year) || new Date().getFullYear(); return { year: y, phases: c.phases && c.phases.length && String(c.phases[0].start).startsWith(String(y)) ? c.phases : ssDefaults(y) }; };
+const ssPres = (a, ph) => attDated(a).filter((x) => x.r.status === "presente" && x.d >= ph.start && x.d <= ph.end).length;
+const ssState = (ph) => { const t = todayISO(); return t > ph.end ? "done" : t < ph.start ? "next" : "now"; };
+const cpMonthsOf = (a) => (a.capMonths || []);
+const cpNow = () => todayISO().slice(0, 7);
+const cpOf = (m) => state.athletes.filter((a) => cpMonthsOf(a).some((x) => x.m === m));
+const cpMonthName = (m) => MONTHS_FULL[Number(m.slice(5, 7)) - 1] + " " + m.slice(0, 4);
+const cpBanner = (a) => { const e = cpMonthsOf(a).find((x) => x.m === cpNow()); return e ? `<div class="card gold" style="margin-bottom:12px;text-align:center"><div style="font-size:2rem">👑</div><b>${esc(cmShort(a.name).split(" ")[0])} é capitão do mês de ${esc(cpMonthName(e.m))}!</b>${e.note ? `<p class="small muted" style="margin-top:6px">“${esc(e.note)}”</p>` : ""}<p class="small" style="margin-top:6px">Lidera o aquecimento e leva a faixa para casa.</p></div>` : ""; };
+function ssHTML(a) {
+  const cfg = ssCfg(), first = cmShort(a.name).split(" ")[0], medals = cfg.phases.filter((p) => ssPres(a, p) >= p.goal).length, cur = cfg.phases.find((p) => ssState(p) === "now");
+  const dl = (iso) => Math.max(0, Math.round((new Date(iso + "T12:00:00") - new Date(todayISO() + "T12:00:00")) / 864e5));
+  return `${cpBanner(a)}<div class="card gold" style="text-align:center"><div class="small muted">Temporada ${cfg.year}</div><h3 style="font-size:1.4rem;margin:2px 0">${cur ? cur.icon + " " + esc(cur.name) : "Fora da temporada"}</h3>${cur ? `<div class="small">termina em <b>${dl(cur.end)}</b> dia(s)${cur.party ? " · 🎉 " + esc(cur.party) : ""}</div>` : ""}<div class="small" style="margin-top:8px">🏅 ${esc(first)} tem <b>${medals}</b> de ${cfg.phases.length} medalhas</div></div>
+  <div class="cm-path">${cfg.phases.map((p) => { const n = ssPres(a, p), ok = n >= p.goal, st = ssState(p), pc = Math.min(100, Math.round(100 * n / Math.max(1, p.goal))); return `<div class="cm-s ${ok ? "ok" : st === "now" ? "now" : ""}" style="opacity:1;display:block"><div style="display:flex;gap:12px;align-items:center"><span class="cm-n">${ok ? "🏅" : p.icon}</span><div style="flex:1"><b>${esc(p.name)}</b><small>${fmtDate(p.start)} a ${fmtDate(p.end)}</small></div><span class="tag ${st === "now" ? "ok" : ""}">${st === "now" ? "agora" : st === "done" ? "encerrada" : "em breve"}</span></div><div class="cm-bar" style="max-width:none;margin:10px 0 4px"><i style="width:${pc}%"></i></div><div class="small">${n} de ${p.goal} treinos${ok ? " · ✅ medalha conquistada!" : st === "done" ? " · medalha não conquistada" : ""}</div>${p.party ? `<div class="small muted" style="margin-top:2px">🎉 ${esc(p.party)}</div>` : ""}</div>`; }).join("")}</div>`;
+}
+ui.ss = ui.ss || { aid: "" };
+VIEWS.season = {
+  render() {
+    const cfg = ssCfg();
+    if (Auth.isStaff()) {
+      const list = visibleAthletes().slice().sort((x, y) => norm(x.name).localeCompare(norm(y.name))); if (!list.length) return '<div class="empty">Nenhum atleta.</div>';
+      const aid = list.some((a) => a.id === ui.ss.aid) ? ui.ss.aid : list[0].id; ui.ss.aid = aid;
+      const rank = list.map((a) => [a, cfg.phases.filter((p) => ssPres(a, p) >= p.goal).length]).filter((x) => x[1]).sort((x, y) => y[1] - x[1]).slice(0, 10);
+      return `${Auth.isDir() ? `<div class="pr-btns" style="margin-bottom:12px"><button class="btn btn-sm" data-action="ssEdit">⚙️ Configurar temporada ${cfg.year}</button></div>` : ""}<div class="toolbar"><select class="grow" data-change="ssAthlete" aria-label="Atleta">${list.map((a) => `<option value="${a.id}" ${a.id === aid ? "selected" : ""}>${esc(a.name)}</option>`).join("")}</select></div>${ssHTML(Store.get("athletes", aid))}
+      <div class="card" style="margin-top:14px"><h3 style="font-size:1rem">🏅 Quadro de medalhas</h3>${rank.map(([a, n]) => `<div class="pt-p"><span>${esc(cmShort(a.name))}</span><div class="pt-b"><i style="width:${Math.round(100 * n / cfg.phases.length)}%"></i></div><b>${n}</b></div>`).join("") || '<p class="muted small">Ninguém conquistou medalha ainda nesta temporada.</p>'}</div>`;
+    }
+    const k = curKid(); if (!k) return '<div class="empty">Nenhum atleta vinculado.</div>'; return kidChips() + ssHTML(k);
+  },
+};
+Changes.ssAthlete = (el) => { ui.ss.aid = el.value; renderView(); };
+Actions.ssEdit = () => {
+  needDir(); const cfg = ssCfg();
+  openForm({ title: "Temporada " + cfg.year, size: "wide", intro: '<p class="small muted" style="margin-bottom:10px">Uma linha por fase: <b>nome | início | fim | meta de treinos | festa</b>. Datas no formato 2027-04-01. Para a temporada do próximo ano, troque o ano e use “Gerar fases padrão”.</p>',
+    fields: [{ name: "year", label: "Ano da temporada", type: "number", value: cfg.year, required: true }, { name: "reset", label: "Gerar fases padrão para este ano (apaga as linhas abaixo)", type: "checkbox", full: true }, { name: "rows", label: "Fases", type: "textarea", rows: 6, full: true, value: cfg.phases.map((p) => [p.name, p.start, p.end, p.goal, p.party || ""].join(" | ")).join("\n") }],
+    async onSubmit(v) {
+      const y = Number(v.year); if (!(y >= 2023 && y <= 2100)) throw new Error("Ano inválido.");
+      let phases; if (v.reset) phases = ssDefaults(y); else { phases = String(v.rows || "").split("\n").map((l) => l.split("|").map((x) => x.trim())).filter((p) => p[0]).slice(0, 8).map((p, i) => { if (!/^\d{4}-\d{2}-\d{2}$/.test(p[1] || "") || !/^\d{4}-\d{2}-\d{2}$/.test(p[2] || "") || p[2] < p[1]) throw new Error(`Datas inválidas na fase “${p[0]}”.`); const old = cfg.phases[i] || {}; return { id: old.id || "f" + (i + 1), name: p[0].slice(0, 30), icon: old.icon || "🏁", start: p[1], end: p[2], goal: Math.max(1, Number(p[3]) || 10), party: (p[4] || "").slice(0, 80) }; }); if (!phases.length) throw new Error("Coloque ao menos uma fase."); }
+      await Store.save("settings", { season: { year: y, phases } }); closeModal(); renderView(); toast("Temporada salva.", "ok");
+    } });
+};
+/* ---------- capitães do mês ---------- */
+ui.cp = ui.cp || { m: cpNow() };
+VIEWS.captains = {
+  render() {
+    needStaff(); const m = ui.cp.m, cur = cpOf(m), hist = {}; state.athletes.forEach((a) => cpMonthsOf(a).forEach((x) => { (hist[x.m] = hist[x.m] || []).push(a); }));
+    const slot = (a) => { const e = cpMonthsOf(a).find((x) => x.m === m); return `<div class="pt-c" style="border-left-color:#f6d77a"><div class="pt-h"><span style="font-size:1.6rem">👑</span><b>${esc(a.name)}</b><span class="tag">${esc(a.category || categoryOf(a.birth))}</span></div>${e.note ? `<p class="small muted">“${esc(e.note)}”</p>` : ""}<div class="small muted">Escolhido por ${esc(e.by || "—")}</div><div class="pill-row" style="margin-top:8px"><button class="btn btn-xs" data-action="cpShare" data-id="${a.id}">📲 Compartilhar</button><button class="btn btn-xs btn-danger" data-action="cpDel" data-id="${a.id}">Remover</button></div></div>`; };
+    return `<div class="card gold"><div class="pr-hero"><div><h3>👑 Capitães do mês</h3><p class="muted small" style="margin-top:4px">Dois capitães por mês, escolhidos pela <b>atitude</b>, não só pelo talento. Eles lideram o aquecimento e levam a faixa para casa.</p></div></div></div>
+    <div class="pa-nav"><button class="btn btn-sm" data-action="cpNav" data-d="-1">‹</button><b>${cpMonthName(m)}</b><button class="btn btn-sm" data-action="cpNav" data-d="1">›</button><button class="btn btn-xs" data-action="cpNav" data-d="0">Este mês</button></div>
+    <div class="pt-l">${cur.map(slot).join("")}${cur.length < 2 ? `<div class="pt-c" style="text-align:center"><p class="muted small">${cur.length ? "Falta 1 capitão" : "Nenhum capitão escolhido"} neste mês.</p><button class="btn btn-gold btn-sm" data-action="cpAdd">+ Escolher capitão</button></div>` : ""}</div>
+    ${Object.keys(hist).filter((k) => k !== m).length ? `<div class="card" style="margin-top:14px"><h3 style="font-size:1rem">Histórico</h3>${Object.keys(hist).sort().reverse().filter((k) => k !== m).map((k) => `<div class="small" style="margin-top:8px"><b>${cpMonthName(k)}:</b> ${hist[k].map((a) => esc(cmShort(a.name))).join(" e ")}</div>`).join("")}</div>` : ""}`;
+  },
+};
+Actions.cpNav = (el) => { const d = Number(el.dataset.d); if (!d) ui.cp.m = cpNow(); else { const [Y, M] = ui.cp.m.split("-").map(Number), x = new Date(Y, M - 1 + d, 1); ui.cp.m = `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, "0")}`; } renderView(); };
+Actions.cpAdd = () => {
+  needStaff(); const m = ui.cp.m; if (cpOf(m).length >= 2) return toast("Já são 2 capitães neste mês.", "err");
+  const opts = [["", "— escolha —"], ...state.athletes.filter((a) => !cpMonthsOf(a).some((x) => x.m === m)).sort((x, y) => norm(x.name).localeCompare(norm(y.name))).map((a) => [a.id, `${a.name} (${a.category || categoryOf(a.birth)})`])];
+  openForm({ title: "Capitão de " + cpMonthName(m), fields: [{ name: "a", label: "Atleta", type: "select", required: true, full: true, options: opts }, { name: "note", label: "Por que foi escolhido (atitude)", type: "textarea", rows: 2, full: true, placeholder: "Ex.: ajudou os novatos e nunca faltou" }],
+    async onSubmit(v) { if (!v.a) throw new Error("Escolha o atleta."); if (cpOf(m).length >= 2) throw new Error("Já são 2 capitães neste mês."); const a = Store.get("athletes", v.a); await Store.save("athletes", Object.assign({}, a, { capMonths: [...cpMonthsOf(a), { m, note: (v.note || "").trim().slice(0, 160), by: (Auth.me() || {}).name || "", at: nowISO() }] }), { silent: true }); closeModal(); renderView(); toast("Capitão escolhido. 👑", "ok"); } });
+};
+Actions.cpDel = async (el) => { const a = Store.get("athletes", el.dataset.id); if (!a || !(await confirmDialog("Remover este capitão do mês?", { ok: "Remover" }))) return; await Store.save("athletes", Object.assign({}, a, { capMonths: cpMonthsOf(a).filter((x) => x.m !== ui.cp.m) }), { silent: true }); renderView(); };
+Actions.cpShare = (el) => { const a = Store.get("athletes", el.dataset.id), e = a && cpMonthsOf(a).find((x) => x.m === ui.cp.m); if (e) waShare(`👑 *Capitão do mês — ${cpMonthName(e.m)}*\n${a.name} foi escolhido capitão do Chute de Ouro FC pela atitude!${e.note ? `\n“${e.note}”` : ""}\n\nParabéns! ⚽💛`); };
+{ const o = cmHTML; cmHTML = function (a, staff) { return cpBanner(a) + o(a, staff); }; }
+{
+  const add = (r, k, ic, lb, g) => { const mn = MENUS[r]; if (mn && !mn.some((x) => x[0] === k)) mn.push([k, ic, lb]); const gr = (MENU_GROUPS[r] || []).find((x) => x[0] === g); if (gr && !gr[2].includes(k)) gr[2].push(k); };
+  ["atleta", "responsavel", "diretoria", "comissao"].forEach((r) => add(r, "season", "📆", "Temporada e medalhas", "atleta"));
+  ["diretoria", "comissao"].forEach((r) => add(r, "captains", "👑", "Capitães do mês", "atleta"));
+  ["season", "captains"].forEach((k) => DIR_AREAS.tecnico[1].push(k));
+  DIR_AREAS.financeiro[1].push("season");
 }
 /* ===================== GRÁFICOS DO CAIXA ===================== */
 VIEWS.cashCharts = {
