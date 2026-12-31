@@ -854,6 +854,7 @@ html.xmas.xday #xposter{display:block;position:relative;overflow:hidden;margin:4
 .nys-c h2 b{font-size:clamp(5rem,32vw,11rem);font-weight:900;background:linear-gradient(180deg,#fff3c4,#f6d77a 45%,#b8901c);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 28px rgba(246,215,122,.7));animation:nyZoom 1.2s .3s cubic-bezier(.2,1.4,.4,1) both,nyGlow 2.4s 1.5s ease-in-out infinite alternate}
 @keyframes nyZoom{from{transform:scale(.2);opacity:0}to{transform:scale(1);opacity:1}}@keyframes nyGlow{from{filter:drop-shadow(0 0 14px rgba(246,215,122,.4))}to{filter:drop-shadow(0 0 42px rgba(246,215,122,1))}}
 .nys-c p{color:rgba(255,255,255,.9);font-size:1rem;margin:0 0 18px;animation:nyIn 2s .8s ease-out both}.nys-c em{display:block;margin-top:14px;font-style:normal;font-size:.72rem;color:rgba(255,255,255,.55)}
+.nys-q{margin:0 auto 16px;max-width:30em;padding:12px 16px;border-left:3px solid #f6d77a;background:rgba(255,255,255,.07);border-radius:12px;text-align:left;font-size:.92rem;line-height:1.5;color:rgba(255,255,255,.92);animation:nyIn 2s 1.2s ease-out both}.nys-q cite{display:block;margin-top:8px;font-style:normal;font-weight:700;color:#f6d77a;font-size:.82rem}.nys-c .nys-mu{pointer-events:auto;margin:0 0 10px;background:rgba(255,255,255,.1);border:1px solid rgba(246,215,122,.5);color:#fff;border-radius:99px;padding:7px 14px;font:inherit;font-size:.82rem;cursor:pointer}
 @media (prefers-reduced-motion:reduce){.nyr-t{animation:none}.nys-c h2 span,.nys-c h2 b{animation:none}}
 
 html.th-anonovo #themeDeco{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='66' height='22'%3E%3Cpath d='M0 0h22L11 20z' fill='%23f6d77a'/%3E%3Cpath d='M22 0h22L33 20z' fill='%23111111'/%3E%3Cpath d='M44 0h22L55 20z' fill='%23ffffff'/%3E%3C/svg%3E")}
@@ -1741,7 +1742,19 @@ function spark(x,y){var n=14;for(var i=0;i<n;i++){var s=document.createElement("
 /* metas do ano */
 var box=document.querySelector(".nyc-btns");if(box&&!document.getElementById("nyGoals")){var gl=document.createElement("div");gl.id="nyGoals";gl.className="ny-goals";gl.innerHTML="<small>Qual é a sua meta para "+Y+"?</small><div>"+[["⚽","Mais gols"],["🏆","Ser campeão"],["💪","Não faltar aos treinos"],["📚","Ir bem na escola"],["🤝","Trazer um amigo"],["🌟","Ser destaque"]].map(function(x){return"<button type=button data-g='"+x[0]+" "+x[1]+"'>"+x[0]+" "+x[1]+"</button>"}).join("")+"</div>";box.parentNode.insertBefore(gl,box.nextSibling);gl.addEventListener("click",function(e){var b=e.target.closest("button");if(!b)return;b.classList.toggle("on");var el=document.createElement("div");el.className="ny-wish";el.innerHTML="<span>🌟</span><b>Meta "+Y+": "+b.dataset.g.replace(/</g,"")+"</b>";document.body.appendChild(el);el.addEventListener("animationend",function(){el.remove()});var f=document.getElementById("nyFire");if(f)f.click()})}
 /* show da virada */
-function show(){if(shown||app())return;shown=true;try{localStorage.setItem("cdo_ny_"+Y,"1")}catch(e){}var o=document.createElement("div");o.id="nyShow";o.innerHTML="<canvas></canvas><div class=nys-c><small>✨ É meia-noite ✨</small><h2><span>FELIZ</span><b>"+Y+"</b></h2><p>Que seja um ano de ouro: muitos gols, saúde e união para toda a família Chute de Ouro!</p><button type=button class='btn btn-gold' id=nysGo>⚽ Entrar no site</button><em>Toque na tela para soltar mais fogos</em></div>";document.body.appendChild(o);document.body.style.overflow="hidden";var c=o.querySelector("canvas"),x=c.getContext("2d"),W=0,H=0,dp=Math.min(2,devicePixelRatio||1),ps=[],rk=[],cf=[],run=true,t0=performance.now(),lt=0;
+var NYC=(function(){try{return typeof S==="function"&&S().virada||{}}catch(e){return{}}})();
+function nyMusic(){var A=window.AudioContext||window.webkitAudioContext,c=null,out=null,timers=[],on=false,vol=.28;if(!A)return{ok:false};
+function note(f,t,d,type,g){var o=c.createOscillator(),e=c.createGain();o.type=type||"triangle";o.frequency.value=f;e.gain.setValueAtTime(0.0001,t);e.gain.exponentialRampToValueAtTime(g||.3,t+.02);e.gain.exponentialRampToValueAtTime(0.0001,t+d);o.connect(e);e.connect(out);o.start(t);o.stop(t+d+.05)}
+var hz=function(n){return 440*Math.pow(2,(n-69)/12)};
+/* Auld Lang Syne (domínio público), arranjo próprio em sol maior: [nota MIDI, tempo em batidas] */
+var M=[[62,1],[67,1.5],[67,.5],[67,1],[71,1],[69,1.5],[67,.5],[69,1],[71,1],[67,1.5],[67,.5],[71,1],[74,1],[76,3],[76,1],[74,1.5],[71,.5],[71,1],[67,1],[69,1.5],[67,.5],[69,1],[71,1],[67,1.5],[64,.5],[64,1],[62,1],[67,4]];
+function play(){if(!on)return;var t=c.currentTime+.1,b=.72,i;
+/* fanfarra */[67,71,74,79].forEach(function(n,k){note(hz(n),t+k*.16,.9,"sawtooth",.12)});[55,59,62].forEach(function(n){note(hz(n),t,1.6,"sawtooth",.07)});t+=1.7;
+var T=t;M.forEach(function(x){note(hz(x[0]),T,x[1]*b*1.4,"triangle",.32);note(hz(x[0]+12),T,x[1]*b*.9,"sine",.08);T+=x[1]*b});
+[[43,0],[48,4],[43,8],[50,12],[43,16],[50,20],[48,24],[43,28]].forEach(function(x){note(hz(x[0]+12),t+x[1]*b,b*3.8,"sine",.1);note(hz(x[0]+19),t+x[1]*b,b*3.8,"sine",.05)});
+var len=(T-c.currentTime+.8)*1000;timers.push(setTimeout(function(){if(on)play()},len))}
+return{ok:true,start:function(){try{if(!c){c=new A();out=c.createGain();out.gain.value=vol;out.connect(c.destination)}on=true;var go=function(){if(on&&!timers.length||on)play()};if(c.state==="suspended"){return c.resume().then(function(){return c.state==="running"}).then(function(r){if(r&&on)play();return r}).catch(function(){return false})}play();return Promise.resolve(true)}catch(e){return Promise.resolve(false)}},stop:function(){on=false;timers.forEach(clearTimeout);timers=[];try{if(out){out.gain.cancelScheduledValues(0);out.gain.setTargetAtTime(0,c.currentTime,.3)}if(c)setTimeout(function(){try{c.close()}catch(e){};c=null;out=null},900)}catch(e){}}}}
+function show(force){if(shown||(!force&&app()))return;shown=true;try{localStorage.setItem("cdo_ny_"+Y,"1")}catch(e){}var o=document.createElement("div");o.id="nyShow";o.innerHTML="<canvas></canvas><div class=nys-c><small>✨ É meia-noite ✨</small><h2><span>FELIZ</span><b>"+Y+"</b></h2>"+((NYC.msg!==""?1:1)?"<blockquote class=nys-q>"+String(NYC.msg||"Família Chute de Ouro: 2026 foi o ano em que provamos que sonho vira gol. Obrigado aos atletas, às famílias, à comissão e aos apoiadores. Em "+Y+" vamos mais longe, juntos!").replace(/[<>&]/g,"")+"<cite>— "+String(NYC.author||"Alexandre Santos").replace(/[<>&]/g,"")+", "+String(NYC.cargo||"Presidente / Diretor-Geral").replace(/[<>&]/g,"")+"</cite></blockquote>":"")+"<button type=button class=nys-mu id=nysMu hidden>🎵 Tocar música</button><button type=button class='btn btn-gold' id=nysGo>⚽ Entrar no site</button><em>Toque na tela para soltar mais fogos</em></div>";document.body.appendChild(o);document.body.style.overflow="hidden";var c=o.querySelector("canvas"),x=c.getContext("2d"),W=0,H=0,dp=Math.min(2,devicePixelRatio||1),ps=[],rk=[],cf=[],run=true,t0=performance.now(),lt=0;
 function rs(){W=innerWidth;H=innerHeight;c.width=W*dp;c.height=H*dp;x.setTransform(dp,0,0,dp,0,0)}rs();addEventListener("resize",rs);
 function bu(px,py){var a=cols[Math.random()*7|0],b=cols[Math.random()*7|0],n=70,big=Math.random()<.3;for(var i=0;i<n;i++){var an=Math.PI*2*i/n,v=(big?2.4:1.6)+Math.random()*2.2;ps.push({x:px,y:py,vx:Math.cos(an)*v,vy:Math.sin(an)*v,l:1,c:i%3?a:b})}}
 function la(px,ty){rk.push({x:px,y:H,ty:ty!=null?ty:H*(.1+Math.random()*.4),vy:-9-Math.random()*3})}
@@ -1753,8 +1766,10 @@ x.globalCompositeOperation="source-over";for(var k=0;k<cf.length;k++){var f=cf[k
 var iv=(t-t0<9000)?260:900;if(!red&&t-lt>iv){lt=t;la(W*(.08+Math.random()*.84))}requestAnimationFrame(fr)}
 if(red){for(var z=0;z<5;z++)bu(W*(.15+z*.18),H*.3)}requestAnimationFrame(fr);
 o.addEventListener("pointerdown",function(e){if(e.target.closest("button"))return;la(e.clientX,Math.max(40,e.clientY));la(e.clientX+30,Math.max(40,e.clientY-40))});
-document.getElementById("nysGo").addEventListener("click",function(){run=false;o.classList.add("out");document.body.style.overflow="";setTimeout(function(){o.remove()},500)})}
-window.cdoVirada=show;
+var mu=NYC.music===false?null:nyMusic(),mb=document.getElementById("nysMu");
+if(mu&&mu.ok&&mb){mb.hidden=false;var pl=false,upd=function(){mb.textContent=pl?"🔇 Parar música":"🎵 Tocar música"};mb.addEventListener("click",function(){if(pl){mu.stop();mu=nyMusic();pl=false;upd()}else{mu.start().then(function(r){pl=!!r;upd()})}});mu.start().then(function(r){pl=!!r;upd()})}
+document.getElementById("nysGo").addEventListener("click",function(){if(mu&&mu.ok)mu.stop();run=false;if(force)shown=false;o.classList.add("out");document.body.style.overflow="";setTimeout(function(){o.remove()},500)})}
+window.cdoVirada=function(f){if(f)shown=false;NYC=(function(){try{return typeof S==="function"&&S().virada||{}}catch(e){return{}}})();show(f)};
 function chk(){var n=Date.now();if(shown)return;if(n>=TG&&n<TG+864e5*10&&!app()){if(!(function(){try{return localStorage.getItem("cdo_ny_"+Y)}catch(e){return 1}})())show()}}
 if(qs)setTimeout(show,600);
 setInterval(function(){if(document.hidden)return;var n=Date.now();if(n>=TG&&n-TG<5e3)show();else chk()},1000);setTimeout(chk,1500)})()</script>
@@ -12479,6 +12494,21 @@ Actions.cvContract = async (el) => {
   ["atleta", "responsavel", "diretoria", "comissao"].forEach((r) => { add(r, "narrator", "🎙️", "Narrador do meu gol", "atleta"); add(r, "career", "📜", "Minha carreira", "atleta"); });
   ["narrator", "career"].forEach((k) => DIR_AREAS.tecnico[1].push(k));
 }
+/* ===================== MENSAGEM DA VIRADA ===================== */
+const vrCfg = () => Object.assign({ msg: "", author: "Alexandre Santos", cargo: "Presidente / Diretor-Geral", music: true }, S().virada || {});
+VIEWS.virada = {
+  render() {
+    needDir(); const c = vrCfg();
+    return `<div class="card gold"><h3>🎆 Mensagem da virada de ano</h3><p class="muted small" style="margin-top:4px">Aparece na tela dos fogos de meia-noite, no site público, junto com a música. Deixe o recado em branco para usar o texto padrão.</p></div>
+    <div class="card" style="margin-top:12px"><div class="grid" style="gap:10px"><div class="field"><label>Recado do presidente</label><textarea rows="5" maxlength="400" data-input="vrF" data-k="msg" placeholder="Família Chute de Ouro: 2026 foi o ano em que provamos que sonho vira gol…">${esc(c.msg)}</textarea><small class="muted">Até 400 caracteres. Textos curtos aparecem melhor no celular.</small></div><div class="field"><label>Assinatura</label><input type="text" maxlength="40" value="${esc(c.author)}" data-input="vrF" data-k="author"></div><div class="field"><label>Cargo</label><input type="text" maxlength="40" value="${esc(c.cargo)}" data-input="vrF" data-k="cargo"></div><label class="check"><input type="checkbox" ${c.music ? "checked" : ""} data-change="vrMusic"> 🎵 Tocar a música na tela da virada (Auld Lang Syne, domínio público)</label><div class="pill-row"><button class="btn btn-gold" data-action="vrSave">💾 Salvar</button><button class="btn" data-action="vrTest">▶ Ver a tela agora</button></div></div></div>`;
+  },
+};
+ui.vr = ui.vr || null;
+Inputs.vrF = (el) => { ui.vr = Object.assign(ui.vr || vrCfg(), { [el.dataset.k]: el.value }); };
+Changes.vrMusic = (el) => { ui.vr = Object.assign(ui.vr || vrCfg(), { music: el.checked }); };
+Actions.vrSave = async () => { needDir(); const c = Object.assign(vrCfg(), ui.vr || {}); await Store.save("settings", { virada: { msg: String(c.msg || "").trim().slice(0, 400), author: String(c.author || "").trim().slice(0, 40), cargo: String(c.cargo || "").trim().slice(0, 40), music: !!c.music } }); ui.vr = null; toast("Mensagem salva.", "ok"); };
+Actions.vrTest = async () => { needDir(); if (ui.vr) await Actions.vrSave(); if (window.cdoVirada) window.cdoVirada(true); else toast("A tela da virada só carrega no site público.", "err"); };
+{ const mn = MENUS.diretoria; if (mn && !mn.some((x) => x[0] === "virada")) mn.push(["virada", "🎆", "Mensagem da virada"]); const g = (MENU_GROUPS.diretoria || []).find((x) => x[0] === "site"); if (g && !g[2].includes("virada")) g[2].push("virada"); DIR_AREAS.financeiro[1].push("virada"); }
 /* ===================== GRÁFICOS DO CAIXA ===================== */
 VIEWS.cashCharts = {
   render() {
