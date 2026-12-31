@@ -4618,11 +4618,18 @@ function loadState() {
   }
 }
 let saveTimer = null;
+let lsFullAt = 0;
 function persist() {
   clearTimeout(saveTimer);
   saveTimer = setTimeout(() => {
-    try { localStorage.setItem(LS_STATE, JSON.stringify(state)); }
-    catch (e) { console.error(e); toast("Armazenamento local cheio. Remova fotos antigas ou configure o Supabase.", "err"); }
+    const put = (txt) => localStorage.setItem(LS_STATE, txt);
+    try { put(JSON.stringify(state)); return; } catch (e) { console.warn("localStorage cheio — tentando versão enxuta", e); }
+    /* limpa cópias antigas de recuperação e tenta de novo */
+    try { Object.keys(localStorage).filter((k) => k.startsWith("cdo_state_corrupt_")).forEach((k) => localStorage.removeItem(k)); } catch (_) { }
+    try { put(JSON.stringify(state)); return; } catch (_) { }
+    /* com a nuvem ativa, fotos/imagens grandes voltam do servidor: guarda a cópia local sem elas */
+    try { if (typeof Cloud !== "undefined" && Cloud.live()) { put(JSON.stringify(state, (k, v) => (typeof v === "string" && v.length > 1500 && v.startsWith("data:") ? "" : v))); return; } } catch (_) { }
+    if (Date.now() - lsFullAt > 120000) { lsFullAt = Date.now(); toast("Armazenamento do aparelho cheio. Os dados continuam salvos na nuvem; limpe os dados do site no navegador se o aviso insistir.", "err"); }
   }, 120);
 }
 function loadDevice() { try { device = Object.assign(device, JSON.parse(localStorage.getItem(LS_DEVICE) || "{}")); } catch (e) { localStorage.removeItem(LS_DEVICE); } }
