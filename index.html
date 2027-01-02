@@ -1929,14 +1929,6 @@ setInterval(function(){if(document.hidden)return;var n=Date.now();if(n>=TG&&n-TG
     </div>
   </section>
 
-  <!-- MAPA DE IMPACTO -->
-  <section class="block alt" id="impacto" hidden style="padding-block:44px">
-    <div class="container">
-      <div class="sec-head" style="margin-bottom:18px"><span class="eyebrow">Onde atuamos</span><h2>Nossos bairros</h2><p>De onde vêm os atletas do Chute de Ouro.</p></div>
-      <div id="pubImp"></div>
-    </div>
-  </section>
-
   <!-- PREMIAÇÃO -->
   <section class="block" id="premiacao" hidden>
     <div class="container">
@@ -8206,8 +8198,8 @@ async function bdaySync(force) {
   try {
     if (!Auth.isDir() || !state.athletes.length) return;
     const list = bdaySnapshot(), nums = numbersSnapshot(), imp = impactSnapshot(), refs = {}; state.athletes.forEach((x) => { if (x.refBy) refs[x.refBy] = (refs[x.refBy] || 0) + 1; });
-    if (!force && JSON.stringify(list) === JSON.stringify(S().birthdays || []) && JSON.stringify(nums) === JSON.stringify(S().numbers || {}) && JSON.stringify(imp) === JSON.stringify(S().impact || {}) && JSON.stringify(refs) === JSON.stringify(S().refs || {})) return;
-    await Store.save("settings", { birthdays: list, numbers: nums, impact: imp, refs }); if (force) toast("Site atualizado (aniversariantes e números).", "ok");
+    if (!force && JSON.stringify(list) === JSON.stringify(S().birthdays || []) && JSON.stringify(nums) === JSON.stringify(S().numbers || {}) && JSON.stringify(S().impact || {}) === "{}" && JSON.stringify(refs) === JSON.stringify(S().refs || {})) return;
+    await Store.save("settings", { birthdays: list, numbers: nums, impact: {}, refs }); if (force) toast("Site atualizado (aniversariantes e números).", "ok");
   } catch (e) { console.warn("Sync de aniversariantes falhou", e); if (force) toast("Não foi possível atualizar.", "err"); }
 }
 Actions.bdaySync = () => { needDir(); bdaySync(true); };
