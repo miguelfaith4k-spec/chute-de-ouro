@@ -12703,6 +12703,58 @@ gmAdd(["diretoria"], "assembly", "🗳️", "Assembleia digital", "comunicacao")
 gmAdd(["diretoria"], "evplan", "🗓️", "Planejador de eventos", "comunicacao"); gmAdd(["responsavel"], "evconfirm", "🎟️", "Eventos e confirmação", "comunicacao");
 gmAdd(["diretoria", "comissao"], "evasao", "🚨", "Alerta de evasão", "atleta");
 DIR_AREAS.tecnico[1].push("evasao", "assembly", "evplan"); DIR_AREAS.financeiro[1].push("assembly", "evplan");
+/* ===================== RELATÓRIO PARA PREFEITURA E EDITAIS ===================== */
+const edDef = { org: "Chute de Ouro FC", cnpj: "", addr: "Itaitinga/CE", resp: "Alexandre Santos", cargo: "Presidente / Diretor-Geral", contato: "", mission: "Escola social de futebol gratuita, que forma atletas e cidadãos por meio do esporte, da disciplina, do respeito e do vínculo com a escola e a família.", just: "", pedido: "" };
+const edCfg = () => { try { return Object.assign({}, edDef, JSON.parse(localStorage.getItem("cdo_edital") || "{}")); } catch (e) { return Object.assign({}, edDef); } };
+ui.edPer = ui.edPer || "12m";
+const edRange = () => { const t = todayISO(), y = t.slice(0, 4), m = { "3m": 90, "6m": 182, "12m": 365 }[ui.edPer]; return m ? { from: isoAdd(t, -m), to: t, label: { "3m": "últimos 3 meses", "6m": "últimos 6 meses", "12m": "últimos 12 meses" }[ui.edPer] } : { from: y + "-01-01", to: t, label: "ano de " + y }; };
+function edData() {
+  const { from, to, label } = edRange(), act = state.athletes.filter((a) => a.active !== false && a.status !== "inativo"), tr = state.trainings.filter((t) => t.date >= from && t.date <= to), ids = new Set(tr.map((t) => t.id)), at = state.attendance.filter((r) => ids.has(r.trainingId) && (r.status === "presente" || r.status === "falta")), pr = at.filter((r) => r.status === "presente"), ms = state.matches.filter((m) => m.date >= from && m.date <= to), ev = (state.minutes || []).filter((m) => m.kind === "evp" && m.status === "realizado" && m.date >= from && m.date <= to), ach = state.achievements.filter((x) => x.date >= from && x.date <= to);
+  const byBase = sortedBases().map((b) => [`${b.code} · ${b.name}`, act.filter((a) => a.base === b.id).length]).filter((x) => x[1]), cats = {}; act.forEach((a) => { const c = a.category || categoryOf(a.birth); cats[c] = (cats[c] || 0) + 1; });
+  const ages = act.map((a) => Number(String(a.birth || "").slice(0, 4))).filter(Boolean).map((y) => new Date().getFullYear() - y), sessions = tr.length, avgPres = sessions ? Math.round(pr.length / sessions) : 0, freq = at.length ? Math.round(100 * pr.length / at.length) : 0;
+  const reach = new Set(pr.map((r) => r.athleteId)).size, goals = ms.reduce((s, m) => s + (m.scorers || []).reduce((t, x) => t + (Number(x.goals) || 0), 0), 0), fams = new Set(act.flatMap((a) => a.guardianIds || [])).size;
+  return { from, to, label, total: act.length, byBase, cats: Object.entries(cats).sort((a, b) => a[0].localeCompare(b[0])), avgAge: ages.length ? (ages.reduce((s, x) => s + x, 0) / ages.length).toFixed(1).replace(".", ",") : "—", sessions, avgPres, freq, reach, games: ms.length, goals, events: ev, ach: ach.length, team: state.team.length, fams, partners: (state.pres_partners || []).length, sponsors: (state.sponsors || []).length };
+}
+VIEWS.edital = {
+  render() {
+    needDir(); const d = edData(), k = (l, v) => `<div class="kpi"><small>${l}</small><b>${v}</b></div>`;
+    return `<div class="card gold"><div class="pr-hero"><div><h3>🏛️ Relatório para prefeitura e editais</h3><p class="muted small" style="margin-top:4px">Gera um PDF profissional com os números do clube, <b>só dados agregados</b> (sem nome nem foto de atleta). Serve para pedidos de apoio, projetos e prestação de contas.</p></div><div class="pr-btns"><button class="btn btn-gold" data-action="edPdf">📄 Gerar PDF</button><button class="btn" data-action="edText">✍️ Dados e textos</button></div></div></div>
+    <div class="subtabs" style="margin:12px 0 0">${[["3m", "3 meses"], ["6m", "6 meses"], ["12m", "12 meses"], ["ano", "Ano atual"]].map(([v, l]) => `<button class="tab ${ui.edPer === v ? "active" : ""}" data-action="edPer" data-p="${v}">${l}</button>`).join("")}</div>
+    <p class="small muted" style="margin:8px 0">Período: ${fmtDate(d.from)} a ${fmtDate(d.to)} (${d.label})</p>
+    <div class="kpis">${k("Atletas atendidos", d.total)}${k("Famílias", d.fams)}${k("Treinos realizados", d.sessions)}${k("Presença média", d.freq + "%")}${k("Jogos", d.games)}${k("Eventos realizados", d.events.length)}${k("Conquistas", d.ach)}${k("Equipe", d.team)}</div>
+    <p class="small muted" style="margin-top:12px">Os dados vêm do próprio sistema (presença, jogos, eventos do planejador e conquistas). Quanto mais completo o registro das chamadas, mais forte o relatório.</p>`;
+  },
+};
+Actions.edPer = (el) => { ui.edPer = el.dataset.p; renderView(); };
+Actions.edText = () => { needDir(); const c = edCfg(); openForm({ title: "Dados e textos do relatório", size: "wide", submit: "Salvar neste aparelho", intro: '<p class="small muted" style="margin-bottom:10px">Ficam salvos só neste aparelho. Nada disso vai para o site público.</p>', fields: [{ name: "org", label: "Nome da organização", value: c.org, full: true }, { name: "cnpj", label: "CNPJ (se tiver)", value: c.cnpj }, { name: "addr", label: "Cidade / endereço", value: c.addr }, { name: "resp", label: "Responsável que assina", value: c.resp }, { name: "cargo", label: "Cargo", value: c.cargo }, { name: "contato", label: "Telefone / e-mail para contato", value: c.contato, full: true }, { name: "mission", label: "Apresentação e missão", type: "textarea", rows: 4, value: c.mission, full: true }, { name: "just", label: "Justificativa / impacto social (opcional)", type: "textarea", rows: 4, value: c.just, full: true, placeholder: "Ex.: Atendemos crianças de bairros carentes de Itaitinga, oferecendo esporte, reforço de valores e…" }, { name: "pedido", label: "O que estamos solicitando (opcional)", type: "textarea", rows: 3, value: c.pedido, full: true, placeholder: "Ex.: Cessão do campo, material esportivo, transporte para jogos…" }],
+  async onSubmit(v) { const o = {}; Object.keys(edDef).forEach((k) => (o[k] = String(v[k] || "").slice(0, 900))); try { localStorage.setItem("cdo_edital", JSON.stringify(o)); } catch (e) { throw new Error("Não foi possível salvar neste aparelho."); } closeModal(); toast("Salvo.", "ok"); } }); };
+Actions.edPdf = async () => {
+  needDir(); const d = edData(), c = edCfg();
+  try {
+    toast("Gerando PDF…", "ok"); await loadScript("jspdf.umd.min.js"); await loadScript("jspdf.plugin.autotable.min.js");
+    const { jsPDF } = window.jspdf, doc = new jsPDF({ unit: "pt", format: "a4" }), W = doc.internal.pageSize.getWidth(), Hh = doc.internal.pageSize.getHeight(), logo = await imgDataURL(logoLight());
+    let y = 40; const need = (n) => { if (y + n > Hh - 60) { doc.addPage(); y = 50; } };
+    if (logo) { const h = 70, w = logo.w / logo.h * h; doc.addImage(logo.url, "PNG", 40, y, w, h); }
+    doc.setFont("helvetica", "bold"); doc.setFontSize(20); doc.setTextColor(17); doc.text("RELATÓRIO INSTITUCIONAL", logo ? 40 + logo.w / logo.h * 70 + 16 : 40, y + 28); doc.setFontSize(12); doc.setFont("helvetica", "normal"); doc.setTextColor(60); doc.text(`${c.org}${c.cnpj ? " · CNPJ " + c.cnpj : ""}`, logo ? 40 + logo.w / logo.h * 70 + 16 : 40, y + 48); y += 86;
+    doc.setDrawColor(212, 175, 55); doc.setLineWidth(2); doc.line(40, y, W - 40, y); y += 24;
+    const head = (t) => { need(50); doc.setFont("helvetica", "bold"); doc.setFontSize(11.5); doc.setTextColor(138, 109, 10); doc.text(t.toUpperCase(), 40, y); y += 16; doc.setFont("helvetica", "normal"); doc.setFontSize(10.5); doc.setTextColor(30); }, para = (t) => { doc.splitTextToSize(String(t), W - 80).forEach((ln) => { need(16); doc.text(ln, 40, y); y += 14.5; }); y += 8; }, tbl = (h, rows) => { need(60); doc.autoTable({ startY: y, margin: { left: 40, right: 40 }, head: [h], body: rows, styles: { fontSize: 10, cellPadding: 5 }, headStyles: { fillColor: [28, 28, 34], textColor: [245, 211, 107] } }); y = doc.lastAutoTable.finalY + 18; };
+    head("1. Identificação"); para(`${c.org}\n${c.addr}${c.cnpj ? "\nCNPJ: " + c.cnpj : ""}${c.contato ? "\nContato: " + c.contato : ""}\nResponsável: ${c.resp}${c.cargo ? " (" + c.cargo + ")" : ""}\nPeríodo do relatório: ${fmtDate(d.from)} a ${fmtDate(d.to)} (${d.label})${clubCfg().founded ? "\nFundação: " + fmtDate(clubCfg().founded) : ""}`);
+    head("2. Apresentação e missão"); para(c.mission || "—");
+    head("3. Público atendido"); para(`${d.total} atletas atendidos, pertencentes a ${d.fams} famílias, com média de ${d.avgAge} anos. Todas as atividades são gratuitas.`);
+    if (d.byBase.length) tbl(["Base (local de treino)", "Atletas"], d.byBase.map((x) => [x[0], x[1]]));
+    if (d.cats.length) tbl(["Faixa etária (categoria)", "Atletas"], d.cats.map((x) => [x[0], x[1]]));
+    head("4. Atividades e frequência");
+    tbl(["Indicador", "Resultado"], [["Treinos realizados", d.sessions], ["Presença média por treino", d.avgPres + " atletas"], ["Taxa de frequência", d.freq + "%"], ["Atletas que participaram de ao menos um treino", d.reach], ["Jogos e amistosos", d.games], ["Gols marcados nos jogos", d.goals], ["Conquistas e medalhas entregues", d.ach]]);
+    head("5. Ações e eventos"); if (d.events.length) tbl(["Data", "Evento", "Público", "Local"], d.events.map((e) => [fmtDate(e.date), e.title, (e.report && e.report.attendance) || "—", e.place || "—"])); else para("Nenhum evento registrado como realizado no período.");
+    head("6. Equipe e parcerias"); para(`${d.team} pessoas na equipe (diretoria, comissão técnica e voluntários). ${d.sponsors ? d.sponsors + " apoiador(es) institucional(is) registrado(s). " : ""}${d.partners ? d.partners + " parceria(s) em acompanhamento." : ""}`);
+    if (c.just) { head("7. Justificativa e impacto social"); para(c.just); }
+    if (c.pedido) { head(c.just ? "8. Solicitação" : "7. Solicitação"); para(c.pedido); }
+    need(110); y += 24; doc.setDrawColor(120); doc.setLineWidth(.5); doc.line(W / 2 - 110, y, W / 2 + 110, y); doc.setFontSize(10); doc.setTextColor(60); doc.text(c.resp, W / 2, y + 14, { align: "center" }); doc.text(c.cargo || "", W / 2, y + 27, { align: "center" }); doc.text(`${c.addr.split("/")[0] || ""}, ${fmtDate(todayISO())}`, W / 2, y + 44, { align: "center" });
+    doc.setFontSize(8); doc.setTextColor(130); const n = doc.internal.getNumberOfPages(); for (let i = 1; i <= n; i++) { doc.setPage(i); doc.text(`${c.org} · relatório com dados agregados, sem identificação de atletas · página ${i}/${n}`, 40, Hh - 28); }
+    doc.save("relatorio-institucional-" + todayISO() + ".pdf"); toast("PDF baixado.", "ok");
+  } catch (e) { console.error(e); toast("Não foi possível gerar o PDF.", "err"); }
+};
+gmAdd(["diretoria"], "edital", "🏛️", "Relatório para editais", "site"); DIR_AREAS.financeiro[1].push("edital");
 /* ===================== GRÁFICOS DO CAIXA ===================== */
 VIEWS.cashCharts = {
   render() {
